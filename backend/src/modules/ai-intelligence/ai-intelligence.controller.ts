@@ -34,6 +34,7 @@ export class AiIntelligenceController {
       inningsId?: number;
       overNumber?: number;
       deliveryId?: string;
+      venueId?: number;
       context?: {
         batterId?: number;
         bowlerId?: number;
@@ -42,6 +43,7 @@ export class AiIntelligenceController {
         inningsId?: number;
         overNumber?: number;
         deliveryId?: string;
+        venueId?: number;
       };
     },
   ) {
@@ -54,6 +56,7 @@ export class AiIntelligenceController {
       inningsId: body?.inningsId ?? ctx.inningsId ? Number(body?.inningsId ?? ctx.inningsId) : undefined,
       overNumber: body?.overNumber ?? ctx.overNumber ? Number(body?.overNumber ?? ctx.overNumber) : undefined,
       deliveryId: body?.deliveryId ?? ctx.deliveryId,
+      venueId: body?.venueId ?? ctx.venueId ? Number(body?.venueId ?? ctx.venueId) : undefined,
     });
   }
 

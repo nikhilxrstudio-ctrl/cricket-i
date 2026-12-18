@@ -12,6 +12,7 @@ import { OverAnalysisPage } from './pages/OverAnalysisPage';
 import { OverviewPage } from './pages/OverviewPage';
 import { PlayersPage } from './pages/PlayersPage';
 import { PlayerVsPlayerPage } from './pages/PlayerVsPlayerPage';
+import { PredictionAccuracyPage } from './pages/PredictionAccuracyPage';
 import { TeamsPage } from './pages/TeamsPage';
 import { VenuesPage } from './pages/VenuesPage';
 import { WeatherPage } from './pages/WeatherPage';
@@ -28,6 +29,7 @@ type TabKey =
   | 'batting'
   | 'venues'
   | 'weather'
+  | 'predictions'
   | 'sources'
   | 'ai'
   | 't20'
@@ -47,6 +49,7 @@ const NAV_ITEMS: { key: TabKey; label: string }[] = [
   { key: 'bowling', label: 'Bowling Analytics' },
   { key: 'batting', label: 'Batting Analytics' },
   { key: 'weather', label: 'Weather' },
+  { key: 'predictions', label: 'Prediction Accuracy' },
   { key: 'sources', label: 'Data Sources & Import' },
   { key: 'ai', label: 'AI Assistant' },
 ];
@@ -272,6 +275,7 @@ export default function App() {
             {tab === 'batting' && <BattingPage onOpenMatch={openMatch} />}
             {tab === 'venues' && <VenuesPage initialVenueId={selectedVenueId} />}
             {tab === 'weather' && <WeatherPage />}
+            {tab === 'predictions' && <PredictionAccuracyPage />}
             {tab === 'sources' && <DataSourcesPage />}
             {tab === 'ai' && <AiAssistantPage />}
             {tab === 't20' && <T20Page />}

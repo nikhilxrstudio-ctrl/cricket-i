@@ -156,14 +156,17 @@ model Venue {
   country          String?
   capacity         Int?
   floodlight       Boolean?
-  latitude         Float?
-  longitude        Float?
-  timezone         String?
-  coordinateSource String?  @map("coordinate_source")
-  createdAt        DateTime @default(now()) @map("created_at")
+  latitude             Float?
+  longitude            Float?
+  timezone             String?
+  coordinateSource     String?       @map("coordinate_source")
+  coordinateVerified   Boolean       @default(false) @map("coordinate_verified")
+  coordinateVerifiedAt DateTime?     @map("coordinate_verified_at")
+  createdAt            DateTime      @default(now()) @map("created_at")
 
-  matches Match[]
-  weather MatchWeather[]
+  matches      Match[]
+  weather      MatchWeather[]
+  pitchReports PitchReport[]
 
   @@unique([name, city])
   @@index([name])
@@ -222,6 +225,10 @@ model Match {
   bowlingCards     BowlingScorecard[]
   lineups          MatchLineup[]
   weather          MatchWeather[]
+  pitchReports     PitchReport[]
+  predictions      MatchPrediction[]
+  predictionHist   PredictionHistory[]
+  evaluations      PredictionEvaluation[]
   playerStats      PlayerMatchStatistics[]
   teamStats        TeamMatchStatistics[]
   qualityLogs      DataQualityLog[]
@@ -375,25 +382,183 @@ model MatchLineup {
 }
 
 model MatchWeather {
-  id                   Int       @id @default(autoincrement())
-  matchId              Int       @unique @map("match_id")
-  venueId              Int?      @map("venue_id")
-  weatherDate          DateTime  @map("weather_date") @db.Date
-  sourceName           String    @default("open-meteo") @map("source_name")
-  isExternalObservation Boolean  @default(true) @map("is_external_observation")
-  temperatureC         Float?    @map("temperature_c")
-  relativeHumidityPct  Float?    @map("relative_humidity_pct")
-  precipitationMm      Float?    @map("precipitation_mm")
-  rainMm               Float?    @map("rain_mm")
-  windSpeedKmh         Float?    @map("wind_speed_kmh")
-  windDirectionDeg     Float?    @map("wind_direction_deg")
-  retrievedAt          DateTime  @default(now()) @map("retrieved_at")
+  id                    Int       @id @default(autoincrement())
+  matchId               Int       @unique @map("match_id")
+  venueId               Int?      @map("venue_id")
+  latitude              Float?
+  longitude             Float?
+  timezone              String?
+  weatherDate           DateTime  @map("weather_date") @db.Date
+  sourceName            String    @default("open-meteo") @map("source_name")
+  datasetModel          String?   @map("dataset_model")
+  dataType              String    @default("historical_reanalysis") @map("data_type")
+  isExternalObservation Boolean   @default(true) @map("is_external_observation")
+  temperatureC          Float?    @map("temperature_c")
+  tempMinC              Float?    @map("temp_min_c")
+  tempMaxC              Float?    @map("temp_max_c")
+  apparentTempC         Float?    @map("apparent_temp_c")
+  relativeHumidityPct   Float?    @map("relative_humidity_pct")
+  dewPointC             Float?    @map("dew_point_c")
+  precipitationMm       Float?    @map("precipitation_mm")
+  rainMm                Float?    @map("rain_mm")
+  precipProbPct         Float?    @map("precip_prob_pct")
+  precipitationHours    Float?    @map("precipitation_hours")
+  windSpeedKmh          Float?    @map("wind_speed_kmh")
+  windDirectionDeg      Float?    @map("wind_direction_deg")
+  windGustsKmh          Float?    @map("wind_gusts_kmh")
+  cloudCoverPct         Float?    @map("cloud_cover_pct")
+  visibilityM           Float?    @map("visibility_m")
+  weatherCode           Int?      @map("weather_code")
+  pressureHpa           Float?    @map("pressure_hpa")
+  coordinateConfidence  String?   @map("coordinate_confidence")
+  missingFields         String?   @map("missing_fields")
+  retrievalStatus       String    @default("ok") @map("retrieval_status")
+  validAt               DateTime? @map("valid_at")
+  retrievedAt           DateTime  @default(now()) @map("retrieved_at")
 
-  match Match  @relation(fields: [matchId], references: [id], onDelete: Cascade)
-  venue Venue? @relation(fields: [venueId], references: [id])
+  match  Match                @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  venue  Venue?               @relation(fields: [venueId], references: [id])
+  hourly MatchWeatherHourly[]
 
   @@index([venueId, weatherDate])
+  @@index([dataType])
   @@map("match_weather")
+}
+
+model MatchWeatherHourly {
+  id                  BigInt   @id @default(autoincrement())
+  weatherId           Int      @map("weather_id")
+  matchId             Int      @map("match_id")
+  localTime           String   @map("local_time")
+  temperatureC        Float?   @map("temperature_c")
+  apparentTempC       Float?   @map("apparent_temp_c")
+  relativeHumidityPct Float?   @map("relative_humidity_pct")
+  dewPointC           Float?   @map("dew_point_c")
+  precipitationMm     Float?   @map("precipitation_mm")
+  rainMm              Float?   @map("rain_mm")
+  precipProbPct       Float?   @map("precip_prob_pct")
+  windSpeedKmh        Float?   @map("wind_speed_kmh")
+  windDirectionDeg    Float?   @map("wind_direction_deg")
+  windGustsKmh        Float?   @map("wind_gusts_kmh")
+  cloudCoverPct       Float?   @map("cloud_cover_pct")
+  visibilityM         Float?   @map("visibility_m")
+  pressureHpa         Float?   @map("pressure_hpa")
+  weatherCode         Int?     @map("weather_code")
+
+  weather MatchWeather @relation(fields: [weatherId], references: [id], onDelete: Cascade)
+
+  @@unique([weatherId, localTime])
+  @@index([matchId])
+  @@map("match_weather_hourly")
+}
+
+model PitchReport {
+  id                 Int       @id @default(autoincrement())
+  matchId            Int?      @map("match_id")
+  venueId            Int       @map("venue_id")
+  reportDate         DateTime  @map("report_date") @db.Date
+  pitchType          String?   @map("pitch_type")
+  surfaceDescription String?   @map("surface_description")
+  grassCoverage      String?   @map("grass_coverage")
+  moistureInfo       String?   @map("moisture_info")
+  expectedPaceBounce String?   @map("expected_pace_bounce")
+  spinObservations   String?   @map("spin_observations")
+  boundaryDimensions String?   @map("boundary_dimensions")
+  sourceUrl          String?   @map("source_url")
+  publisher          String?
+  isVerified         Boolean   @default(false) @map("is_verified")
+  verifiedAt         DateTime? @map("verified_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  match Match? @relation(fields: [matchId], references: [id], onDelete: SetNull)
+  venue Venue  @relation(fields: [venueId], references: [id], onDelete: Cascade)
+
+  @@index([matchId])
+  @@index([venueId, reportDate])
+  @@map("pitch_reports")
+}
+
+model MatchPrediction {
+  id                     Int      @id @default(autoincrement())
+  matchId                Int      @map("match_id")
+  modelVersion           String   @default("v1.0-calibrated-logit") @map("model_version")
+  predictionStage        String   @default("early") @map("prediction_stage")
+  predictedTeamId        Int?     @map("predicted_team_id")
+  teamAWinProbability    Float    @map("team_a_win_probability")
+  teamBWinProbability    Float    @map("team_b_win_probability")
+  tieOrNoResultProb      Float    @default(0) @map("tie_or_no_result_prob")
+  confidenceLevel        String   @map("confidence_level")
+  confidenceReason       String   @map("confidence_reason")
+  featureDataSnapshot    Json     @map("feature_data_snapshot")
+  missingData            Json     @map("missing_data")
+  generatedAt            DateTime @default(now()) @map("generated_at")
+
+  match       Match                  @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  factors     PredictionFactor[]
+  histories   PredictionHistory[]    @relation("CurrentPrediction")
+  prevHists   PredictionHistory[]    @relation("PreviousPrediction")
+  evaluations PredictionEvaluation[]
+
+  @@index([matchId, generatedAt])
+  @@map("match_predictions")
+}
+
+model PredictionFactor {
+  id                 Int    @id @default(autoincrement())
+  predictionId       Int    @map("prediction_id")
+  factorName         String @map("factor_name")
+  factorValue        String @map("factor_value")
+  factorWeight       Float  @map("factor_weight")
+  factorContribution Float  @map("factor_contribution")
+  sourceReferences   String @map("source_references")
+  explanation        String
+
+  prediction MatchPrediction @relation(fields: [predictionId], references: [id], onDelete: Cascade)
+
+  @@index([predictionId])
+  @@map("prediction_factors")
+}
+
+model PredictionHistory {
+  id                   Int      @id @default(autoincrement())
+  matchId              Int      @map("match_id")
+  predictionId         Int      @map("prediction_id")
+  previousPredictionId Int?     @map("previous_prediction_id")
+  changeSummary        String   @map("change_summary")
+  generatedAt          DateTime @default(now()) @map("generated_at")
+
+  match              Match            @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  prediction         MatchPrediction  @relation("CurrentPrediction", fields: [predictionId], references: [id], onDelete: Cascade)
+  previousPrediction MatchPrediction? @relation("PreviousPrediction", fields: [previousPredictionId], references: [id], onDelete: SetNull)
+
+  @@index([matchId, generatedAt])
+  @@map("prediction_history")
+}
+
+model PredictionEvaluation {
+  id               Int      @id @default(autoincrement())
+  predictionId     Int      @map("prediction_id")
+  matchId          Int      @map("match_id")
+  format           String
+  predictionStage  String   @map("prediction_stage")
+  actualWinnerId   Int?     @map("actual_winner_id")
+  actualResult     String   @map("actual_result")
+  correctOutcome   Boolean  @map("correct_outcome")
+  baselineCorrect  Boolean  @default(false) @map("baseline_correct")
+  logLoss          Float    @map("log_loss")
+  baselineLogLoss  Float    @default(0.693) @map("baseline_log_loss")
+  brierScore       Float    @map("brier_score")
+  baselineBrier    Float    @default(0.25) @map("baseline_brier")
+  evaluationStatus String   @default("evaluated") @map("evaluation_status")
+  evaluatedAt      DateTime @default(now()) @map("evaluated_at")
+
+  prediction MatchPrediction @relation(fields: [predictionId], references: [id], onDelete: Cascade)
+  match      Match           @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([predictionId])
+  @@index([format])
+  @@map("prediction_evaluations")
 }
 
 model PlayerMatchStatistics {

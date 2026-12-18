@@ -56,6 +56,18 @@ export function MatchesPage({ onSelectMatch }: { onSelectMatch: (id: number) => 
   const [format, setFormat] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+  const [predMap, setPredMap] = useState<
+    Record<
+      number,
+      {
+        teamAWinProbability: number;
+        teamBWinProbability: number;
+        confidenceLevel: string;
+        weatherAvailable: boolean;
+        verifiedPitchAvailable: boolean;
+      }
+    >
+  >({});
   const [loading, setLoading] = useState(!initialCached);
   const [error, setError] = useState<string | null>(null);
 
@@ -88,6 +100,17 @@ export function MatchesPage({ onSelectMatch }: { onSelectMatch: (id: number) => 
 
   useEffect(() => {
     loadMatches();
+    if (tab === 'upcoming') {
+      apiGet<{ data: Array<{ matchId: number; teamAWinProbability: number; teamBWinProbability: number; confidenceLevel: string; weatherAvailable: boolean; verifiedPitchAvailable: boolean }> }>('/predictions/upcoming')
+        .then((res) => {
+          const map: typeof predMap = {};
+          res.data.forEach((p) => {
+            map[p.matchId] = p;
+          });
+          setPredMap(map);
+        })
+        .catch(() => {});
+    }
   }, [tab, page, format]);
 
   const formatResult = (m: MatchCardItem) => {
@@ -188,6 +211,21 @@ export function MatchesPage({ onSelectMatch }: { onSelectMatch: (id: number) => 
                   <span>{formatResult(m)}</span>
                   <span>{m.matchDate.slice(0, 10)}</span>
                 </div>
+                {tab === 'upcoming' && predMap[m.id] && (
+                  <div className="mt-2 pt-2 border-t text-[11px] space-y-1">
+                    <div className="flex justify-between font-medium text-blue-800">
+                      <span>{m.team1.name}: {predMap[m.id].teamAWinProbability}%</span>
+                      <span>{m.team2.name}: {predMap[m.id].teamBWinProbability}%</span>
+                    </div>
+                    <div className="w-full h-1.5 bg-emerald-500 rounded overflow-hidden flex">
+                      <div className="bg-blue-700 h-full" style={{ width: `${predMap[m.id].teamAWinProbability}%` }} />
+                    </div>
+                    <div className="flex justify-between text-gray-500">
+                      <span>Conf: {predMap[m.id].confidenceLevel}</span>
+                      <span>{predMap[m.id].weatherAvailable ? 'Forecast OK' : 'No forecast'} • {predMap[m.id].verifiedPitchAvailable ? 'Pitch OK' : 'No pitch'}</span>
+                    </div>
+                  </div>
+                )}
               </div>
             ))}
           </div>

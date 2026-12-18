@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { apiGet } from '../api/client';
 import { BallByBallExplorer } from '../components/BallByBallExplorer';
+import { MatchPredictionWorkspace } from '../components/MatchPredictionWorkspace';
+import { MatchWeatherPanel } from '../components/MatchWeatherPanel';
 import { PlayerAvatar, TeamLogo } from '../components/Media';
 import { EmptyState, ErrorState, LoadingState } from '../components/States';
 import { TeamWinEdgePanel } from '../components/TeamWinEdgePanel';
 
-type DetailTab = 'overview' | 'scorecard' | 'overs' | 'balls' | 'xi' | 'info';
+type DetailTab = 'overview' | 'prediction' | 'scorecard' | 'overs' | 'balls' | 'weather' | 'xi' | 'info';
 
 interface MatchDetailsPageProps {
   matchId: number;
@@ -154,9 +156,11 @@ export function MatchDetailsPage({ matchId, onBack, onSelectPlayer, onSelectVenu
         {(
           [
             ['overview', 'Overview'],
+            ['prediction', 'AI Prediction'],
             ['scorecard', 'Scorecard'],
             ['overs', 'Over-by-Over'],
             ['balls', 'Ball-by-Ball'],
+            ['weather', 'Weather & Conditions'],
             ['xi', 'Playing XI'],
             ['info', 'Match Information'],
           ] as [DetailTab, string][]
@@ -309,6 +313,9 @@ export function MatchDetailsPage({ matchId, onBack, onSelectPlayer, onSelectVenu
           )}
         </div>
       )}
+
+      {/* Tab 1b: AI Prediction */}
+      {tab === 'prediction' && <MatchPredictionWorkspace matchId={matchId} />}
 
       {/* Tab 2: Scorecard */}
       {tab === 'scorecard' && (
@@ -568,6 +575,9 @@ export function MatchDetailsPage({ matchId, onBack, onSelectPlayer, onSelectVenu
           onOpenOverTab={() => setTab('overs')}
         />
       )}
+
+      {/* Tab 4b: Weather & Conditions */}
+      {tab === 'weather' && <MatchWeatherPanel matchId={matchId} />}
 
       {/* Tab 5: Playing XI */}
       {tab === 'xi' && (

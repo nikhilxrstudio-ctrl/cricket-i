@@ -7,6 +7,7 @@ import { BattingService } from '../batting/batting.service';
 import { BowlingService } from '../bowling/bowling.service';
 import { BallByBallService } from '../matches/ball-by-ball.service';
 import { VenuesService } from '../venues/venues.service';
+import { WeatherService } from '../weather/weather.service';
 import { AiProviderService } from './ai-provider.service';
 
 export interface DataCoverage {
@@ -26,6 +27,7 @@ export class AiIntelligenceService {
     private readonly bowlingService: BowlingService,
     private readonly ballByBallService: BallByBallService,
     private readonly venuesService: VenuesService,
+    private readonly weatherService: WeatherService,
     private readonly aiProvider: AiProviderService,
   ) {}
 
@@ -387,6 +389,7 @@ export class AiIntelligenceService {
       inningsId?: number;
       overNumber?: number;
       deliveryId?: string;
+      venueId?: number;
     },
   ) {
     const question = (rawQuestion || '').trim();
@@ -875,6 +878,12 @@ export class AiIntelligenceService {
       return bbbReply;
     }
 
+    // 7c-5. Grounded Weather & Pitch Intelligence
+    const weatherReply = await this.tryHandleWeatherOrPitchQuestion(question, coverage, context);
+    if (weatherReply) {
+      return weatherReply;
+    }
+
     // 7d. General "best player" / "top player" query grounded in dataset leaders
     const ql = question.toLowerCase();
     if (ql.includes('best player') || ql.includes('top player') || ql.includes('best batter') || ql.includes('best bowler')) {
@@ -925,6 +934,93 @@ export class AiIntelligenceService {
     return found;
   }
 
+  private async tryHandleWeatherOrPitchQuestion(
+    question: string,
+    coverage: DataCoverage,
+    context?: { matchId?: number; venueId?: number },
+  ) {
+    const q = question.toLowerCase();
+    const mentionsWeatherOrPitch = /\b(weather|rain|rainfall|temperature|humidity|wind|forecast|pitch|conditions)\b/.test(q);
+    if (!mentionsWeatherOrPitch) return null;
+
+    if (context?.matchId && /\bpitch\b/.test(q)) {
+      const pitch = await this.weatherService.getMatchPitchIntelligence(context.matchId);
+      const vRep = pitch.verifiedPitchReports[0];
+      const tend = pitch.historicalVenueTendencies;
+      const reportLine = vRep
+        ? `Verified pitch report (${vRep.publisher ?? 'Source'}, ${vRep.reportDate.toISOString().slice(0, 10)}): Type ${vRep.pitchType ?? 'N/A'}, ${vRep.surfaceDescription ?? ''}`
+        : 'No verified pitch report is available for this match (weather data cannot infer grass, soil, cracks, or moisture).';
+      const tendLine = tend
+        ? `Historical venue scoring pattern at ${pitch.venue?.name ?? 'venue'}: Avg 1st inn ${tend.avgFirstInningsScore ?? 'N/A'}, Avg 2nd inn ${tend.avgSecondInningsScore ?? 'N/A'}, Bat-first win ${tend.battingFirstWinPct ?? 'N/A'}%.`
+        : '';
+      return {
+        intent: 'match_pitch_intelligence',
+        providerUsed: 'deterministic-analytics-engine',
+        answer: `${reportLine} ${tendLine}`.trim(),
+        supportingStats: [pitch],
+        dataCoverage: coverage,
+      };
+    }
+
+    if (context?.matchId) {
+      const mw = await this.weatherService.getMatchWeather(context.matchId);
+      if (!mw.available || !mw.weather) {
+        return {
+          intent: 'match_weather_unavailable',
+          providerUsed: 'deterministic-analytics-engine',
+          answer: `${mw.message} (Venue: ${mw.venue?.name ?? 'Unknown'}, Match date: ${mw.matchDate}).`,
+          supportingStats: [],
+          dataCoverage: coverage,
+        };
+      }
+      const w = mw.weather;
+      const label = w.dataType === 'forecast' ? 'Open-Meteo Forecast' : 'Open-Meteo ERA5 Historical Reanalysis (modelled, not stadium sensor)';
+      return {
+        intent: 'match_weather_conditions',
+        providerUsed: 'deterministic-analytics-engine',
+        answer: `Weather for ${mw.teams} at ${mw.venue?.name ?? 'venue'} on ${mw.matchDate} (${label}, retrieved ${w.retrievedAt.toISOString().slice(0, 16)}Z): Avg Temp ${w.temperatureC ?? 'N/A'}°C, Humidity ${w.relativeHumidityPct ?? 'N/A'}%, Precipitation ${w.precipitationMm ?? 0} mm, Wind ${w.windSpeedKmh ?? 'N/A'} km/h.`,
+        supportingStats: [mw.weather, mw.indicators],
+        dataCoverage: coverage,
+      };
+    }
+
+    if (context?.venueId) {
+      if (/\bpitch|scoring\b/.test(q)) {
+        const vp = await this.weatherService.getVenuePitchIntelligence(context.venueId);
+        const tend = vp.historicalVenueTendencies;
+        return {
+          intent: 'venue_pitch_intelligence',
+          providerUsed: 'deterministic-analytics-engine',
+          answer: `Historical venue scoring pattern at ${vp.venue.name}: Avg 1st inn ${tend.avgFirstInningsScore ?? 'N/A'}, Avg 2nd inn ${tend.avgSecondInningsScore ?? 'N/A'}, Bat-first win ${tend.battingFirstWinPct ?? 'N/A'}%, Chasing win ${tend.chasingWinPct ?? 'N/A'}%. Verified pitch reports stored: ${vp.verifiedPitchReports.length}.`,
+          supportingStats: [vp],
+          dataCoverage: coverage,
+        };
+      }
+      const vh = await this.weatherService.getVenueWeatherHistory(context.venueId);
+      return {
+        intent: 'venue_weather_history',
+        providerUsed: 'deterministic-analytics-engine',
+        answer: `Historical weather at ${vh.venue.name} (${vh.summary.totalRecords} matches, Open-Meteo ERA5 reanalysis): Avg Temp ${vh.summary.avgTempC ?? 'N/A'}°C, Avg Humidity ${vh.summary.avgHumidityPct ?? 'N/A'}%, Total Precip ${vh.summary.totalPrecipitationMm ?? 0} mm, Rainy matches (>=1mm): ${vh.summary.rainyMatches}.`,
+        supportingStats: [vh.summary],
+        dataCoverage: coverage,
+      };
+    }
+
+    if (/\bforecast|upcoming\b/.test(q)) {
+      const up = await this.weatherService.getUpcomingForecasts();
+      const withForecast = up.data.filter((d) => d.forecastAvailable);
+      return {
+        intent: 'upcoming_weather_forecasts',
+        providerUsed: 'deterministic-analytics-engine',
+        answer: `Upcoming match forecasts: ${withForecast.length} of ${up.count} upcoming fixtures currently have Open-Meteo forecasts within the 16-day horizon.`,
+        supportingStats: up.data.slice(0, 8),
+        dataCoverage: coverage,
+      };
+    }
+
+    return null;
+  }
+
   private async tryHandleBallByBallQuestion(
     question: string,
     coverage: DataCoverage,
@@ -933,6 +1029,7 @@ export class AiIntelligenceService {
       inningsId?: number;
       overNumber?: number;
       deliveryId?: string;
+      venueId?: number;
     },
   ) {
     if (!context?.matchId || !context?.inningsId) return null;

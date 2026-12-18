@@ -13,9 +13,11 @@ import { IngestionModule } from './modules/ingestion/ingestion.module';
 import { LiveMatchesModule } from './modules/live-matches/live-matches.module';
 import { MatchesModule } from './modules/matches/matches.module';
 import { PlayersModule } from './modules/players/players.module';
+import { PredictionsModule } from './modules/predictions/predictions.module';
 import { ProvidersModule } from './modules/providers/providers.module';
 import { TeamsModule } from './modules/teams/teams.module';
 import { VenuesModule } from './modules/venues/venues.module';
+import { WeatherModule } from './modules/weather/weather.module';
 import { PrismaModule } from './prisma/prisma.module';
 
 @Module({
@@ -28,6 +30,8 @@ import { PrismaModule } from './prisma/prisma.module';
     BattingModule,
     TeamsModule,
     VenuesModule,
+    WeatherModule,
+    PredictionsModule,
     AnalyticsModule,
     DataSourcesModule,
     IngestionModule,
