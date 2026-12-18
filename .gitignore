@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Build outputs
+dist/
+build/
+
+# Raw downloaded data & large archives
+data/raw/cricsheet/*.zip
+data/raw/cricsheet/json/
+data/processed/*.parquet
+data/processed/*.csv
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store

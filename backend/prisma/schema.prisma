@@ -1,0 +1,507 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model DataSource {
+  id                  Int             @id @default(autoincrement())
+  code                String          @unique
+  name                String
+  baseUrl             String          @map("base_url")
+  licenseName         String          @map("license_name")
+  commercialAllowed   Boolean         @default(false) @map("commercial_allowed")
+  isActive            Boolean         @default(true) @map("is_active")
+  coverageNotes       String?         @map("coverage_notes")
+  lastSyncedAt        DateTime?       @map("last_synced_at")
+  createdAt           DateTime        @default(now()) @map("created_at")
+  updatedAt           DateTime        @updatedAt @map("updated_at")
+
+  competitions        Competition[]
+  teams               Team[]
+  players             Player[]
+  matches             Match[]
+  importJobs          DataImportJob[]
+
+  @@map("data_sources")
+}
+
+model Competition {
+  id          Int      @id @default(autoincrement())
+  sourceId    Int      @map("source_id")
+  externalId  String?  @map("external_id")
+  name        String
+  shortName   String?  @map("short_name")
+  country     String?
+  format      String?
+  gender      String   @default("male")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  source      DataSource          @relation(fields: [sourceId], references: [id])
+  seasons     Season[]
+  matches     Match[]
+  teamHistory PlayerTeamHistory[]
+
+  @@unique([sourceId, name, gender])
+  @@index([name])
+  @@map("competitions")
+}
+
+model Season {
+  id            Int       @id @default(autoincrement())
+  competitionId Int       @map("competition_id")
+  label         String
+  startDate     DateTime? @map("start_date") @db.Date
+  endDate       DateTime? @map("end_date") @db.Date
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  competition   Competition         @relation(fields: [competitionId], references: [id])
+  matches       Match[]
+  teamHistory   PlayerTeamHistory[]
+
+  @@unique([competitionId, label])
+  @@map("seasons")
+}
+
+model Team {
+  id         Int      @id @default(autoincrement())
+  sourceId   Int      @map("source_id")
+  externalId String?  @map("external_id")
+  name       String
+  shortName  String?  @map("short_name")
+  country     String?
+  gender      String   @default("male")
+  teamType    String?  @map("team_type")
+  logoUrl     String?  @map("logo_url")
+  imageSource String?  @map("image_source")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  source          DataSource            @relation(fields: [sourceId], references: [id])
+  team1Matches    Match[]               @relation("Team1Matches")
+  team2Matches    Match[]               @relation("Team2Matches")
+  tossWonMatches  Match[]               @relation("TossWinnerMatches")
+  wonMatches      Match[]               @relation("WinnerMatches")
+  battingInnings  MatchInnings[]        @relation("BattingTeamInnings")
+  bowlingInnings  MatchInnings[]        @relation("BowlingTeamInnings")
+  lineups         MatchLineup[]
+  playerHistory   PlayerTeamHistory[]
+  playerStats     PlayerMatchStatistics[]
+  teamStats       TeamMatchStatistics[]
+
+  @@unique([name, gender])
+  @@index([name])
+  @@map("teams")
+}
+
+model Player {
+  id                  Int      @id @default(autoincrement())
+  sourceId            Int      @map("source_id")
+  externalId          String?  @map("external_id")
+  cricsheetRegistryId String?  @unique @map("cricsheet_registry_id")
+  name                String
+  fullName            String?  @map("full_name")
+  country             String?
+  role                String?
+  battingStyle        String?   @map("batting_style")
+  bowlingStyle        String?   @map("bowling_style")
+  dateOfBirth         DateTime? @map("date_of_birth") @db.Date
+  imageUrl            String?   @map("image_url")
+  imageSource         String?   @map("image_source")
+  createdAt           DateTime  @default(now()) @map("created_at")
+
+  source            DataSource              @relation(fields: [sourceId], references: [id])
+  teamHistory       PlayerTeamHistory[]
+  lineups           MatchLineup[]
+  batterDeliveries  MatchDelivery[]         @relation("BatterDeliveries")
+  nonStrikerBalls   MatchDelivery[]         @relation("NonStrikerDeliveries")
+  bowlerDeliveries  MatchDelivery[]         @relation("BowlerDeliveries")
+  dismissedBalls    MatchDelivery[]         @relation("PlayerOutDeliveries")
+  battingScorecards BattingScorecard[]      @relation("BatterScorecards")
+  dismissedByCards  BattingScorecard[]      @relation("BowlerDismissalCards")
+  bowlingScorecards BowlingScorecard[]
+  matchStats        PlayerMatchStatistics[]
+
+  @@index([name])
+  @@index([cricsheetRegistryId])
+  @@map("players")
+}
+
+model PlayerTeamHistory {
+  id            Int       @id @default(autoincrement())
+  playerId      Int       @map("player_id")
+  teamId        Int       @map("team_id")
+  competitionId Int?      @map("competition_id")
+  seasonId      Int?      @map("season_id")
+  firstSeenDate DateTime? @map("first_seen_date") @db.Date
+  lastSeenDate  DateTime? @map("last_seen_date") @db.Date
+
+  player      Player       @relation(fields: [playerId], references: [id])
+  team        Team         @relation(fields: [teamId], references: [id])
+  competition Competition? @relation(fields: [competitionId], references: [id])
+  season      Season?      @relation(fields: [seasonId], references: [id])
+
+  @@unique([playerId, teamId, competitionId, seasonId])
+  @@index([playerId])
+  @@index([teamId])
+  @@map("player_team_history")
+}
+
+model Venue {
+  id               Int      @id @default(autoincrement())
+  name             String
+  city             String?
+  country          String?
+  capacity         Int?
+  floodlight       Boolean?
+  latitude         Float?
+  longitude        Float?
+  timezone         String?
+  coordinateSource String?  @map("coordinate_source")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  matches Match[]
+  weather MatchWeather[]
+
+  @@unique([name, city])
+  @@index([name])
+  @@map("venues")
+}
+
+model Match {
+  id               Int       @id @default(autoincrement())
+  sourceId         Int       @map("source_id")
+  externalMatchId  String    @map("external_match_id")
+  competitionId    Int?      @map("competition_id")
+  seasonId         Int?      @map("season_id")
+  venueId          Int?      @map("venue_id")
+  format           String
+  matchType        String    @map("match_type")
+  gender           String    @default("male")
+  matchDate            DateTime  @map("match_date") @db.Date
+  endDate              DateTime? @map("end_date") @db.Date
+  startDatetime        DateTime? @map("start_datetime")
+  round                String?
+  lineupStatus         String?   @map("lineup_status")
+  umpires              String?
+  referee              String?
+  oversLimit           Int?      @map("overs_limit")
+  ballsPerOver     Int       @default(6) @map("balls_per_over")
+  team1Id          Int       @map("team1_id")
+  team2Id          Int       @map("team2_id")
+  tossWinnerId     Int?      @map("toss_winner_id")
+  tossDecision     String?   @map("toss_decision")
+  winnerId         Int?      @map("winner_id")
+  resultType       String?   @map("result_type")
+  winMarginRuns    Int?      @map("win_margin_runs")
+  winMarginWickets Int?      @map("win_margin_wickets")
+  playerOfMatch    String?   @map("player_of_match")
+  rawArchivePath       String?   @map("raw_archive_path")
+  sourceUrl            String?   @map("source_url")
+  isLive               Boolean   @default(false) @map("is_live")
+  matchStatus          String?   @map("match_status")
+  currentInningsNumber Int?      @map("current_innings_number")
+  targetRuns           Int?      @map("target_runs")
+  providerUpdatedAt    DateTime? @map("provider_updated_at")
+  liveNote             String?   @map("live_note")
+  importedAt           DateTime  @default(now()) @map("imported_at")
+
+  source           DataSource              @relation(fields: [sourceId], references: [id])
+  competition      Competition?            @relation(fields: [competitionId], references: [id])
+  season           Season?                 @relation(fields: [seasonId], references: [id])
+  venue            Venue?                  @relation(fields: [venueId], references: [id])
+  team1            Team                    @relation("Team1Matches", fields: [team1Id], references: [id])
+  team2            Team                    @relation("Team2Matches", fields: [team2Id], references: [id])
+  tossWinner       Team?                   @relation("TossWinnerMatches", fields: [tossWinnerId], references: [id])
+  winner           Team?                   @relation("WinnerMatches", fields: [winnerId], references: [id])
+  innings          MatchInnings[]
+  deliveries       MatchDelivery[]
+  battingCards     BattingScorecard[]
+  bowlingCards     BowlingScorecard[]
+  lineups          MatchLineup[]
+  weather          MatchWeather[]
+  playerStats      PlayerMatchStatistics[]
+  teamStats        TeamMatchStatistics[]
+  qualityLogs      DataQualityLog[]
+  liveState        LiveFixtureState?
+
+  @@unique([sourceId, externalMatchId])
+  @@index([matchDate])
+  @@index([format])
+  @@index([competitionId])
+  @@index([venueId])
+  @@index([isLive])
+  @@map("matches")
+}
+
+model MatchInnings {
+  id            Int     @id @default(autoincrement())
+  matchId       Int     @map("match_id")
+  inningsNumber Int     @map("innings_number")
+  battingTeamId Int     @map("batting_team_id")
+  bowlingTeamId Int     @map("bowling_team_id")
+  totalRuns     Int     @default(0) @map("total_runs")
+  totalWickets  Int     @default(0) @map("total_wickets")
+  oversBowled   Float   @default(0) @map("overs_bowled")
+  legalBalls    Int     @default(0) @map("legal_balls")
+  extrasTotal   Int     @default(0) @map("extras_total")
+  isSuperOver   Boolean @default(false) @map("is_super_over")
+  declared      Boolean @default(false)
+
+  match        Match              @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  battingTeam  Team               @relation("BattingTeamInnings", fields: [battingTeamId], references: [id])
+  bowlingTeam  Team               @relation("BowlingTeamInnings", fields: [bowlingTeamId], references: [id])
+  deliveries   MatchDelivery[]
+  battingCards BattingScorecard[]
+  bowlingCards BowlingScorecard[]
+
+  @@unique([matchId, inningsNumber])
+  @@index([matchId])
+  @@map("match_innings")
+}
+
+model MatchDelivery {
+  id              BigInt  @id @default(autoincrement())
+  matchId         Int     @map("match_id")
+  inningsId       Int     @map("innings_id")
+  inningsNumber   Int     @map("innings_number")
+  overNumber      Int     @map("over_number")
+  deliveryNumber  Int     @map("delivery_number")
+  legalBallNumber Int?    @map("legal_ball_number")
+  isLegalDelivery Boolean @default(true) @map("is_legal_delivery")
+  batterId        Int     @map("batter_id")
+  nonStrikerId    Int?    @map("non_striker_id")
+  bowlerId        Int     @map("bowler_id")
+  runsBatter      Int     @default(0) @map("runs_batter")
+  runsExtras      Int     @default(0) @map("runs_extras")
+  runsTotal       Int     @default(0) @map("runs_total")
+  wideRuns        Int     @default(0) @map("wide_runs")
+  noballRuns      Int     @default(0) @map("noball_runs")
+  byeRuns         Int     @default(0) @map("bye_runs")
+  legbyeRuns      Int     @default(0) @map("legbye_runs")
+  penaltyRuns     Int     @default(0) @map("penalty_runs")
+  isWicket        Boolean @default(false) @map("is_wicket")
+  wicketKind      String? @map("wicket_kind")
+  playerOutId        Int?    @map("player_out_id")
+  fielderName        String? @map("fielder_name")
+  providerDeliveryId String? @map("provider_delivery_id")
+  commentary         String?
+
+  match      Match        @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  innings    MatchInnings @relation(fields: [inningsId], references: [id], onDelete: Cascade)
+  batter     Player       @relation("BatterDeliveries", fields: [batterId], references: [id])
+  nonStriker Player?      @relation("NonStrikerDeliveries", fields: [nonStrikerId], references: [id])
+  bowler     Player       @relation("BowlerDeliveries", fields: [bowlerId], references: [id])
+  playerOut  Player?      @relation("PlayerOutDeliveries", fields: [playerOutId], references: [id])
+
+  @@unique([matchId, inningsNumber, overNumber, deliveryNumber])
+  @@unique([matchId, providerDeliveryId])
+  @@index([matchId, inningsNumber, overNumber])
+  @@index([batterId, bowlerId])
+  @@index([bowlerId])
+  @@index([batterId])
+  @@map("match_deliveries")
+}
+
+model BattingScorecard {
+  id              Int     @id @default(autoincrement())
+  matchId         Int     @map("match_id")
+  inningsId       Int     @map("innings_id")
+  playerId        Int     @map("player_id")
+  battingPosition Int     @map("batting_position")
+  runs            Int     @default(0)
+  ballsFaced      Int     @default(0) @map("balls_faced")
+  fours           Int     @default(0)
+  sixes           Int     @default(0)
+  strikeRate      Float   @default(0) @map("strike_rate")
+  isOut           Boolean @default(false) @map("is_out")
+  dismissalKind   String? @map("dismissal_kind")
+  bowlerId        Int?    @map("bowler_id")
+  fielderName     String? @map("fielder_name")
+
+  match   Match        @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  innings MatchInnings @relation(fields: [inningsId], references: [id], onDelete: Cascade)
+  player  Player       @relation("BatterScorecards", fields: [playerId], references: [id])
+  bowler  Player?      @relation("BowlerDismissalCards", fields: [bowlerId], references: [id])
+
+  @@unique([inningsId, playerId])
+  @@index([playerId])
+  @@map("batting_scorecards")
+}
+
+model BowlingScorecard {
+  id           Int   @id @default(autoincrement())
+  matchId      Int   @map("match_id")
+  inningsId    Int   @map("innings_id")
+  playerId     Int   @map("player_id")
+  overs        Float @default(0)
+  legalBalls   Int   @default(0) @map("legal_balls")
+  maidens      Int   @default(0)
+  runsConceded Int   @default(0) @map("runs_conceded")
+  wickets      Int   @default(0)
+  economy      Float @default(0)
+  wides        Int   @default(0)
+  noballs      Int   @default(0)
+  dotBalls     Int   @default(0) @map("dot_balls")
+
+  match   Match        @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  innings MatchInnings @relation(fields: [inningsId], references: [id], onDelete: Cascade)
+  player  Player       @relation(fields: [playerId], references: [id])
+
+  @@unique([inningsId, playerId])
+  @@index([playerId])
+  @@map("bowling_scorecards")
+}
+
+model MatchLineup {
+  id             Int  @id @default(autoincrement())
+  matchId        Int  @map("match_id")
+  teamId         Int  @map("team_id")
+  playerId       Int  @map("player_id")
+  playingXiOrder Int?    @map("playing_xi_order")
+  isCaptain      Boolean @default(false) @map("is_captain")
+  isWicketkeeper Boolean @default(false) @map("is_wicketkeeper")
+  isSquadOnly    Boolean @default(false) @map("is_squad_only")
+
+  match  Match  @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  team   Team   @relation(fields: [teamId], references: [id])
+  player Player @relation(fields: [playerId], references: [id])
+
+  @@unique([matchId, teamId, playerId])
+  @@index([playerId])
+  @@map("match_lineups")
+}
+
+model MatchWeather {
+  id                   Int       @id @default(autoincrement())
+  matchId              Int       @unique @map("match_id")
+  venueId              Int?      @map("venue_id")
+  weatherDate          DateTime  @map("weather_date") @db.Date
+  sourceName           String    @default("open-meteo") @map("source_name")
+  isExternalObservation Boolean  @default(true) @map("is_external_observation")
+  temperatureC         Float?    @map("temperature_c")
+  relativeHumidityPct  Float?    @map("relative_humidity_pct")
+  precipitationMm      Float?    @map("precipitation_mm")
+  rainMm               Float?    @map("rain_mm")
+  windSpeedKmh         Float?    @map("wind_speed_kmh")
+  windDirectionDeg     Float?    @map("wind_direction_deg")
+  retrievedAt          DateTime  @default(now()) @map("retrieved_at")
+
+  match Match  @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  venue Venue? @relation(fields: [venueId], references: [id])
+
+  @@index([venueId, weatherDate])
+  @@map("match_weather")
+}
+
+model PlayerMatchStatistics {
+  id           Int @id @default(autoincrement())
+  matchId      Int @map("match_id")
+  playerId     Int @map("player_id")
+  teamId       Int @map("team_id")
+  runsScored   Int @default(0) @map("runs_scored")
+  ballsFaced   Int @default(0) @map("balls_faced")
+  fours        Int @default(0)
+  sixes        Int @default(0)
+  wicketsTaken Int @default(0) @map("wickets_taken")
+  runsConceded Int @default(0) @map("runs_conceded")
+  ballsBowled  Int @default(0) @map("balls_bowled")
+
+  match  Match  @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  player Player @relation(fields: [playerId], references: [id])
+  team   Team   @relation(fields: [teamId], references: [id])
+
+  @@unique([matchId, playerId])
+  @@index([playerId])
+  @@map("player_match_statistics")
+}
+
+model TeamMatchStatistics {
+  id             Int     @id @default(autoincrement())
+  matchId        Int     @map("match_id")
+  teamId         Int     @map("team_id")
+  totalRuns      Int     @default(0) @map("total_runs")
+  totalWickets   Int     @default(0) @map("total_wickets")
+  extrasConceded Int     @default(0) @map("extras_conceded")
+  runRate        Float   @default(0) @map("run_rate")
+  isWinner       Boolean @default(false) @map("is_winner")
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  team  Team  @relation(fields: [teamId], references: [id])
+
+  @@unique([matchId, teamId])
+  @@index([teamId])
+  @@map("team_match_statistics")
+}
+
+model DataImportJob {
+  id                Int       @id @default(autoincrement())
+  sourceId          Int       @map("source_id")
+  status            String
+  daysBack          Int       @map("days_back")
+  matchesDiscovered Int       @default(0) @map("matches_discovered")
+  matchesInRange    Int       @default(0) @map("matches_in_range")
+  matchesImported   Int       @default(0) @map("matches_imported")
+  duplicatesSkipped Int       @default(0) @map("duplicates_skipped")
+  failedCount       Int       @default(0) @map("failed_count")
+  deliveriesImported Int      @default(0) @map("deliveries_imported")
+  reportPath        String?   @map("report_path")
+  errorSummary      String?   @map("error_summary")
+  startedAt         DateTime  @default(now()) @map("started_at")
+  finishedAt        DateTime? @map("finished_at")
+
+  source      DataSource       @relation(fields: [sourceId], references: [id])
+  qualityLogs DataQualityLog[]
+
+  @@map("data_import_jobs")
+}
+
+model DataQualityLog {
+  id        Int      @id @default(autoincrement())
+  jobId     Int      @map("job_id")
+  matchId   Int?     @map("match_id")
+  severity  String
+  category  String
+  message   String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  job   DataImportJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  match Match?        @relation(fields: [matchId], references: [id], onDelete: SetNull)
+
+  @@index([jobId])
+  @@map("data_quality_logs")
+}
+
+model LiveFixtureState {
+  id                   Int       @id @default(autoincrement())
+  matchId              Int       @unique @map("match_id")
+  sourceCode           String    @map("source_code")
+  strikerId            Int?      @map("striker_id")
+  nonStrikerId         Int?      @map("non_striker_id")
+  activeBowlerId       Int?      @map("active_bowler_id")
+  staleAfterSeconds    Int       @default(120) @map("stale_after_seconds")
+  lastSuccessfulSyncAt DateTime? @map("last_successful_sync_at")
+  lastAttemptedSyncAt  DateTime? @map("last_attempted_sync_at")
+  lastError            String?   @map("last_error")
+  rawProviderPayload   Json?     @map("raw_provider_payload")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@map("live_fixture_states")
+}
+
+model ProviderEntityMap {
+  id         Int      @id @default(autoincrement())
+  sourceCode String   @map("source_code")
+  entityType String   @map("entity_type")
+  externalId String   @map("external_id")
+  internalId Int      @map("internal_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@unique([sourceCode, entityType, externalId])
+  @@index([sourceCode, entityType])
+  @@map("provider_entity_maps")
+}

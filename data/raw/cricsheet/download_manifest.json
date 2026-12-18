@@ -1,0 +1,19 @@
+{
+  "source_url": "https://cricsheet.org/downloads/all_json.zip",
+  "download": {
+    "downloaded": false,
+    "skipped_reason": "valid_local_archive_exists",
+    "zip_path": "E:\\cricket-intelligence-clean (1) (1)\\cricket-intelligence\\data\\raw\\cricsheet\\all_json.zip",
+    "size_bytes": 151079356,
+    "source_url": "https://cricsheet.org/downloads/all_json.zip",
+    "checked_at": "2026-12-17T18:50:17.200571+00:00"
+  },
+  "extract": {
+    "extracted": false,
+    "skipped_reason": "json_files_already_extracted",
+    "extract_dir": "E:\\cricket-intelligence-clean (1) (1)\\cricket-intelligence\\data\\raw\\cricsheet\\json",
+    "actual_archive_json_count": 23621
+  },
+  "actual_total_matches_in_archive": 23621,
+  "updated_at": "2026-12-17T18:50:17.267364+00:00"
+}

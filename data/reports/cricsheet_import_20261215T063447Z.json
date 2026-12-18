@@ -1,0 +1,35 @@
+{
+  "job_id": 1,
+  "source_url": "https://cricsheet.org/downloads/all_json.zip",
+  "manifest": {
+    "source_url": "https://cricsheet.org/downloads/all_json.zip",
+    "download": {
+      "downloaded": false,
+      "skipped_reason": "valid_local_archive_exists",
+      "zip_path": "/Users/imac/Documents/Cricket Intelligence/cricket-intelligence/data/raw/cricsheet/all_json.zip",
+      "size_bytes": 150995745,
+      "source_url": "https://cricsheet.org/downloads/all_json.zip",
+      "checked_at": "2026-12-15T06:29:54.555235+00:00"
+    },
+    "extract": {
+      "extracted": false,
+      "skipped_reason": "json_files_already_extracted",
+      "extract_dir": "/Users/imac/Documents/Cricket Intelligence/cricket-intelligence/data/raw/cricsheet/json",
+      "actual_archive_json_count": 23605
+    },
+    "actual_total_matches_in_archive": 23605,
+    "updated_at": "2026-12-15T06:29:54.651449+00:00"
+  },
+  "stats": {
+    "matches_discovered_in_archive": 23605,
+    "cutoff_date": "2025-12-15",
+    "matches_in_date_range": 2773,
+    "matches_imported": 2773,
+    "duplicates_skipped": 0,
+    "failed_count": 0,
+    "deliveries_imported": 1150749,
+    "weather_matched": 0,
+    "failures": []
+  },
+  "generated_at": "2026-12-15T06:34:47.619836+00:00"
+}
