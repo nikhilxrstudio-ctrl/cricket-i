@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AiIntelligenceModule } from './modules/ai-intelligence/ai-intelligence.module';
+import { AuthModule } from './modules/auth/auth.module';
 import { BattingModule } from './modules/batting/batting.module';
 import { BowlingModule } from './modules/bowling/bowling.module';
 import { T20Module } from './modules/t20/t20.module';
@@ -24,6 +25,7 @@ import { PrismaModule } from './prisma/prisma.module';
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
+    AuthModule,
     MatchesModule,
     PlayersModule,
     BowlingModule,

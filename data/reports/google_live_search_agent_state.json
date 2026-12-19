@@ -1,0 +1,81 @@
+{
+  "agent": "GoogleLiveCricketSearchAgent",
+  "separationPolicy": "Live score & match discovery only (strictly separated from News Intelligence)",
+  "lastDiscoveryAt": "2026-12-19T16:11:13.964324+00:00",
+  "durationMs": 185708,
+  "supportedFormats": [
+    "ODI",
+    "T20",
+    "T20I",
+    "TEST",
+    "IPL",
+    "BBL",
+    "ILT20",
+    "WOMEN"
+  ],
+  "cricketDataConfigured": false,
+  "cricketDataStatus": "UNCONFIGURED",
+  "monitoredQueueCount": 3,
+  "confirmedLiveCount": 1,
+  "completedDetectedCount": 0,
+  "lastDbUpdateAt": "2026-12-19T16:11:13.964324+00:00",
+  "monitoredQueue": [
+    {
+      "matchId": 23644,
+      "match": "South Africa vs England",
+      "format": "Test",
+      "competition": "ICC World Test Championship",
+      "tier": "ACTIVE_LIVE",
+      "lifecycleStatus": "LIVE",
+      "sourceCode": "thesportsdb",
+      "capabilities": {
+        "scoreSnapshots": true,
+        "ballByBall": false,
+        "playerStats": false
+      },
+      "lastCheckedAt": "2026-12-19T16:11:13.964324+00:00"
+    },
+    {
+      "matchId": 2777,
+      "match": "Sydney Thunder vs Sydney Sixers",
+      "format": "T20",
+      "competition": "Australian Big Bash League",
+      "tier": "START_WINDOW_ACTIVE",
+      "lifecycleStatus": "SCHEDULED",
+      "sourceCode": "thesportsdb",
+      "capabilities": {
+        "scoreSnapshots": true,
+        "ballByBall": false,
+        "playerStats": false
+      },
+      "lastCheckedAt": "2026-12-19T16:11:13.964324+00:00"
+    },
+    {
+      "matchId": 2778,
+      "match": "India vs Sri Lanka",
+      "format": "ODI",
+      "competition": "One Day International Series",
+      "tier": "ACTIVE_LIVE",
+      "lifecycleStatus": "LIVE",
+      "sourceCode": "thesportsdb",
+      "capabilities": {
+        "scoreSnapshots": true,
+        "ballByBall": false,
+        "playerStats": false
+      },
+      "lastCheckedAt": "2026-12-19T16:11:13.964324+00:00",
+      "activeSource": "google_news_rss",
+      "lastScoreUpdateAt": "2026-12-19T16:11:13.964324+00:00"
+    }
+  ],
+  "updates": [
+    {
+      "match_id": 2778,
+      "action": "updated",
+      "lifecycle_status": "LIVE",
+      "winner_id": null,
+      "source": "google_news_rss"
+    }
+  ],
+  "errors": []
+}

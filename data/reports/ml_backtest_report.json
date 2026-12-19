@@ -1,0 +1,102 @@
+{
+  "generatedAt": "2026-12-19T06:28:13.871789+00:00",
+  "dataset": {
+    "totalDecidedMatches": 21874,
+    "trainMatches": 15311,
+    "testMatches": 6563,
+    "trainDateRange": [
+      "2002-06-27",
+      "2024-04-25"
+    ],
+    "testDateRange": [
+      "2024-04-25",
+      "2026-12-17"
+    ]
+  },
+  "bestModel": "logistic_regression",
+  "modelComparison": {
+    "historical_baseline": {
+      "accuracy": 0.6017,
+      "logLoss": 0.6716,
+      "brierScore": 0.238,
+      "ece": 0.0617,
+      "samples": 6563
+    },
+    "logistic_regression": {
+      "accuracy": 0.6393,
+      "logLoss": 0.6336,
+      "brierScore": 0.2218,
+      "ece": 0.0239,
+      "samples": 6563
+    },
+    "gradient_boosting": {
+      "accuracy": 0.6371,
+      "logLoss": 0.6484,
+      "brierScore": 0.2281,
+      "ece": 0.0548,
+      "samples": 6563
+    },
+    "ensemble_lr_gb": {
+      "accuracy": 0.6392,
+      "logLoss": 0.6378,
+      "brierScore": 0.2234,
+      "ece": 0.0418,
+      "samples": 6563
+    }
+  },
+  "byFormatOutOfSample": {
+    "T20": {
+      "accuracy": 0.6576,
+      "logLoss": 0.6213,
+      "brierScore": 0.2162,
+      "ece": 0.0381,
+      "samples": 4903
+    },
+    "ODI": {
+      "accuracy": 0.6058,
+      "logLoss": 0.664,
+      "brierScore": 0.2357,
+      "ece": 0.0496,
+      "samples": 1200
+    },
+    "TEST": {
+      "accuracy": 0.5326,
+      "logLoss": 0.6862,
+      "brierScore": 0.2464,
+      "ece": 0.0864,
+      "samples": 460
+    }
+  },
+  "historicalWindowComparison": {
+    "last_1_year": {
+      "accuracy": 0.6348,
+      "logLoss": 0.6356,
+      "brierScore": 0.2227,
+      "ece": 0.0119,
+      "samples": 6563,
+      "trainSamples": 1950
+    },
+    "last_3_years": {
+      "accuracy": 0.6451,
+      "logLoss": 0.6303,
+      "brierScore": 0.2204,
+      "ece": 0.018,
+      "samples": 6563,
+      "trainSamples": 5495
+    },
+    "full_multi_year": {
+      "accuracy": 0.6396,
+      "logLoss": 0.6336,
+      "brierScore": 0.2218,
+      "ece": 0.024,
+      "samples": 6563,
+      "trainSamples": 15311
+    }
+  },
+  "scoreRegressionMetrics": {
+    "mae": 38.16,
+    "rmse": 53.18,
+    "samples": 6558
+  },
+  "leakageCheck": "PASSED (strictly chronological 70/30 split; rolling features computed prior to each match)"
+}

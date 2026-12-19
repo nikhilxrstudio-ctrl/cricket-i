@@ -16,28 +16,170 @@ const NON_BOWLER_DISMISSALS = new Set([
 
 @Injectable()
 export class AnalyticsService {
+  private refreshingOverview = false;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly liveMatchesService: LiveMatchesService,
     private readonly upcomingFixturesService: UpcomingFixturesService,
   ) {}
 
+  async refreshOverviewHeavySnapshot() {
+    if (this.refreshingOverview) return null;
+    this.refreshingOverview = true;
+    try {
+      const [
+        totalMatches,
+        totalDeliveries,
+        topRunScorers,
+        topWicketTakers,
+        topVenuesByMatches,
+        topT20Venues,
+        topOdiVenues,
+        topPvpRuns,
+        topPvpDismissals,
+      ] = await Promise.all([
+        this.prisma.match.count(),
+        this.prisma.matchDelivery.count(),
+        this.prisma.battingScorecard.groupBy({
+          by: ['playerId'],
+          _sum: { runs: true, ballsFaced: true },
+          _count: { id: true },
+          orderBy: { _sum: { runs: 'desc' } },
+          take: 10,
+        }),
+        this.prisma.bowlingScorecard.groupBy({
+          by: ['playerId'],
+          _sum: { wickets: true, runsConceded: true, legalBalls: true },
+          _count: { id: true },
+          orderBy: { _sum: { wickets: 'desc' } },
+          take: 10,
+        }),
+        this.prisma.$queryRaw<Array<{ id: number; name: string; city: string | null; matches: number }>>`
+          SELECT v.id, v.name, v.city, COUNT(m.id)::int AS matches
+          FROM venues v
+          JOIN matches m ON m.venue_id = v.id
+          GROUP BY v.id, v.name, v.city
+          ORDER BY matches DESC
+          LIMIT 5
+        `,
+        this.prisma.$queryRaw<Array<{ id: number; name: string; city: string | null; matches: number; avg_score: number }>>`
+          SELECT v.id, v.name, v.city, COUNT(DISTINCT m.id)::int AS matches, ROUND(AVG(mi.total_runs)::numeric, 1)::float AS avg_score
+          FROM venues v
+          JOIN matches m ON m.venue_id = v.id AND m.format = 'T20'
+          JOIN match_innings mi ON mi.match_id = m.id
+          GROUP BY v.id, v.name, v.city
+          HAVING COUNT(DISTINCT m.id) >= 5
+          ORDER BY avg_score DESC
+          LIMIT 5
+        `,
+        this.prisma.$queryRaw<Array<{ id: number; name: string; city: string | null; matches: number; avg_score: number }>>`
+          SELECT v.id, v.name, v.city, COUNT(DISTINCT m.id)::int AS matches, ROUND(AVG(mi.total_runs)::numeric, 1)::float AS avg_score
+          FROM venues v
+          JOIN matches m ON m.venue_id = v.id AND m.format = 'ODI'
+          JOIN match_innings mi ON mi.match_id = m.id
+          GROUP BY v.id, v.name, v.city
+          HAVING COUNT(DISTINCT m.id) >= 5
+          ORDER BY avg_score DESC
+          LIMIT 5
+        `,
+        this.prisma.$queryRaw<Array<{ batter_id: number; batter_name: string; bowler_id: number; bowler_name: string; runs: number; balls: number; dismissals: number }>>`
+          SELECT d.batter_id, b.name AS batter_name, d.bowler_id, bw.name AS bowler_name,
+                 SUM(d.runs_batter)::int AS runs,
+                 COUNT(*) FILTER (WHERE d.wide_runs = 0)::int AS balls,
+                 COUNT(*) FILTER (WHERE d.is_wicket AND d.player_out_id = d.batter_id AND LOWER(COALESCE(d.wicket_kind,'')) NOT IN ('run out','retired hurt','retired out','obstructing the field'))::int AS dismissals
+          FROM match_deliveries d
+          JOIN players b ON b.id = d.batter_id
+          JOIN players bw ON bw.id = d.bowler_id
+          GROUP BY d.batter_id, b.name, d.bowler_id, bw.name
+          ORDER BY runs DESC
+          LIMIT 5
+        `,
+        this.prisma.$queryRaw<Array<{ batter_id: number; batter_name: string; bowler_id: number; bowler_name: string; runs: number; balls: number; dismissals: number }>>`
+          SELECT d.batter_id, b.name AS batter_name, d.bowler_id, bw.name AS bowler_name,
+                 SUM(d.runs_batter)::int AS runs,
+                 COUNT(*) FILTER (WHERE d.wide_runs = 0)::int AS balls,
+                 COUNT(*) FILTER (WHERE d.is_wicket AND d.player_out_id = d.batter_id AND LOWER(COALESCE(d.wicket_kind,'')) NOT IN ('run out','retired hurt','retired out','obstructing the field'))::int AS dismissals
+          FROM match_deliveries d
+          JOIN players b ON b.id = d.batter_id
+          JOIN players bw ON bw.id = d.bowler_id
+          GROUP BY d.batter_id, b.name, d.bowler_id, bw.name
+          ORDER BY dismissals DESC, balls ASC
+          LIMIT 5
+        `,
+      ]);
+
+      const playerIds = Array.from(
+        new Set([...topRunScorers.map((r) => r.playerId), ...topWicketTakers.map((w) => w.playerId)]),
+      );
+      const players = await this.prisma.player.findMany({
+        where: { id: { in: playerIds } },
+        select: { id: true, name: true, fullName: true, imageUrl: true },
+      });
+      const playerMap = new Map(players.map((p) => [p.id, p]));
+
+      const payload = {
+        topVenuesByMatches,
+        highestScoringVenuesByFormat: { T20: topT20Venues, ODI: topOdiVenues },
+        pvpHighlights: { topMatchupRuns: topPvpRuns, topMatchupDismissals: topPvpDismissals },
+        topRunScorers: topRunScorers.map((r) => ({
+          playerId: r.playerId,
+          playerName: playerMap.get(r.playerId)?.fullName ?? playerMap.get(r.playerId)?.name ?? 'Unknown',
+          imageUrl: playerMap.get(r.playerId)?.imageUrl ?? null,
+          innings: r._count.id,
+          runs: r._sum.runs ?? 0,
+          ballsFaced: r._sum.ballsFaced ?? 0,
+        })),
+        topWicketTakers: topWicketTakers.map((w) => ({
+          playerId: w.playerId,
+          playerName: playerMap.get(w.playerId)?.fullName ?? playerMap.get(w.playerId)?.name ?? 'Unknown',
+          imageUrl: playerMap.get(w.playerId)?.imageUrl ?? null,
+          innings: w._count.id,
+          wickets: w._sum.wickets ?? 0,
+          runsConceded: w._sum.runsConceded ?? 0,
+        })),
+      };
+
+      return this.prisma.dashboardSummarySnapshot.upsert({
+        where: { summaryKey: 'overview_heavy_aggregates' },
+        update: {
+          totalMatches,
+          totalDeliveries,
+          payloadJson: payload as Prisma.InputJsonValue,
+          sourceInfo: 'PostgreSQL full-table aggregation',
+        },
+        create: {
+          summaryKey: 'overview_heavy_aggregates',
+          totalMatches,
+          totalDeliveries,
+          payloadJson: payload as Prisma.InputJsonValue,
+          sourceInfo: 'PostgreSQL full-table aggregation',
+        },
+      });
+    } finally {
+      this.refreshingOverview = false;
+    }
+  }
+
   async getDashboardOverview() {
+    const reqStarted = Date.now();
     const [
       totalMatches,
       totalTeams,
       totalPlayers,
       totalVenues,
-      totalDeliveries,
       recentMatches,
       highestInnings,
       highestIndividual,
-    ] = await this.prisma.$transaction([
+      matchesByFormat,
+      liveRes,
+      upcomingRes,
+      snapshotRow,
+    ] = await Promise.all([
       this.prisma.match.count(),
       this.prisma.team.count(),
       this.prisma.player.count(),
       this.prisma.venue.count(),
-      this.prisma.matchDelivery.count(),
       this.prisma.match.findMany({
         take: 10,
         orderBy: { matchDate: 'desc' },
@@ -66,98 +208,32 @@ export class AnalyticsService {
           match: { select: { id: true, matchDate: true, format: true } },
         },
       }),
-    ]);
-
-    const [matchesByFormat, topRunScorers, topWicketTakers, liveRes, upcomingRes] = await Promise.all([
       this.prisma.match.groupBy({
         by: ['format'],
         _count: { id: true },
         orderBy: { _count: { id: 'desc' } },
       }),
-      this.prisma.battingScorecard.groupBy({
-        by: ['playerId'],
-        _sum: { runs: true, ballsFaced: true },
-        _count: { id: true },
-        orderBy: { _sum: { runs: 'desc' } },
-        take: 10,
-      }),
-      this.prisma.bowlingScorecard.groupBy({
-        by: ['playerId'],
-        _sum: { wickets: true, runsConceded: true, legalBalls: true },
-        _count: { id: true },
-        orderBy: { _sum: { wickets: 'desc' } },
-        take: 10,
-      }),
       this.liveMatchesService.getLiveMatches(),
       this.upcomingFixturesService.getUpcomingFixtures(5, 1),
+      this.prisma.dashboardSummarySnapshot.findUnique({
+        where: { summaryKey: 'overview_heavy_aggregates' },
+      }),
     ]);
 
-    const playerIds = Array.from(
-      new Set([
-        ...topRunScorers.map((r) => r.playerId),
-        ...topWicketTakers.map((w) => w.playerId),
-      ]),
-    );
-    const players = await this.prisma.player.findMany({
-      where: { id: { in: playerIds } },
-      select: { id: true, name: true, fullName: true, imageUrl: true },
-    });
-    const playerMap = new Map(players.map((p) => [p.id, p]));
+    const fastDbMs = Date.now() - reqStarted;
+    let activeSnap = snapshotRow;
+    let snapshotHit = Boolean(activeSnap);
 
-    const [topVenuesByMatches, topT20Venues, topOdiVenues, topPvpRuns, topPvpDismissals] = await Promise.all([
-      this.prisma.$queryRaw<Array<{ id: number; name: string; city: string | null; matches: number }>>`
-        SELECT v.id, v.name, v.city, COUNT(m.id)::int AS matches
-        FROM venues v
-        JOIN matches m ON m.venue_id = v.id
-        GROUP BY v.id, v.name, v.city
-        ORDER BY matches DESC
-        LIMIT 5
-      `,
-      this.prisma.$queryRaw<Array<{ id: number; name: string; city: string | null; matches: number; avg_score: number }>>`
-        SELECT v.id, v.name, v.city, COUNT(DISTINCT m.id)::int AS matches, ROUND(AVG(mi.total_runs)::numeric, 1)::float AS avg_score
-        FROM venues v
-        JOIN matches m ON m.venue_id = v.id AND m.format = 'T20'
-        JOIN match_innings mi ON mi.match_id = m.id
-        GROUP BY v.id, v.name, v.city
-        HAVING COUNT(DISTINCT m.id) >= 5
-        ORDER BY avg_score DESC
-        LIMIT 5
-      `,
-      this.prisma.$queryRaw<Array<{ id: number; name: string; city: string | null; matches: number; avg_score: number }>>`
-        SELECT v.id, v.name, v.city, COUNT(DISTINCT m.id)::int AS matches, ROUND(AVG(mi.total_runs)::numeric, 1)::float AS avg_score
-        FROM venues v
-        JOIN matches m ON m.venue_id = v.id AND m.format = 'ODI'
-        JOIN match_innings mi ON mi.match_id = m.id
-        GROUP BY v.id, v.name, v.city
-        HAVING COUNT(DISTINCT m.id) >= 5
-        ORDER BY avg_score DESC
-        LIMIT 5
-      `,
-      this.prisma.$queryRaw<Array<{ batter_id: number; batter_name: string; bowler_id: number; bowler_name: string; runs: number; balls: number; dismissals: number }>>`
-        SELECT d.batter_id, b.name AS batter_name, d.bowler_id, bw.name AS bowler_name,
-               SUM(d.runs_batter)::int AS runs,
-               COUNT(*) FILTER (WHERE d.wide_runs = 0)::int AS balls,
-               COUNT(*) FILTER (WHERE d.is_wicket AND d.player_out_id = d.batter_id AND LOWER(COALESCE(d.wicket_kind,'')) NOT IN ('run out','retired hurt','retired out','obstructing the field'))::int AS dismissals
-        FROM match_deliveries d
-        JOIN players b ON b.id = d.batter_id
-        JOIN players bw ON bw.id = d.bowler_id
-        GROUP BY d.batter_id, b.name, d.bowler_id, bw.name
-        ORDER BY runs DESC
-        LIMIT 5
-      `,
-      this.prisma.$queryRaw<Array<{ batter_id: number; batter_name: string; bowler_id: number; bowler_name: string; runs: number; balls: number; dismissals: number }>>`
-        SELECT d.batter_id, b.name AS batter_name, d.bowler_id, bw.name AS bowler_name,
-               SUM(d.runs_batter)::int AS runs,
-               COUNT(*) FILTER (WHERE d.wide_runs = 0)::int AS balls,
-               COUNT(*) FILTER (WHERE d.is_wicket AND d.player_out_id = d.batter_id AND LOWER(COALESCE(d.wicket_kind,'')) NOT IN ('run out','retired hurt','retired out','obstructing the field'))::int AS dismissals
-        FROM match_deliveries d
-        JOIN players b ON b.id = d.batter_id
-        JOIN players bw ON bw.id = d.bowler_id
-        GROUP BY d.batter_id, b.name, d.bowler_id, bw.name
-        ORDER BY dismissals DESC, balls ASC
-        LIMIT 5
-      `,
-    ]);
+    if (!activeSnap) {
+      activeSnap = await this.refreshOverviewHeavySnapshot();
+      snapshotHit = false;
+    } else if (activeSnap.totalMatches !== totalMatches) {
+      // Trigger non-blocking background reconciliation so overview stays < 1s
+      this.refreshOverviewHeavySnapshot().catch(() => null);
+    }
+
+    const snapPayload = (activeSnap?.payloadJson ?? {}) as Record<string, any>;
+    const totalMs = Date.now() - reqStarted;
 
     return {
       totals: {
@@ -165,7 +241,7 @@ export class AnalyticsService {
         teams: totalTeams,
         players: totalPlayers,
         venues: totalVenues,
-        deliveries: totalDeliveries,
+        deliveries: activeSnap?.totalDeliveries ?? 0,
       },
       matchesByFormat: matchesByFormat.map((f) => ({ format: f.format, count: f._count.id })),
       liveMatches: liveRes.matches,
@@ -175,6 +251,7 @@ export class AnalyticsService {
       dataFreshness: {
         liveLastUpdated: liveRes.matches[0]?.lastSuccessfulSyncAt ?? null,
         fixturesLastUpdated: upcomingRes.data[0]?.providerUpdatedAt ?? null,
+        summaryUpdatedAt: activeSnap?.updatedAt?.toISOString() ?? null,
       },
       providerStatus: {
         liveConfigured: liveRes.providerStatus.configured,
@@ -182,33 +259,19 @@ export class AnalyticsService {
         activeLiveProvider: liveRes.providerStatus.displayName,
       },
       recentMatches,
-      topVenuesByMatches,
-      highestScoringVenuesByFormat: {
-        T20: topT20Venues,
-        ODI: topOdiVenues,
-      },
-      pvpHighlights: {
-        topMatchupRuns: topPvpRuns,
-        topMatchupDismissals: topPvpDismissals,
-      },
+      topVenuesByMatches: snapPayload.topVenuesByMatches ?? [],
+      highestScoringVenuesByFormat: snapPayload.highestScoringVenuesByFormat ?? { T20: [], ODI: [] },
+      pvpHighlights: snapPayload.pvpHighlights ?? { topMatchupRuns: [], topMatchupDismissals: [] },
       highestTeamScores: highestInnings,
       highestIndividualScores: highestIndividual,
-      topRunScorers: topRunScorers.map((r) => ({
-        playerId: r.playerId,
-        playerName: playerMap.get(r.playerId)?.fullName ?? playerMap.get(r.playerId)?.name ?? 'Unknown',
-        imageUrl: playerMap.get(r.playerId)?.imageUrl ?? null,
-        innings: r._count.id,
-        runs: r._sum.runs ?? 0,
-        ballsFaced: r._sum.ballsFaced ?? 0,
-      })),
-      topWicketTakers: topWicketTakers.map((w) => ({
-        playerId: w.playerId,
-        playerName: playerMap.get(w.playerId)?.fullName ?? playerMap.get(w.playerId)?.name ?? 'Unknown',
-        imageUrl: playerMap.get(w.playerId)?.imageUrl ?? null,
-        innings: w._count.id,
-        wickets: w._sum.wickets ?? 0,
-        runsConceded: w._sum.runsConceded ?? 0,
-      })),
+      topRunScorers: snapPayload.topRunScorers ?? [],
+      topWicketTakers: snapPayload.topWicketTakers ?? [],
+      _timing: {
+        totalMs,
+        fastDbMs,
+        snapshotHit,
+        snapshotUpdatedAt: activeSnap?.updatedAt?.toISOString() ?? null,
+      },
     };
   }
 

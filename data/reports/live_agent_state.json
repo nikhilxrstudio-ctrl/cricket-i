@@ -1,0 +1,287 @@
+{
+  "agent": "CricketLiveIntelligenceAgent",
+  "lastRunAt": "2026-12-19T16:33:09.644292+00:00",
+  "durationMs": 276478,
+  "cricketDataStatus": "UNCONFIGURED",
+  "monitoredTotal": 31,
+  "tierCounts": {
+    "STALE_PAST_START": 2,
+    "ACTIVE_LIVE": 2,
+    "FINALIZATION_PENDING": 3,
+    "PRE_MATCH_APPROACHING": 2,
+    "PRE_MATCH_FAR": 22
+  },
+  "duplicatesCleaned": 0,
+  "matchesUpdated": 2,
+  "confirmedLive": 1,
+  "completedDetected": 1,
+  "updates": [
+    {
+      "match_id": 23644,
+      "action": "updated",
+      "lifecycle_status": "LIVE",
+      "winner_id": null,
+      "source": "google_news_rss"
+    },
+    {
+      "match_id": 23645,
+      "action": "updated",
+      "lifecycle_status": "COMPLETED_PENDING_DETAILS",
+      "winner_id": 559,
+      "source": "thesportsdb"
+    }
+  ],
+  "errors": [],
+  "monitoredPreview": [
+    {
+      "id": 23643,
+      "matchDate": "2026-12-17",
+      "match": "Australia vs New Zealand",
+      "competition": "ICC World Test Championship",
+      "lifecycleStatus": "SCHEDULED",
+      "tier": "STALE_PAST_START",
+      "recommendedIntervalSec": 60,
+      "minutesFromStart": 3843.2
+    },
+    {
+      "id": 23644,
+      "matchDate": "2026-12-17",
+      "match": "South Africa vs England",
+      "competition": "ICC World Test Championship",
+      "lifecycleStatus": "LIVE",
+      "tier": "ACTIVE_LIVE",
+      "recommendedIntervalSec": 60,
+      "minutesFromStart": null
+    },
+    {
+      "id": 2776,
+      "matchDate": "2026-12-18",
+      "match": "Melbourne Stars vs Adelaide Strikers",
+      "competition": "Australian Big Bash League",
+      "lifecycleStatus": "COMPLETED_PENDING_DETAILS",
+      "tier": "FINALIZATION_PENDING",
+      "recommendedIntervalSec": 300,
+      "minutesFromStart": null
+    },
+    {
+      "id": 2790,
+      "matchDate": "2026-12-18",
+      "match": "Melbourne Stars vs Adelaide Strikers",
+      "competition": "Australian Big Bash League",
+      "lifecycleStatus": "FINAL_SCORECARD_PENDING",
+      "tier": "FINALIZATION_PENDING",
+      "recommendedIntervalSec": 300,
+      "minutesFromStart": null
+    },
+    {
+      "id": 23645,
+      "matchDate": "2026-12-18",
+      "match": "Dubai Capitals vs Gulf Giants",
+      "competition": "International League T20",
+      "lifecycleStatus": "COMPLETED_PENDING_DETAILS",
+      "tier": "FINALIZATION_PENDING",
+      "recommendedIntervalSec": 300,
+      "minutesFromStart": null
+    },
+    {
+      "id": 2777,
+      "matchDate": "2026-12-19",
+      "match": "Sydney Thunder vs Sydney Sixers",
+      "competition": "Australian Big Bash League",
+      "lifecycleStatus": "SCHEDULED",
+      "tier": "STALE_PAST_START",
+      "recommendedIntervalSec": 60,
+      "minutesFromStart": 498.2
+    },
+    {
+      "id": 2778,
+      "matchDate": "2026-12-19",
+      "match": "India vs Sri Lanka",
+      "competition": "One Day International Series",
+      "lifecycleStatus": "LIVE",
+      "tier": "ACTIVE_LIVE",
+      "recommendedIntervalSec": 60,
+      "minutesFromStart": null
+    },
+    {
+      "id": 2779,
+      "matchDate": "2026-12-20",
+      "match": "Perth Scorchers vs Hobart Hurricanes",
+      "competition": "Australian Big Bash League",
+      "lifecycleStatus": "SCHEDULED",
+      "tier": "PRE_MATCH_APPROACHING",
+      "recommendedIntervalSec": 600,
+      "minutesFromStart": -941.8
+    },
+    {
+      "id": 23695,
+      "matchDate": "2026-12-20",
+      "match": "Abu Dhabi Knight Riders vs Gulf Giants",
+      "competition": "International League T20",
+      "lifecycleStatus": "SCHEDULED",
+      "tier": "PRE_MATCH_APPROACHING",
+      "recommendedIntervalSec": 600,
+      "minutesFromStart": -1316.8
+    },
+    {
+      "id": 2780,
+      "matchDate": "2026-12-21",
+      "match": "Melbourne Stars vs Brisbane Heat",
+      "competition": "Australian Big Bash League",
+      "lifecycleStatus": "SCHEDULED",
+      "tier": "PRE_MATCH_FAR",
+      "recommendedIntervalSec": 1800,
+      "minutesFromStart": -2381.8
+    },
+    {
+      "id": 2781,
+      "matchDate": "2026-12-22",
+      "match": "Sydney Sixers vs Melbourne Renegades",
+      "competition": "Australian Big Bash League",
+      "lifecycleStatus": "SCHEDULED",
+      "tier": "PRE_MATCH_FAR",
+      "recommendedIntervalSec": 1800,
+      "minutesFromStart": -3821.8
+    },
+    {
+      "id": 2782,
+      "matchDate": "2026-12-22",
+      "match": "India vs Sri Lanka",
+      "competition": "Twenty20 International Series",
+      "lifecycleStatus": "SCHEDULED",
+      "tier": "PRE_MATCH_FAR",
+      "recommendedIntervalSec": 1800,
+      "minutesFromStart": -4136.8
+    },
+    {
+      "id": 2783,
+      "matchDate": "2026-12-23",
+      "match": "Adelaide Strikers vs Sydney Thunder",
+      "competition": "Australian Big Bash League",
+      "lifecycleStatus": "SCHEDULED",
+      "tier": "PRE_MATCH_FAR",
+      "recommendedIntervalSec": 1800,
+      "minutesFromStart": -5261.8
+    },
+    {
+      "id": 2784,
+      "matchDate": "2026-12-24",
+      "match": "Melbourne Renegades vs Hobart Hurricanes",
+      "competition": "Australian Big Bash League",
+      "lifecycleStatus": "SCHEDULED",
+      "tier": "PRE_MATCH_FAR",
+      "recommendedIntervalSec": 1800,
+      "minutesFromStart": -6701.8
+    },
+    {
+      "id": 2785,
+      "matchDate": "2026-12-24",
+      "match": "India vs Sri Lanka",
+      "competition": "Twenty20 International Series",
+      "lifecycleStatus": "SCHEDULED",
+      "tier": "PRE_MATCH_FAR",
+      "recommendedIntervalSec": 1800,
+      "minutesFromStart": -7016.8
+    },
+    {
+      "id": 2786,
+      "matchDate": "2026-12-25",
+      "match": "Australia vs New Zealand",
+      "competition": "ICC World Test Championship",
+      "lifecycleStatus": "SCHEDULED",
+      "tier": "PRE_MATCH_FAR",
+      "recommendedIntervalSec": 1800,
+      "minutesFromStart": -9386.8
+    },
+    {
+      "id": 2787,
+      "matchDate": "2026-12-26",
+      "match": "Sydney Sixers vs Brisbane Heat",
+      "competition": "Australian Big Bash League",
+      "lifecycleStatus": "SCHEDULED",
+      "tier": "PRE_MATCH_FAR",
+      "recommendedIntervalSec": 1800,
+      "minutesFromStart": -9511.8
+    },
+    {
+      "id": 2789,
+      "matchDate": "2026-12-26",
+      "match": "South Africa vs England",
+      "competition": "ICC World Test Championship",
+      "lifecycleStatus": "SCHEDULED",
+      "tier": "PRE_MATCH_FAR",
+      "recommendedIntervalSec": 1800,
+      "minutesFromStart": -9566.8
+    },
+    {
+      "id": 2788,
+      "matchDate": "2026-12-26",
+      "match": "Perth Scorchers vs Melbourne Stars",
+      "competition": "Australian Big Bash League",
+      "lifecycleStatus": "SCHEDULED",
+      "tier": "PRE_MATCH_FAR",
+      "recommendedIntervalSec": 1800,
+      "minutesFromStart": -9701.8
+    },
+    {
+      "id": 23697,
+      "matchDate": "2026-12-27",
+      "match": "Central Stags vs Wellington Firebirds",
+      "competition": "New Zealand Super Smash",
+      "lifecycleStatus": "SCHEDULED",
+      "tier": "PRE_MATCH_FAR",
+      "recommendedIntervalSec": 1800,
+      "minutesFromStart": -10691.8
+    },
+    {
+      "id": 23698,
+      "matchDate": "2026-12-27",
+      "match": "Auckland Aces vs Northern Brave",
+      "competition": "New Zealand Super Smash",
+      "lifecycleStatus": "SCHEDULED",
+      "tier": "PRE_MATCH_FAR",
+      "recommendedIntervalSec": 1800,
+      "minutesFromStart": -10721.8
+    },
+    {
+      "id": 23696,
+      "matchDate": "2026-12-27",
+      "match": "Sydney Thunder vs Melbourne Renegades",
+      "competition": "Australian Big Bash League",
+      "lifecycleStatus": "SCHEDULED",
+      "tier": "PRE_MATCH_FAR",
+      "recommendedIntervalSec": 1800,
+      "minutesFromStart": -11021.8
+    },
+    {
+      "id": 23700,
+      "matchDate": "2026-12-30",
+      "match": "Canterbury Kings vs Auckland Aces",
+      "competition": "New Zealand Super Smash",
+      "lifecycleStatus": "SCHEDULED",
+      "tier": "PRE_MATCH_FAR",
+      "recommendedIntervalSec": 1800,
+      "minutesFromStart": -15011.8
+    },
+    {
+      "id": 23701,
+      "matchDate": "2026-12-30",
+      "match": "Otago Volts vs Wellington Firebirds",
+      "competition": "New Zealand Super Smash",
+      "lifecycleStatus": "SCHEDULED",
+      "tier": "PRE_MATCH_FAR",
+      "recommendedIntervalSec": 1800,
+      "minutesFromStart": -15046.8
+    },
+    {
+      "id": 23699,
+      "matchDate": "2026-12-30",
+      "match": "Perth Scorchers vs Sydney Thunder",
+      "competition": "Australian Big Bash League",
+      "lifecycleStatus": "SCHEDULED",
+      "tier": "PRE_MATCH_FAR",
+      "recommendedIntervalSec": 1800,
+      "minutesFromStart": -15341.8
+    }
+  ]
+}

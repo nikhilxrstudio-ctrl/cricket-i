@@ -243,11 +243,16 @@ export function T20LiveCenterPage({ matchId, onBack }: T20LiveCenterPageProps) {
               <p className="text-[11px] text-slate-500">{activePrediction.disclaimer}</p>
             </div>
             <div className="flex items-center gap-2 text-xs">
+              {activePrediction.predictionId && (
+                <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200">
+                  Prediction #{activePrediction.predictionId}
+                </span>
+              )}
               <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200">
                 Confidence: <strong>{activePrediction.confidence}</strong>
               </span>
               <span className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded border border-blue-200">
-                {activePrediction.providerUsed}
+                {activePrediction.modelVersion || activePrediction.providerUsed}
               </span>
             </div>
           </div>

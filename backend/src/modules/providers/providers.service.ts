@@ -19,17 +19,21 @@ export class ProvidersService {
   ) {}
 
   async getCapabilitiesSummary() {
-    const [matchCount, deliveryCount, upcomingCount] = await this.prisma.$transaction([
-      this.prisma.match.count(),
-      this.prisma.matchDelivery.count(),
+    const [snap, upcomingCount, fallbackMatchCount] = await Promise.all([
+      this.prisma.dashboardSummarySnapshot.findUnique({
+        where: { summaryKey: 'overview_heavy_aggregates' },
+        select: { totalMatches: true, totalDeliveries: true },
+      }),
       this.prisma.match.count({
         where: {
           isLive: false,
-          deliveries: { none: {} },
-          matchStatus: { equals: 'SCHEDULED', mode: 'insensitive' },
+          lifecycleStatus: 'SCHEDULED',
         },
       }),
+      this.prisma.match.count(),
     ]);
+    const matchCount = snap?.totalMatches ?? fallbackMatchCount;
+    const deliveryCount = snap?.totalDeliveries ?? 0;
 
     const anyLiveConfigured =
       this.cricketData.isConfigured() ||

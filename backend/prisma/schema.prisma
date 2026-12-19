@@ -209,6 +209,11 @@ model Match {
   targetRuns           Int?      @map("target_runs")
   providerUpdatedAt    DateTime? @map("provider_updated_at")
   liveNote             String?   @map("live_note")
+  lifecycleStatus      String    @default("SCHEDULED") @map("lifecycle_status")
+  finalizationStatus   String?   @map("finalization_status")
+  finalizedAt          DateTime? @map("finalized_at")
+  finalizationRetries  Int       @default(0) @map("finalization_retries")
+  dataCompleteness     String?   @map("data_completeness")
   importedAt           DateTime  @default(now()) @map("imported_at")
 
   source           DataSource              @relation(fields: [sourceId], references: [id])
@@ -233,6 +238,8 @@ model Match {
   teamStats        TeamMatchStatistics[]
   qualityLogs      DataQualityLog[]
   liveState        LiveFixtureState?
+  liveSyncLogs     LiveMatchSyncLog[]
+  liveSnapshots    LiveMatchSnapshot[]
 
   @@unique([sourceId, externalMatchId])
   @@index([matchDate])
@@ -266,6 +273,7 @@ model MatchInnings {
 
   @@unique([matchId, inningsNumber])
   @@index([matchId])
+  @@index([totalRuns])
   @@map("match_innings")
 }
 
@@ -335,6 +343,7 @@ model BattingScorecard {
 
   @@unique([inningsId, playerId])
   @@index([playerId])
+  @@index([runs])
   @@map("batting_scorecards")
 }
 
@@ -647,6 +656,9 @@ model LiveFixtureState {
   nonStrikerId         Int?      @map("non_striker_id")
   activeBowlerId       Int?      @map("active_bowler_id")
   staleAfterSeconds    Int       @default(120) @map("stale_after_seconds")
+  freshnessStatus      String?   @map("freshness_status")
+  conflictNotes        String?   @map("conflict_notes")
+  pendingReview        Boolean   @default(false) @map("pending_review")
   lastSuccessfulSyncAt DateTime? @map("last_successful_sync_at")
   lastAttemptedSyncAt  DateTime? @map("last_attempted_sync_at")
   lastError            String?   @map("last_error")
@@ -656,6 +668,140 @@ model LiveFixtureState {
   match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
 
   @@map("live_fixture_states")
+}
+
+model LiveMatchSyncLog {
+  id              Int      @id @default(autoincrement())
+  providerName    String   @map("provider_name")
+  matchId         Int?     @map("match_id")
+  endpoint        String
+  requestStatus   String   @map("request_status")
+  responseStatus  Int?     @map("response_status")
+  recordsReceived Int      @default(0) @map("records_received")
+  errorMessage    String?  @map("error_message")
+  quotaUsed       Int?     @map("quota_used")
+  quotaRemaining  Int?     @map("quota_remaining")
+  durationMs      Int?     @map("duration_ms")
+  fetchedAt       DateTime @default(now()) @map("fetched_at")
+
+  match Match? @relation(fields: [matchId], references: [id], onDelete: SetNull)
+
+  @@index([providerName, fetchedAt])
+  @@index([matchId])
+  @@map("live_match_sync_logs")
+}
+
+model LiveMatchSnapshot {
+  id                Int       @id @default(autoincrement())
+  matchId           Int       @map("match_id")
+  inningsNumber     Int       @map("innings_number")
+  score             Int       @default(0)
+  wickets           Int       @default(0)
+  overs             Float     @default(0)
+  legalBalls        Int       @default(0) @map("legal_balls")
+  runRate           Float?    @map("run_rate")
+  requiredRunRate   Float?    @map("required_run_rate")
+  target            Int?
+  strikerId         Int?      @map("striker_id")
+  nonStrikerId      Int?      @map("non_striker_id")
+  bowlerId          Int?      @map("bowler_id")
+  providerTimestamp DateTime? @map("provider_timestamp")
+  capturedAt        DateTime  @default(now()) @map("captured_at")
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@index([matchId, capturedAt])
+  @@map("live_match_snapshots")
+}
+
+model PythonJobRun {
+  id             Int       @id @default(autoincrement())
+  jobName        String    @map("job_name")
+  status         String
+  startedAt      DateTime  @default(now()) @map("started_at")
+  finishedAt     DateTime? @map("finished_at")
+  durationMs     Int?      @map("duration_ms")
+  recordsFetched Int       @default(0) @map("records_fetched")
+  recordsInserted Int      @default(0) @map("records_inserted")
+  recordsUpdated Int       @default(0) @map("records_updated")
+  recordsSkipped Int       @default(0) @map("records_skipped")
+  failedCount    Int       @default(0) @map("failed_count")
+  requestsUsed   Int       @default(0) @map("requests_used")
+  errorMessage   String?   @map("error_message")
+  detailsJson    Json?     @map("details_json")
+
+  @@index([jobName, startedAt])
+  @@map("python_job_runs")
+}
+
+model PredictionModelVersion {
+  id             Int      @id @default(autoincrement())
+  modelName      String   @map("model_name")
+  version        String
+  format         String   @default("ALL")
+  trainingWindow String   @map("training_window")
+  trainSamples   Int      @map("train_samples")
+  testSamples    Int      @map("test_samples")
+  featureCount   Int      @map("feature_count")
+  accuracy       Float
+  logLoss        Float    @map("log_loss")
+  brierScore     Float    @map("brier_score")
+  ece            Float
+  isActive       Boolean  @default(false) @map("is_active")
+  artifactPath   String?  @map("artifact_path")
+  metricsJson    Json?    @map("metrics_json")
+  trainedAt      DateTime @default(now()) @map("trained_at")
+
+  @@unique([modelName, version, format])
+  @@index([isActive])
+  @@map("prediction_model_versions")
+}
+
+model CricketNewsItem {
+  id             Int       @id @default(autoincrement())
+  sourceName     String    @map("source_name")
+  url            String    @unique
+  title          String
+  summary        String?
+  publishedAt    DateTime? @map("published_at")
+  retrievedAt    DateTime  @default(now()) @map("retrieved_at")
+  teamsMentioned String?   @map("teams_mentioned")
+  licenceNote    String?   @map("licence_note")
+  matchLinks     CricketNewsMatchLink[]
+
+  @@index([publishedAt])
+  @@map("cricket_news_items")
+}
+
+model CricketNewsMatchLink {
+  id                Int      @id @default(autoincrement())
+  newsId            Int      @map("news_id")
+  matchId           Int      @map("match_id")
+  relevanceCategory String   @map("relevance_category")
+  impactLevel       String   @map("impact_level")
+  windowBucket      String   @map("window_bucket")
+  hoursBeforeMatch  Float?   @map("hours_before_match")
+  isIncluded        Boolean  @default(true) @map("is_included")
+  exclusionReason   String?  @map("exclusion_reason")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  news CricketNewsItem @relation(fields: [newsId], references: [id], onDelete: Cascade)
+
+  @@unique([newsId, matchId])
+  @@index([matchId, isIncluded])
+  @@map("cricket_news_match_links")
+}
+
+model DashboardSummarySnapshot {
+  id              Int      @id @default(autoincrement())
+  summaryKey      String   @unique @map("summary_key")
+  totalMatches    Int      @map("total_matches")
+  totalDeliveries Int      @map("total_deliveries")
+  payloadJson     Json     @map("payload_json")
+  sourceInfo      String?  @map("source_info")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("dashboard_summary_snapshots")
 }
 
 model ProviderEntityMap {

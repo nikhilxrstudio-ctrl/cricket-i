@@ -1,0 +1,1858 @@
+{
+  "meta": {
+    "data_version": "1.3.0",
+    "created": "2026-12-16",
+    "revision": 1
+  },
+  "info": {
+    "balls_per_over": 6,
+    "city": "Serrekunda",
+    "dates": [
+      "2026-12-16"
+    ],
+    "event": {
+      "name": "Mali tour of Gambia",
+      "match_number": 4
+    },
+    "gender": "male",
+    "match_type": "T20",
+    "match_type_number": 4264,
+    "missing": [
+      "umpires"
+    ],
+    "outcome": {
+      "winner": "Gambia",
+      "by": {
+        "wickets": 8
+      }
+    },
+    "overs": 20,
+    "player_of_match": [
+      "Abubacarr Kuyateh"
+    ],
+    "players": {
+      "Mali": [
+        "TM Macalou",
+        "Vamshi Reddy",
+        "B Botcha",
+        "AJ Prajapati",
+        "S Kamate",
+        "S Shailesh",
+        "CA Keita",
+        "RM Sheillani",
+        "SG Diaby",
+        "Z Makadji",
+        "L Sanogo"
+      ],
+      "Gambia": [
+        "Mustapha Suwareh",
+        "Muhammed Manga",
+        "Abubacarr Kuyateh",
+        "F Campbell",
+        "ML Bojang",
+        "M Jobarteh",
+        "Micheal Demba",
+        "David Demba",
+        "Alieu Gibba",
+        "Ismaila Tanba",
+        "P Faye"
+      ]
+    },
+    "registry": {
+      "people": {
+        "AJ Prajapati": "3094606e",
+        "Abubacarr Kuyateh": "0ec45a9a",
+        "Alieu Gibba": "a5526c87",
+        "B Botcha": "041db176",
+        "CA Keita": "5b9b8d98",
+        "David Demba": "2c8d5886",
+        "F Campbell": "02c3024c",
+        "Ismaila Tanba": "180e2c15",
+        "L Sanogo": "abbc06cf",
+        "M Jobarteh": "4a2ce060",
+        "ML Bojang": "c2409632",
+        "Micheal Demba": "4b64c084",
+        "Muhammed Manga": "6084f6ee",
+        "Mustapha Suwareh": "44116edc",
+        "P Faye": "58984fd0",
+        "RM Sheillani": "0121996e",
+        "S Kamate": "d7af6207",
+        "S Shailesh": "423d2b12",
+        "SG Diaby": "fe3e9880",
+        "TM Macalou": "8a9320a1",
+        "Vamshi Reddy": "d6f139ee",
+        "Z Makadji": "7fcaa9f4"
+      },
+      "venues": {
+        "MRC Cricket Oval, Serrekunda": "11a35d42"
+      }
+    },
+    "season": "2026/27",
+    "team_type": "international",
+    "teams": [
+      "Mali",
+      "Gambia"
+    ],
+    "toss": {
+      "decision": "bat",
+      "winner": "Mali"
+    },
+    "venue": "MRC Cricket Oval, Serrekunda"
+  },
+  "innings": [
+    {
+      "team": "Mali",
+      "overs": [
+        {
+          "over": 0,
+          "deliveries": [
+            {
+              "actual_delivery": "0.1",
+              "batter": "TM Macalou",
+              "bowler": "Abubacarr Kuyateh",
+              "non_striker": "Vamshi Reddy",
+              "runs": {
+                "batter": 1,
+                "extras": 0,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "0.2",
+              "batter": "Vamshi Reddy",
+              "bowler": "Abubacarr Kuyateh",
+              "non_striker": "TM Macalou",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "0.3",
+              "batter": "Vamshi Reddy",
+              "bowler": "Abubacarr Kuyateh",
+              "non_striker": "TM Macalou",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "0.4",
+              "batter": "Vamshi Reddy",
+              "bowler": "Abubacarr Kuyateh",
+              "non_striker": "TM Macalou",
+              "runs": {
+                "batter": 1,
+                "extras": 0,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "0.5",
+              "batter": "TM Macalou",
+              "bowler": "Abubacarr Kuyateh",
+              "non_striker": "Vamshi Reddy",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              },
+              "wickets": [
+                {
+                  "player_out": "TM Macalou",
+                  "fielders": [
+                    {
+                      "name": "Ismaila Tanba"
+                    }
+                  ],
+                  "kind": "caught"
+                }
+              ]
+            },
+            {
+              "actual_delivery": "0.6",
+              "batter": "B Botcha",
+              "bowler": "Abubacarr Kuyateh",
+              "non_striker": "Vamshi Reddy",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            }
+          ]
+        },
+        {
+          "over": 1,
+          "deliveries": [
+            {
+              "actual_delivery": "1.1",
+              "batter": "Vamshi Reddy",
+              "bowler": "M Jobarteh",
+              "non_striker": "B Botcha",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              },
+              "wickets": [
+                {
+                  "player_out": "Vamshi Reddy",
+                  "kind": "bowled"
+                }
+              ]
+            },
+            {
+              "actual_delivery": "1.2",
+              "batter": "AJ Prajapati",
+              "bowler": "M Jobarteh",
+              "non_striker": "B Botcha",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "1.3",
+              "batter": "AJ Prajapati",
+              "bowler": "M Jobarteh",
+              "extras": {
+                "byes": 1
+              },
+              "non_striker": "B Botcha",
+              "runs": {
+                "batter": 0,
+                "extras": 1,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "1.4",
+              "batter": "B Botcha",
+              "bowler": "M Jobarteh",
+              "non_striker": "AJ Prajapati",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "1.5",
+              "batter": "B Botcha",
+              "bowler": "M Jobarteh",
+              "non_striker": "AJ Prajapati",
+              "runs": {
+                "batter": 4,
+                "extras": 0,
+                "total": 4
+              }
+            },
+            {
+              "actual_delivery": "1.6",
+              "batter": "B Botcha",
+              "bowler": "M Jobarteh",
+              "extras": {
+                "wides": 2
+              },
+              "non_striker": "AJ Prajapati",
+              "runs": {
+                "batter": 0,
+                "extras": 2,
+                "total": 2
+              }
+            },
+            {
+              "actual_delivery": "1.6",
+              "batter": "AJ Prajapati",
+              "bowler": "M Jobarteh",
+              "non_striker": "B Botcha",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            }
+          ]
+        },
+        {
+          "over": 2,
+          "deliveries": [
+            {
+              "actual_delivery": "2.1",
+              "batter": "B Botcha",
+              "bowler": "Abubacarr Kuyateh",
+              "non_striker": "AJ Prajapati",
+              "runs": {
+                "batter": 4,
+                "extras": 0,
+                "total": 4
+              }
+            },
+            {
+              "actual_delivery": "2.2",
+              "batter": "B Botcha",
+              "bowler": "Abubacarr Kuyateh",
+              "non_striker": "AJ Prajapati",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "2.3",
+              "batter": "B Botcha",
+              "bowler": "Abubacarr Kuyateh",
+              "non_striker": "AJ Prajapati",
+              "runs": {
+                "batter": 1,
+                "extras": 0,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "2.4",
+              "batter": "AJ Prajapati",
+              "bowler": "Abubacarr Kuyateh",
+              "non_striker": "B Botcha",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "2.5",
+              "batter": "AJ Prajapati",
+              "bowler": "Abubacarr Kuyateh",
+              "non_striker": "B Botcha",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              },
+              "wickets": [
+                {
+                  "player_out": "AJ Prajapati",
+                  "kind": "bowled"
+                }
+              ]
+            },
+            {
+              "actual_delivery": "2.6",
+              "batter": "S Kamate",
+              "bowler": "Abubacarr Kuyateh",
+              "non_striker": "B Botcha",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            }
+          ]
+        },
+        {
+          "over": 3,
+          "deliveries": [
+            {
+              "actual_delivery": "3.1",
+              "batter": "B Botcha",
+              "bowler": "M Jobarteh",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              },
+              "wickets": [
+                {
+                  "player_out": "B Botcha",
+                  "kind": "bowled"
+                }
+              ]
+            },
+            {
+              "actual_delivery": "3.2",
+              "batter": "S Shailesh",
+              "bowler": "M Jobarteh",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 4,
+                "extras": 0,
+                "total": 4
+              }
+            },
+            {
+              "actual_delivery": "3.3",
+              "batter": "S Shailesh",
+              "bowler": "M Jobarteh",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "3.4",
+              "batter": "S Shailesh",
+              "bowler": "M Jobarteh",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              },
+              "wickets": [
+                {
+                  "player_out": "S Shailesh",
+                  "kind": "bowled"
+                }
+              ]
+            },
+            {
+              "actual_delivery": "3.5",
+              "batter": "CA Keita",
+              "bowler": "M Jobarteh",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 2,
+                "extras": 0,
+                "total": 2
+              }
+            },
+            {
+              "actual_delivery": "3.6",
+              "batter": "CA Keita",
+              "bowler": "M Jobarteh",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            }
+          ]
+        },
+        {
+          "over": 4,
+          "deliveries": [
+            {
+              "actual_delivery": "4.1",
+              "batter": "S Kamate",
+              "bowler": "Abubacarr Kuyateh",
+              "non_striker": "CA Keita",
+              "runs": {
+                "batter": 1,
+                "extras": 0,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "4.2",
+              "batter": "CA Keita",
+              "bowler": "Abubacarr Kuyateh",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "4.3",
+              "batter": "CA Keita",
+              "bowler": "Abubacarr Kuyateh",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "4.4",
+              "batter": "CA Keita",
+              "bowler": "Abubacarr Kuyateh",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "4.5",
+              "batter": "CA Keita",
+              "bowler": "Abubacarr Kuyateh",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "4.6",
+              "batter": "CA Keita",
+              "bowler": "Abubacarr Kuyateh",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            }
+          ]
+        },
+        {
+          "over": 5,
+          "deliveries": [
+            {
+              "actual_delivery": "5.1",
+              "batter": "S Kamate",
+              "bowler": "M Jobarteh",
+              "non_striker": "CA Keita",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "5.2",
+              "batter": "S Kamate",
+              "bowler": "M Jobarteh",
+              "non_striker": "CA Keita",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "5.3",
+              "batter": "S Kamate",
+              "bowler": "M Jobarteh",
+              "extras": {
+                "noballs": 1
+              },
+              "non_striker": "CA Keita",
+              "runs": {
+                "batter": 0,
+                "extras": 1,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "5.3",
+              "batter": "S Kamate",
+              "bowler": "M Jobarteh",
+              "non_striker": "CA Keita",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "5.4",
+              "batter": "S Kamate",
+              "bowler": "M Jobarteh",
+              "non_striker": "CA Keita",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "5.5",
+              "batter": "S Kamate",
+              "bowler": "M Jobarteh",
+              "non_striker": "CA Keita",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "5.6",
+              "batter": "S Kamate",
+              "bowler": "M Jobarteh",
+              "extras": {
+                "noballs": 1
+              },
+              "non_striker": "CA Keita",
+              "runs": {
+                "batter": 4,
+                "extras": 1,
+                "total": 5
+              }
+            },
+            {
+              "actual_delivery": "5.6",
+              "batter": "S Kamate",
+              "bowler": "M Jobarteh",
+              "non_striker": "CA Keita",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            }
+          ]
+        },
+        {
+          "over": 6,
+          "deliveries": [
+            {
+              "actual_delivery": "6.1",
+              "batter": "CA Keita",
+              "bowler": "David Demba",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 1,
+                "extras": 0,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "6.2",
+              "batter": "S Kamate",
+              "bowler": "David Demba",
+              "non_striker": "CA Keita",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "6.3",
+              "batter": "S Kamate",
+              "bowler": "David Demba",
+              "non_striker": "CA Keita",
+              "runs": {
+                "batter": 1,
+                "extras": 0,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "6.4",
+              "batter": "CA Keita",
+              "bowler": "David Demba",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 1,
+                "extras": 0,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "6.5",
+              "batter": "S Kamate",
+              "bowler": "David Demba",
+              "non_striker": "CA Keita",
+              "runs": {
+                "batter": 2,
+                "extras": 0,
+                "total": 2
+              }
+            },
+            {
+              "actual_delivery": "6.6",
+              "batter": "S Kamate",
+              "bowler": "David Demba",
+              "non_striker": "CA Keita",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            }
+          ]
+        },
+        {
+          "over": 7,
+          "deliveries": [
+            {
+              "actual_delivery": "7.1",
+              "batter": "CA Keita",
+              "bowler": "ML Bojang",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 4,
+                "extras": 0,
+                "total": 4
+              }
+            },
+            {
+              "actual_delivery": "7.2",
+              "batter": "CA Keita",
+              "bowler": "ML Bojang",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "7.3",
+              "batter": "CA Keita",
+              "bowler": "ML Bojang",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "7.4",
+              "batter": "CA Keita",
+              "bowler": "ML Bojang",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "7.5",
+              "batter": "CA Keita",
+              "bowler": "ML Bojang",
+              "extras": {
+                "wides": 1
+              },
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 0,
+                "extras": 1,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "7.5",
+              "batter": "CA Keita",
+              "bowler": "ML Bojang",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "7.6",
+              "batter": "CA Keita",
+              "bowler": "ML Bojang",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 4,
+                "extras": 0,
+                "total": 4
+              }
+            }
+          ]
+        },
+        {
+          "over": 8,
+          "deliveries": [
+            {
+              "actual_delivery": "8.1",
+              "batter": "S Kamate",
+              "bowler": "David Demba",
+              "non_striker": "CA Keita",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "8.2",
+              "batter": "S Kamate",
+              "bowler": "David Demba",
+              "non_striker": "CA Keita",
+              "runs": {
+                "batter": 1,
+                "extras": 0,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "8.3",
+              "batter": "CA Keita",
+              "bowler": "David Demba",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "8.4",
+              "batter": "CA Keita",
+              "bowler": "David Demba",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "8.5",
+              "batter": "CA Keita",
+              "bowler": "David Demba",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 4,
+                "extras": 0,
+                "total": 4
+              }
+            },
+            {
+              "actual_delivery": "8.6",
+              "batter": "CA Keita",
+              "bowler": "David Demba",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            }
+          ]
+        },
+        {
+          "over": 9,
+          "deliveries": [
+            {
+              "actual_delivery": "9.1",
+              "batter": "S Kamate",
+              "bowler": "ML Bojang",
+              "non_striker": "CA Keita",
+              "runs": {
+                "batter": 1,
+                "extras": 0,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "9.2",
+              "batter": "CA Keita",
+              "bowler": "ML Bojang",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "9.3",
+              "batter": "CA Keita",
+              "bowler": "ML Bojang",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              },
+              "wickets": [
+                {
+                  "player_out": "CA Keita",
+                  "kind": "bowled"
+                }
+              ]
+            },
+            {
+              "actual_delivery": "9.4",
+              "batter": "RM Sheillani",
+              "bowler": "ML Bojang",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 1,
+                "extras": 0,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "9.5",
+              "batter": "S Kamate",
+              "bowler": "ML Bojang",
+              "non_striker": "RM Sheillani",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "9.6",
+              "batter": "S Kamate",
+              "bowler": "ML Bojang",
+              "non_striker": "RM Sheillani",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            }
+          ]
+        },
+        {
+          "over": 10,
+          "deliveries": [
+            {
+              "actual_delivery": "10.1",
+              "batter": "RM Sheillani",
+              "bowler": "David Demba",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "10.2",
+              "batter": "RM Sheillani",
+              "bowler": "David Demba",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 4,
+                "extras": 0,
+                "total": 4
+              }
+            },
+            {
+              "actual_delivery": "10.3",
+              "batter": "RM Sheillani",
+              "bowler": "David Demba",
+              "non_striker": "S Kamate",
+              "runs": {
+                "batter": 1,
+                "extras": 0,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "10.4",
+              "batter": "S Kamate",
+              "bowler": "David Demba",
+              "non_striker": "RM Sheillani",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              },
+              "wickets": [
+                {
+                  "player_out": "S Kamate",
+                  "kind": "bowled"
+                }
+              ]
+            },
+            {
+              "actual_delivery": "10.5",
+              "batter": "SG Diaby",
+              "bowler": "David Demba",
+              "non_striker": "RM Sheillani",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              },
+              "wickets": [
+                {
+                  "player_out": "SG Diaby",
+                  "kind": "bowled"
+                }
+              ]
+            },
+            {
+              "actual_delivery": "10.6",
+              "batter": "Z Makadji",
+              "bowler": "David Demba",
+              "non_striker": "RM Sheillani",
+              "runs": {
+                "batter": 4,
+                "extras": 0,
+                "total": 4
+              }
+            }
+          ]
+        },
+        {
+          "over": 11,
+          "deliveries": [
+            {
+              "actual_delivery": "11.1",
+              "batter": "RM Sheillani",
+              "bowler": "ML Bojang",
+              "non_striker": "Z Makadji",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "11.2",
+              "batter": "RM Sheillani",
+              "bowler": "ML Bojang",
+              "extras": {
+                "wides": 2
+              },
+              "non_striker": "Z Makadji",
+              "runs": {
+                "batter": 0,
+                "extras": 2,
+                "total": 2
+              }
+            },
+            {
+              "actual_delivery": "11.2",
+              "batter": "Z Makadji",
+              "bowler": "ML Bojang",
+              "non_striker": "RM Sheillani",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "11.3",
+              "batter": "Z Makadji",
+              "bowler": "ML Bojang",
+              "non_striker": "RM Sheillani",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "11.4",
+              "batter": "Z Makadji",
+              "bowler": "ML Bojang",
+              "non_striker": "RM Sheillani",
+              "runs": {
+                "batter": 1,
+                "extras": 0,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "11.5",
+              "batter": "RM Sheillani",
+              "bowler": "ML Bojang",
+              "non_striker": "Z Makadji",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              },
+              "wickets": [
+                {
+                  "player_out": "RM Sheillani",
+                  "kind": "bowled"
+                }
+              ]
+            },
+            {
+              "actual_delivery": "11.6",
+              "batter": "L Sanogo",
+              "bowler": "ML Bojang",
+              "non_striker": "Z Makadji",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              },
+              "wickets": [
+                {
+                  "player_out": "L Sanogo",
+                  "fielders": [
+                    {
+                      "name": "Muhammed Manga"
+                    }
+                  ],
+                  "kind": "caught"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "powerplays": [
+        {
+          "from": 0.1,
+          "to": 5.8,
+          "type": "mandatory"
+        }
+      ]
+    },
+    {
+      "team": "Gambia",
+      "overs": [
+        {
+          "over": 0,
+          "deliveries": [
+            {
+              "actual_delivery": "0.1",
+              "batter": "Mustapha Suwareh",
+              "bowler": "SG Diaby",
+              "non_striker": "Muhammed Manga",
+              "runs": {
+                "batter": 1,
+                "extras": 0,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "0.2",
+              "batter": "Muhammed Manga",
+              "bowler": "SG Diaby",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "0.3",
+              "batter": "Muhammed Manga",
+              "bowler": "SG Diaby",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "0.4",
+              "batter": "Muhammed Manga",
+              "bowler": "SG Diaby",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "0.5",
+              "batter": "Muhammed Manga",
+              "bowler": "SG Diaby",
+              "extras": {
+                "wides": 1
+              },
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 1,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "0.5",
+              "batter": "Muhammed Manga",
+              "bowler": "SG Diaby",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              },
+              "wickets": [
+                {
+                  "player_out": "Muhammed Manga",
+                  "fielders": [
+                    {
+                      "name": "S Shailesh"
+                    }
+                  ],
+                  "kind": "caught"
+                }
+              ]
+            },
+            {
+              "actual_delivery": "0.6",
+              "batter": "Abubacarr Kuyateh",
+              "bowler": "SG Diaby",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            }
+          ]
+        },
+        {
+          "over": 1,
+          "deliveries": [
+            {
+              "actual_delivery": "1.1",
+              "batter": "Mustapha Suwareh",
+              "bowler": "S Shailesh",
+              "non_striker": "Abubacarr Kuyateh",
+              "runs": {
+                "batter": 1,
+                "extras": 0,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "1.2",
+              "batter": "Abubacarr Kuyateh",
+              "bowler": "S Shailesh",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "1.3",
+              "batter": "Abubacarr Kuyateh",
+              "bowler": "S Shailesh",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 4,
+                "extras": 0,
+                "total": 4
+              }
+            },
+            {
+              "actual_delivery": "1.4",
+              "batter": "Abubacarr Kuyateh",
+              "bowler": "S Shailesh",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "1.5",
+              "batter": "Abubacarr Kuyateh",
+              "bowler": "S Shailesh",
+              "extras": {
+                "legbyes": 1
+              },
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 1,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "1.6",
+              "batter": "Mustapha Suwareh",
+              "bowler": "S Shailesh",
+              "non_striker": "Abubacarr Kuyateh",
+              "runs": {
+                "batter": 1,
+                "extras": 0,
+                "total": 1
+              }
+            }
+          ]
+        },
+        {
+          "over": 2,
+          "deliveries": [
+            {
+              "actual_delivery": "2.1",
+              "batter": "Mustapha Suwareh",
+              "bowler": "SG Diaby",
+              "non_striker": "Abubacarr Kuyateh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "2.2",
+              "batter": "Mustapha Suwareh",
+              "bowler": "SG Diaby",
+              "non_striker": "Abubacarr Kuyateh",
+              "runs": {
+                "batter": 1,
+                "extras": 0,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "2.3",
+              "batter": "Abubacarr Kuyateh",
+              "bowler": "SG Diaby",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 4,
+                "extras": 0,
+                "total": 4
+              }
+            },
+            {
+              "actual_delivery": "2.4",
+              "batter": "Abubacarr Kuyateh",
+              "bowler": "SG Diaby",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 1,
+                "extras": 0,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "2.5",
+              "batter": "Mustapha Suwareh",
+              "bowler": "SG Diaby",
+              "non_striker": "Abubacarr Kuyateh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "2.6",
+              "batter": "Mustapha Suwareh",
+              "bowler": "SG Diaby",
+              "non_striker": "Abubacarr Kuyateh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            }
+          ]
+        },
+        {
+          "over": 3,
+          "deliveries": [
+            {
+              "actual_delivery": "3.1",
+              "batter": "Abubacarr Kuyateh",
+              "bowler": "S Shailesh",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "3.2",
+              "batter": "Abubacarr Kuyateh",
+              "bowler": "S Shailesh",
+              "extras": {
+                "legbyes": 2
+              },
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 2,
+                "total": 2
+              }
+            },
+            {
+              "actual_delivery": "3.3",
+              "batter": "Abubacarr Kuyateh",
+              "bowler": "S Shailesh",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "3.4",
+              "batter": "Abubacarr Kuyateh",
+              "bowler": "S Shailesh",
+              "extras": {
+                "byes": 2
+              },
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 2,
+                "total": 2
+              }
+            },
+            {
+              "actual_delivery": "3.5",
+              "batter": "Abubacarr Kuyateh",
+              "bowler": "S Shailesh",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 1,
+                "extras": 0,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "3.6",
+              "batter": "Mustapha Suwareh",
+              "bowler": "S Shailesh",
+              "non_striker": "Abubacarr Kuyateh",
+              "runs": {
+                "batter": 3,
+                "extras": 0,
+                "total": 3
+              }
+            }
+          ]
+        },
+        {
+          "over": 4,
+          "deliveries": [
+            {
+              "actual_delivery": "4.1",
+              "batter": "Mustapha Suwareh",
+              "bowler": "Vamshi Reddy",
+              "extras": {
+                "legbyes": 1
+              },
+              "non_striker": "Abubacarr Kuyateh",
+              "runs": {
+                "batter": 0,
+                "extras": 1,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "4.2",
+              "batter": "Abubacarr Kuyateh",
+              "bowler": "Vamshi Reddy",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "4.3",
+              "batter": "Abubacarr Kuyateh",
+              "bowler": "Vamshi Reddy",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 4,
+                "extras": 0,
+                "total": 4
+              }
+            },
+            {
+              "actual_delivery": "4.4",
+              "batter": "Abubacarr Kuyateh",
+              "bowler": "Vamshi Reddy",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "4.5",
+              "batter": "Abubacarr Kuyateh",
+              "bowler": "Vamshi Reddy",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "4.6",
+              "batter": "Abubacarr Kuyateh",
+              "bowler": "Vamshi Reddy",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 2,
+                "extras": 0,
+                "total": 2
+              }
+            }
+          ]
+        },
+        {
+          "over": 5,
+          "deliveries": [
+            {
+              "actual_delivery": "5.1",
+              "batter": "Mustapha Suwareh",
+              "bowler": "S Shailesh",
+              "non_striker": "Abubacarr Kuyateh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "5.2",
+              "batter": "Mustapha Suwareh",
+              "bowler": "S Shailesh",
+              "non_striker": "Abubacarr Kuyateh",
+              "runs": {
+                "batter": 1,
+                "extras": 0,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "5.3",
+              "batter": "Abubacarr Kuyateh",
+              "bowler": "S Shailesh",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 1,
+                "extras": 0,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "5.4",
+              "batter": "Mustapha Suwareh",
+              "bowler": "S Shailesh",
+              "non_striker": "Abubacarr Kuyateh",
+              "runs": {
+                "batter": 2,
+                "extras": 0,
+                "total": 2
+              }
+            },
+            {
+              "actual_delivery": "5.5",
+              "batter": "Mustapha Suwareh",
+              "bowler": "S Shailesh",
+              "non_striker": "Abubacarr Kuyateh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "5.6",
+              "batter": "Mustapha Suwareh",
+              "bowler": "S Shailesh",
+              "non_striker": "Abubacarr Kuyateh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            }
+          ]
+        },
+        {
+          "over": 6,
+          "deliveries": [
+            {
+              "actual_delivery": "6.1",
+              "batter": "Abubacarr Kuyateh",
+              "bowler": "Vamshi Reddy",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              },
+              "wickets": [
+                {
+                  "player_out": "Abubacarr Kuyateh",
+                  "fielders": [
+                    {
+                      "name": "B Botcha"
+                    }
+                  ],
+                  "kind": "caught"
+                }
+              ]
+            },
+            {
+              "actual_delivery": "6.2",
+              "batter": "F Campbell",
+              "bowler": "Vamshi Reddy",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "6.3",
+              "batter": "F Campbell",
+              "bowler": "Vamshi Reddy",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "6.4",
+              "batter": "F Campbell",
+              "bowler": "Vamshi Reddy",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "6.5",
+              "batter": "F Campbell",
+              "bowler": "Vamshi Reddy",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 4,
+                "extras": 0,
+                "total": 4
+              }
+            },
+            {
+              "actual_delivery": "6.6",
+              "batter": "F Campbell",
+              "bowler": "Vamshi Reddy",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 3,
+                "extras": 0,
+                "total": 3
+              }
+            }
+          ]
+        },
+        {
+          "over": 7,
+          "deliveries": [
+            {
+              "actual_delivery": "7.1",
+              "batter": "F Campbell",
+              "bowler": "TM Macalou",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "7.2",
+              "batter": "F Campbell",
+              "bowler": "TM Macalou",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "7.3",
+              "batter": "F Campbell",
+              "bowler": "TM Macalou",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "7.4",
+              "batter": "F Campbell",
+              "bowler": "TM Macalou",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "7.5",
+              "batter": "F Campbell",
+              "bowler": "TM Macalou",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 6,
+                "extras": 0,
+                "total": 6
+              }
+            },
+            {
+              "actual_delivery": "7.6",
+              "batter": "F Campbell",
+              "bowler": "TM Macalou",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 2,
+                "extras": 0,
+                "total": 2
+              }
+            }
+          ]
+        },
+        {
+          "over": 8,
+          "deliveries": [
+            {
+              "actual_delivery": "8.1",
+              "batter": "Mustapha Suwareh",
+              "bowler": "RM Sheillani",
+              "non_striker": "F Campbell",
+              "runs": {
+                "batter": 2,
+                "extras": 0,
+                "total": 2
+              }
+            },
+            {
+              "actual_delivery": "8.2",
+              "batter": "Mustapha Suwareh",
+              "bowler": "RM Sheillani",
+              "non_striker": "F Campbell",
+              "runs": {
+                "batter": 1,
+                "extras": 0,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "8.3",
+              "batter": "F Campbell",
+              "bowler": "RM Sheillani",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            },
+            {
+              "actual_delivery": "8.4",
+              "batter": "F Campbell",
+              "bowler": "RM Sheillani",
+              "extras": {
+                "wides": 1
+              },
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 1,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "8.4",
+              "batter": "F Campbell",
+              "bowler": "RM Sheillani",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 2,
+                "extras": 0,
+                "total": 2
+              }
+            },
+            {
+              "actual_delivery": "8.5",
+              "batter": "F Campbell",
+              "bowler": "RM Sheillani",
+              "extras": {
+                "wides": 1
+              },
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 1,
+                "total": 1
+              }
+            },
+            {
+              "actual_delivery": "8.5",
+              "batter": "F Campbell",
+              "bowler": "RM Sheillani",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 4,
+                "extras": 0,
+                "total": 4
+              }
+            },
+            {
+              "actual_delivery": "8.6",
+              "batter": "F Campbell",
+              "bowler": "RM Sheillani",
+              "non_striker": "Mustapha Suwareh",
+              "runs": {
+                "batter": 0,
+                "extras": 0,
+                "total": 0
+              }
+            }
+          ]
+        },
+        {
+          "over": 9,
+          "deliveries": [
+            {
+              "actual_delivery": "9.1",
+              "batter": "Mustapha Suwareh",
+              "bowler": "SG Diaby",
+              "non_striker": "F Campbell",
+              "runs": {
+                "batter": 1,
+                "extras": 0,
+                "total": 1
+              }
+            }
+          ]
+        }
+      ],
+      "powerplays": [
+        {
+          "from": 0.1,
+          "to": 5.6,
+          "type": "mandatory"
+        }
+      ],
+      "target": {
+        "overs": 20,
+        "runs": 61
+      }
+    }
+  ]
+}

@@ -60,6 +60,8 @@ export function MatchesPage({ onSelectMatch }: { onSelectMatch: (id: number) => 
     Record<
       number,
       {
+        predictionId?: number;
+        modelVersion?: string;
         teamAWinProbability: number;
         teamBWinProbability: number;
         confidenceLevel: string;
@@ -101,7 +103,7 @@ export function MatchesPage({ onSelectMatch }: { onSelectMatch: (id: number) => 
   useEffect(() => {
     loadMatches();
     if (tab === 'upcoming') {
-      apiGet<{ data: Array<{ matchId: number; teamAWinProbability: number; teamBWinProbability: number; confidenceLevel: string; weatherAvailable: boolean; verifiedPitchAvailable: boolean }> }>('/predictions/upcoming')
+      apiGet<{ data: Array<{ matchId: number; predictionId?: number; modelVersion?: string; teamAWinProbability: number; teamBWinProbability: number; confidenceLevel: string; weatherAvailable: boolean; verifiedPitchAvailable: boolean }> }>('/predictions/upcoming')
         .then((res) => {
           const map: typeof predMap = {};
           res.data.forEach((p) => {
@@ -221,7 +223,11 @@ export function MatchesPage({ onSelectMatch }: { onSelectMatch: (id: number) => 
                       <div className="bg-blue-700 h-full" style={{ width: `${predMap[m.id].teamAWinProbability}%` }} />
                     </div>
                     <div className="flex justify-between text-gray-500">
-                      <span>Conf: {predMap[m.id].confidenceLevel}</span>
+                      <span>
+                        Conf: {predMap[m.id].confidenceLevel}
+                        {predMap[m.id].predictionId ? ` • #${predMap[m.id].predictionId}` : ''}
+                        {predMap[m.id].modelVersion ? ` (${predMap[m.id].modelVersion})` : ''}
+                      </span>
                       <span>{predMap[m.id].weatherAvailable ? 'Forecast OK' : 'No forecast'} • {predMap[m.id].verifiedPitchAvailable ? 'Pitch OK' : 'No pitch'}</span>
                     </div>
                   </div>

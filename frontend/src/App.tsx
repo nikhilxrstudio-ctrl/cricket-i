@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
+import { apiGet, apiPost, AuthSession, clearAuthSession, getAuthSession } from './api/client';
 import { AiAssistantPage } from './pages/AiAssistantPage';
 import { BattingPage } from './pages/BattingPage';
+import { LoginPage } from './pages/LoginPage';
 import { T20Page } from './pages/T20Page';
 import { ScorerPage } from './pages/ScorerPage';
 import { BowlingPage } from './pages/BowlingPage';
@@ -98,6 +100,47 @@ export default function App() {
   const [pvpBatterId, setPvpBatterId] = useState<number | null>(initial.batterId);
   const [pvpBowlerId, setPvpBowlerId] = useState<number | null>(initial.bowlerId);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [session, setSession] = useState<AuthSession | null>(() => getAuthSession());
+  const [expiredMsg, setExpiredMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onExpired = () => {
+      clearAuthSession();
+      setSession(null);
+      setExpiredMsg('Your 1-hour session has expired. Please sign in again.');
+    };
+    window.addEventListener('ci:session-expired', onExpired);
+    return () => window.removeEventListener('ci:session-expired', onExpired);
+  }, []);
+
+  useEffect(() => {
+    if (!session) return;
+    apiGet<{ authenticated: boolean }>('/auth/me', undefined, { forceRefresh: true }).catch(() => {
+      clearAuthSession();
+      setSession(null);
+      setExpiredMsg('Your 1-hour session has expired. Please sign in again.');
+    });
+    const msLeft = new Date(session.expiresAt).getTime() - Date.now();
+    if (msLeft <= 0) {
+      clearAuthSession();
+      setSession(null);
+      setExpiredMsg('Your 1-hour session has expired. Please sign in again.');
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      clearAuthSession();
+      setSession(null);
+      setExpiredMsg('Your 1-hour session has expired. Please sign in again.');
+    }, msLeft);
+    return () => window.clearTimeout(timer);
+  }, [session]);
+
+  const handleLogout = () => {
+    apiPost('/auth/logout', {}).catch(() => {});
+    clearAuthSession();
+    setSession(null);
+    setExpiredMsg(null);
+  };
 
   const navigateUrl = (path: string) => {
     if (window.location.pathname + window.location.search !== path) {
@@ -148,6 +191,18 @@ export default function App() {
     setTab('venues');
     navigateUrl(`/venues?id=${venueId}`);
   };
+
+  if (!session) {
+    return (
+      <LoginPage
+        expiredMessage={expiredMsg}
+        onSuccess={(s) => {
+          setExpiredMsg(null);
+          setSession(s);
+        }}
+      />
+    );
+  }
 
   const openPvp = (batterId?: number, bowlerId?: number) => {
     setSelectedMatchId(null);
@@ -223,6 +278,20 @@ export default function App() {
                 </button>
               ))}
             </nav>
+            <div className="p-3 mt-4 border-t border-gray-200 text-xs space-y-2">
+              <div className="text-gray-600 truncate" title={session.email}>
+                {session.email}
+              </div>
+              <div className="text-[11px] text-gray-400">
+                Session expires {new Date(session.expiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+              </div>
+              <button
+                onClick={handleLogout}
+                className="w-full px-2.5 py-1.5 rounded border border-gray-300 text-gray-700 hover:bg-gray-100 text-xs font-medium"
+              >
+                Sign Out
+              </button>
+            </div>
           </aside>
         </div>
       )}
@@ -246,6 +315,20 @@ export default function App() {
             </button>
           ))}
         </nav>
+        <div className="p-3 mt-4 border-t border-gray-200 text-xs space-y-2">
+          <div className="text-gray-600 truncate" title={session.email}>
+            {session.email}
+          </div>
+          <div className="text-[11px] text-gray-400">
+            Session expires {new Date(session.expiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+          </div>
+          <button
+            onClick={handleLogout}
+            className="w-full px-2.5 py-1.5 rounded border border-gray-300 text-gray-700 hover:bg-gray-100 text-xs font-medium"
+          >
+            Sign Out
+          </button>
+        </div>
       </aside>
 
       <main className="flex-1 min-w-0 h-full overflow-y-auto p-3 sm:p-4 lg:p-6 pb-20 lg:pb-6">

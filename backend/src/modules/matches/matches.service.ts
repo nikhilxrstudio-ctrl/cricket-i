@@ -490,18 +490,42 @@ export class MatchesService {
         }
       };
 
-      if (delTotalRuns > 0 || inn.totalRuns > 0) {
+      const hasDeliveries = delTotalRuns > 0 || delBatterRuns > 0 || delExtras > 0;
+      const hasBatCards = inn.battingCards.length > 0;
+      const hasBowlCards = inn.bowlingCards.length > 0;
+
+      if (hasDeliveries) {
         pushCheck('innings_total_vs_deliveries', inn.totalRuns, delTotalRuns);
-        pushCheck('batting_card_runs_vs_deliveries', delBatterRuns, batCardRuns);
         pushCheck('innings_extras_vs_deliveries', inn.extrasTotal, delExtras);
+      }
+      if (hasDeliveries && hasBatCards) {
+        pushCheck('batting_card_runs_vs_deliveries', delBatterRuns, batCardRuns);
+      }
+      if (hasBowlCards) {
         pushCheck('bowling_legal_balls_vs_innings', inn.legalBalls, bowlLegalBalls);
       }
     }
+
+    const hasAnyDeliveries = Array.from(delMap.values()).some((d) => (d.runsTotal ?? 0) > 0);
+    const hasAnyScorecards = inningsList.some((i) => i.battingCards.length > 0 || i.bowlingCards.length > 0);
+    const dataState =
+      inningsList.length === 0
+        ? 'UNAVAILABLE'
+        : hasAnyScorecards && hasAnyDeliveries
+        ? 'FULL'
+        : 'SNAPSHOT_ONLY';
 
     return {
       matchId,
       source: match.source.name,
       inningsCount: inningsList.length,
+      dataState,
+      statusMessage:
+        dataState === 'SNAPSHOT_ONLY'
+          ? 'Live/partial innings totals available; player-level batting/bowling scorecards and ball-by-ball deliveries are not yet supplied by the active provider.'
+          : dataState === 'UNAVAILABLE'
+          ? 'No innings data available yet.'
+          : null,
       passed: checks.length === 0,
       discrepanciesCount: checks.length,
       discrepancies: checks,
@@ -687,6 +711,42 @@ export class MatchesService {
         }),
       })),
       meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
+  }
+
+  async getDataCompleteness(matchId: number) {
+    const match = await this.prisma.match.findUnique({
+      where: { id: matchId },
+      include: { source: { select: { code: true, name: true } } },
+    });
+    if (!match) throw new NotFoundException(`Match ${matchId} not found`);
+
+    const [inningsCount, battingCount, bowlingCount, deliveriesCount] = await Promise.all([
+      this.prisma.matchInnings.count({ where: { matchId } }),
+      this.prisma.battingScorecard.count({ where: { matchId } }),
+      this.prisma.bowlingScorecard.count({ where: { matchId } }),
+      this.prisma.matchDelivery.count({ where: { matchId } }),
+    ]);
+
+    const missingSections: string[] = [];
+    if (!match.winnerId && !match.resultType) missingSections.push('Final match result unavailable');
+    if (inningsCount === 0) missingSections.push('Innings summary unavailable');
+    if (battingCount === 0) missingSections.push('Batting scorecard unavailable');
+    if (bowlingCount === 0) missingSections.push('Bowling scorecard unavailable');
+    if (deliveriesCount === 0) missingSections.push('Ball-by-ball data is not yet available from the connected sources');
+
+    return {
+      matchId,
+      source: match.source,
+      lifecycleStatus: match.lifecycleStatus,
+      dataCompleteness: match.dataCompleteness ?? (deliveriesCount > 0 ? 'FULL' : battingCount > 0 ? 'SCORECARD_ONLY' : 'METADATA_ONLY'),
+      hasMetadata: true,
+      hasFinalResult: Boolean(match.winnerId || match.resultType),
+      inningsCount,
+      battingScorecardsCount: battingCount,
+      bowlingScorecardsCount: bowlingCount,
+      deliveriesCount,
+      missingSections,
     };
   }
 }

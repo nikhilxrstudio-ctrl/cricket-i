@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Post, Query } from '@nestjs/common';
 import { AnalyticsService } from './analytics.service';
 
 @Controller()
@@ -8,6 +8,11 @@ export class AnalyticsController {
   @Get('dashboard/overview')
   getDashboardOverview() {
     return this.analyticsService.getDashboardOverview();
+  }
+
+  @Post('dashboard/overview/refresh')
+  refreshDashboardOverview() {
+    return this.analyticsService.refreshOverviewHeavySnapshot();
   }
 
   @Get('analytics/player-vs-player')

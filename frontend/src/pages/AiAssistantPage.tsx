@@ -82,10 +82,14 @@ export function AiAssistantPage() {
   const [format, setFormat] = useState('');
   const [insights, setInsights] = useState<PlayerInsights | null>(null);
   const [insightsLoading, setInsightsLoading] = useState(false);
+  const [upcomingPreds, setUpcomingPreds] = useState<any[]>([]);
 
   useEffect(() => {
     apiGet<AiStatus>('/ai/status').then(setStatus).catch(() => {});
     apiGet<PredictionStatus>('/ai/predictions/status').then(setPredStatus).catch(() => {});
+    apiGet<{ data: any[] }>('/predictions/upcoming')
+      .then((res) => setUpcomingPreds(res.data || []))
+      .catch(() => {});
     apiGet<{ data: PlayerSummary[] }>('/players', { limit: 25 })
       .then((res) => {
         setPlayers(res.data || []);
@@ -156,6 +160,44 @@ export function AiAssistantPage() {
           </div>
         )}
       </div>
+
+      {/* Unified Upcoming Match AI Predictions (Single Source of Truth) */}
+      {upcomingPreds.length > 0 && (
+        <section className="bg-white border border-slate-200 rounded-lg p-5 space-y-3">
+          <div className="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-800">Unified Upcoming Match AI Predictions</h2>
+              <p className="text-xs text-slate-500">
+                Powered by the same stored MatchPrediction records shown on Match Details &amp; AI Prediction subtab
+              </p>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+            {upcomingPreds.slice(0, 6).map((m: any) => (
+              <div key={m.matchId ?? m.id} className="border rounded p-3 bg-slate-50 space-y-1">
+                <div className="font-semibold text-slate-900">
+                  {m.team1?.name} vs {m.team2?.name}
+                </div>
+                <div className="text-slate-500">
+                  {String(m.matchDate).slice(0, 10)} • {m.format}
+                </div>
+                {m.teamAWinProbability !== undefined ? (
+                  <div className="pt-1 space-y-0.5">
+                    <div className="font-medium text-blue-800">
+                      {m.teamAWinProbability}% vs {m.teamBWinProbability}% ({m.confidenceLevel})
+                    </div>
+                    <div className="text-[11px] text-slate-500">
+                      Prediction #{m.predictionId} • {m.modelVersion} • {m.predictionStage}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-slate-500">Pending generation</div>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Natural Language Cricket Assistant */}
       <section className="bg-white border border-slate-200 rounded-lg p-5 space-y-4">

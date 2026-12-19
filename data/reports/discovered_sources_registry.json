@@ -1,0 +1,696 @@
+{
+  "updatedAt": "2026-12-19T16:40:16.640286+00:00",
+  "sources": {
+    "www.seattlepi.com": {
+      "domain": "www.seattlepi.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T06:49:07.851943+00:00"
+    },
+    "www.newsday.com": {
+      "domain": "www.newsday.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T06:49:07.851976+00:00"
+    },
+    "www.oskaloosa.com": {
+      "domain": "www.oskaloosa.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T14:51:50.847140+00:00"
+    },
+    "kdhnews.com": {
+      "domain": "kdhnews.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T06:49:07.852016+00:00"
+    },
+    "www.bakersfield.com": {
+      "domain": "www.bakersfield.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T06:49:07.852024+00:00"
+    },
+    "www.the-messenger.com": {
+      "domain": "www.the-messenger.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:23:53.977484+00:00"
+    },
+    "www.corsicanadailysun.com": {
+      "domain": "www.corsicanadailysun.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T06:49:07.852036+00:00"
+    },
+    "www.espn.com": {
+      "domain": "www.espn.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:38:00.987670+00:00"
+    },
+    "www.fubo.tv": {
+      "domain": "www.fubo.tv",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T06:49:07.852049+00:00"
+    },
+    "www.theguardian.com": {
+      "domain": "www.theguardian.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:38:00.987670+00:00"
+    },
+    "www.nytimes.com": {
+      "domain": "www.nytimes.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T06:52:57.273245+00:00"
+    },
+    "www.reuters.com": {
+      "domain": "www.reuters.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:38:00.987670+00:00"
+    },
+    "sports.yahoo.com": {
+      "domain": "sports.yahoo.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:38:00.987670+00:00"
+    },
+    "www.cricinfo.com": {
+      "domain": "www.cricinfo.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:38:00.987670+00:00"
+    },
+    "www.abc.net.au": {
+      "domain": "www.abc.net.au",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:16:24.692673+00:00"
+    },
+    "www.cricketworld.com": {
+      "domain": "www.cricketworld.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:36:10.366820+00:00"
+    },
+    "www.tapmad.com": {
+      "domain": "www.tapmad.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:36:10.366820+00:00"
+    },
+    "www.suaralandak.co.id": {
+      "domain": "www.suaralandak.co.id",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:36:10.366820+00:00"
+    },
+    "www.crictracker.com": {
+      "domain": "www.crictracker.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "match_report",
+        "result_summary",
+        "scorecard_summary"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:36:10.366820+00:00"
+    },
+    "www.beforeyoubet.com.au": {
+      "domain": "www.beforeyoubet.com.au",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T06:49:14.388473+00:00"
+    },
+    "www.cricbuzz.com": {
+      "domain": "www.cricbuzz.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:32:00.324159+00:00"
+    },
+    "www.espn.co.uk": {
+      "domain": "www.espn.co.uk",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T06:49:25.686358+00:00"
+    },
+    "bdcrictime.com": {
+      "domain": "bdcrictime.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T06:49:25.686364+00:00"
+    },
+    "www.bozemandailychronicle.com": {
+      "domain": "www.bozemandailychronicle.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:15:27.213616+00:00"
+    },
+    "www.daytondailynews.com": {
+      "domain": "www.daytondailynews.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T07:12:30.945246+00:00"
+    },
+    "www.bbc.com": {
+      "domain": "www.bbc.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:38:00.987670+00:00"
+    },
+    "sports.ndtv.com": {
+      "domain": "sports.ndtv.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:32:00.324159+00:00"
+    },
+    "www.bbc.co.uk": {
+      "domain": "www.bbc.co.uk",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:23:53.977484+00:00"
+    },
+    "www.cricket.com.au": {
+      "domain": "www.cricket.com.au",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "fixtures",
+        "official_match_centre",
+        "results"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:36:10.366820+00:00"
+    },
+    "www.nzherald.co.nz": {
+      "domain": "www.nzherald.co.nz",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:23:53.977484+00:00"
+    },
+    "www.olympics.com": {
+      "domain": "www.olympics.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:23:53.977484+00:00"
+    },
+    "m.dongqiudi.com": {
+      "domain": "m.dongqiudi.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T14:51:50.847140+00:00"
+    },
+    "www.techradar.com": {
+      "domain": "www.techradar.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:38:00.987670+00:00"
+    },
+    "africa.espn.com": {
+      "domain": "africa.espn.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:38:00.987670+00:00"
+    },
+    "www.skysports.com": {
+      "domain": "www.skysports.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:38:00.987670+00:00"
+    },
+    "www.livemint.com": {
+      "domain": "www.livemint.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "match_report",
+        "result_summary"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:16:24.692673+00:00"
+    },
+    "www.sportingnews.com": {
+      "domain": "www.sportingnews.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:36:10.366820+00:00"
+    },
+    "www.whathifi.com": {
+      "domain": "www.whathifi.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:16:24.692673+00:00"
+    },
+    "www.sydneythunder.com.au": {
+      "domain": "www.sydneythunder.com.au",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:36:10.366820+00:00"
+    },
+    "www.bets.com.au": {
+      "domain": "www.bets.com.au",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:16:24.692673+00:00"
+    },
+    "www.outlookindia.com": {
+      "domain": "www.outlookindia.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T06:53:27.007021+00:00"
+    },
+    "www.foxsports.com.au": {
+      "domain": "www.foxsports.com.au",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:36:10.366820+00:00"
+    },
+    "t.co": {
+      "domain": "t.co",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T06:53:33.802427+00:00"
+    },
+    "www.aninews.in": {
+      "domain": "www.aninews.in",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "match_report",
+        "result_summary"
+      ],
+      "lastDiscoveredAt": "2026-12-19T06:53:33.802438+00:00"
+    },
+    "thenewsmill.com": {
+      "domain": "thenewsmill.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T06:53:33.802448+00:00"
+    },
+    "timesofindia.indiatimes.com": {
+      "domain": "timesofindia.indiatimes.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:32:00.324159+00:00"
+    },
+    "decrypt.co": {
+      "domain": "decrypt.co",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T06:53:36.335589+00:00"
+    },
+    "sportstar.thehindu.com": {
+      "domain": "sportstar.thehindu.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:23:53.977484+00:00"
+    },
+    "www.sfchronicle.com": {
+      "domain": "www.sfchronicle.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:38:00.987670+00:00"
+    },
+    "jamaica-gleaner.com": {
+      "domain": "jamaica-gleaner.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T14:12:26.813977+00:00"
+    },
+    "www.rediff.com": {
+      "domain": "www.rediff.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:32:00.324159+00:00"
+    },
+    "www.vavel.com": {
+      "domain": "www.vavel.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:32:00.324159+00:00"
+    },
+    "www.icc-cricket.com": {
+      "domain": "www.icc-cricket.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:32:00.324159+00:00"
+    },
+    "www.thehindu.com": {
+      "domain": "www.thehindu.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:32:00.324159+00:00"
+    },
+    "www.idahostatejournal.com": {
+      "domain": "www.idahostatejournal.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T13:24:40.442112+00:00"
+    },
+    "www.bcci.tv": {
+      "domain": "www.bcci.tv",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "fixtures",
+        "official_news",
+        "results"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:32:00.324159+00:00"
+    },
+    "abcnews.com": {
+      "domain": "abcnews.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:27:21.544962+00:00"
+    },
+    "apnews.com": {
+      "domain": "apnews.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T14:12:55.656438+00:00"
+    },
+    "www.nine.com.au": {
+      "domain": "www.nine.com.au",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:36:10.366820+00:00"
+    },
+    "www.coinbase.com": {
+      "domain": "www.coinbase.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:36:10.366820+00:00"
+    },
+    "www.codesports.com.au": {
+      "domain": "www.codesports.com.au",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:36:10.366820+00:00"
+    },
+    "www.smh.com.au": {
+      "domain": "www.smh.com.au",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:36:10.366820+00:00"
+    },
+    "www.dailyrecordnews.com": {
+      "domain": "www.dailyrecordnews.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T13:18:58.931563+00:00"
+    },
+    "www.indiatoday.in": {
+      "domain": "www.indiatoday.in",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:32:00.324159+00:00"
+    },
+    "m.rediff.com": {
+      "domain": "m.rediff.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:19:37.381469+00:00"
+    },
+    "www.10tv.com": {
+      "domain": "www.10tv.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:12:59.865010+00:00"
+    },
+    "uk.sports.yahoo.com": {
+      "domain": "uk.sports.yahoo.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:32:00.324159+00:00"
+    },
+    "japantoday.com": {
+      "domain": "japantoday.com",
+      "robotsAllowed": true,
+      "accessMethod": "rss_feed",
+      "capabilities": [
+        "news_report"
+      ],
+      "lastDiscoveredAt": "2026-12-19T16:38:00.987670+00:00"
+    }
+  },
+  "matchDiscoveries": {
+    "23643": {
+      "matchId": 23643,
+      "match": "Australia vs New Zealand",
+      "matchDate": "2026-12-17",
+      "query": "Australia New Zealand live score Test",
+      "itemsFound": 23,
+      "outcomeExtracted": false,
+      "liveExtracted": false,
+      "checkedAt": "2026-12-19T16:23:53.977484+00:00"
+    },
+    "23644": {
+      "matchId": 23644,
+      "match": "South Africa vs England",
+      "matchDate": "2026-12-17",
+      "query": "South Africa England live score Test",
+      "itemsFound": 25,
+      "outcomeExtracted": false,
+      "liveExtracted": true,
+      "checkedAt": "2026-12-19T16:38:00.987670+00:00"
+    },
+    "2790": {
+      "matchId": 2790,
+      "match": "Melbourne Stars vs Adelaide Strikers",
+      "matchDate": "2026-12-18",
+      "query": "Melbourne Stars Adelaide Strikers December 2026 cricket",
+      "itemsFound": 18,
+      "outcomeExtracted": true,
+      "liveExtracted": false,
+      "checkedAt": "2026-12-19T13:04:20.214579+00:00"
+    },
+    "2776": {
+      "matchId": 2776,
+      "match": "Melbourne Stars vs Adelaide Strikers",
+      "matchDate": "2026-12-18",
+      "query": "Melbourne Stars Adelaide Strikers live score T20",
+      "itemsFound": 27,
+      "outcomeExtracted": true,
+      "liveExtracted": false,
+      "checkedAt": "2026-12-19T16:16:24.692673+00:00"
+    },
+    "23645": {
+      "matchId": 23645,
+      "match": "Dubai Capitals vs Gulf Giants",
+      "matchDate": "2026-12-18",
+      "query": "Dubai Capitals Gulf Giants December 2026 cricket",
+      "itemsFound": 13,
+      "outcomeExtracted": true,
+      "checkedAt": "2026-12-19T06:53:36.350925+00:00"
+    },
+    "2778": {
+      "matchId": 2778,
+      "match": "India vs Sri Lanka",
+      "matchDate": "2026-12-19",
+      "query": "India Sri Lanka live score ODI",
+      "itemsFound": 17,
+      "outcomeExtracted": false,
+      "liveExtracted": true,
+      "checkedAt": "2026-12-19T16:32:00.324159+00:00"
+    },
+    "2777": {
+      "matchId": 2777,
+      "match": "Sydney Thunder vs Sydney Sixers",
+      "matchDate": "2026-12-19",
+      "query": "Sydney Thunder Sydney Sixers live score T20",
+      "itemsFound": 26,
+      "outcomeExtracted": false,
+      "liveExtracted": false,
+      "checkedAt": "2026-12-19T16:36:10.366820+00:00"
+    }
+  }
+}

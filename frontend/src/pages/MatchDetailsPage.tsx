@@ -1,11 +1,13 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apiGet } from '../api/client';
 import { BallByBallExplorer } from '../components/BallByBallExplorer';
+import { LiveEventBanner, LiveEventNotification } from '../components/LiveEventBanner';
 import { MatchPredictionWorkspace } from '../components/MatchPredictionWorkspace';
 import { MatchWeatherPanel } from '../components/MatchWeatherPanel';
 import { PlayerAvatar, TeamLogo } from '../components/Media';
 import { EmptyState, ErrorState, LoadingState } from '../components/States';
 import { TeamWinEdgePanel } from '../components/TeamWinEdgePanel';
+import { useMatchWebSocket } from '../hooks/useMatchWebSocket';
 
 type DetailTab = 'overview' | 'prediction' | 'scorecard' | 'overs' | 'balls' | 'weather' | 'xi' | 'info';
 
@@ -34,43 +36,123 @@ export function MatchDetailsPage({ matchId, onBack, onSelectPlayer, onSelectVenu
   const [ballFilterBowler, setBallFilterBowler] = useState<string>('');
   const [jumpOver, setJumpOver] = useState<string>('');
   const [collapsedOvers, setCollapsedOvers] = useState<Record<string, boolean>>({});
+  const [liveEvent, setLiveEvent] = useState<LiveEventNotification | null>(null);
+  const lastScoreKeyRef = useRef<string | null>(null);
+  const lastDeliveryKeyRef = useRef<string | null>(null);
+
+  const fetchMatchData = useCallback(
+    (silent = false) => {
+      if (!silent) {
+        setLoading(true);
+        setError(null);
+      }
+      Promise.all([
+        apiGet<any>(`/matches/${matchId}/details`, undefined, { forceRefresh: silent }),
+        apiGet<any[]>(`/matches/${matchId}/scorecard`, undefined, { forceRefresh: silent }),
+        apiGet<any[]>(`/matches/${matchId}/overs`, undefined, { forceRefresh: silent }),
+        apiGet<any>(`/matches/${matchId}/lineups`, undefined, { forceRefresh: silent }),
+        apiGet<any>(`/matches/${matchId}/validation`, undefined, { forceRefresh: silent }),
+      ])
+        .then(([det, sc, ov, lu, val]) => {
+          setDetails(det);
+          setInnings(sc);
+          setOversData(ov);
+          setLineups(lu);
+          setValidation(val);
+          if (!silent && sc.length > 0) setSelectedInnings(sc[0].inningsNumber);
+
+          // Deduplicated event animation detection (only on updates after initial mount)
+          const latestInn = sc[sc.length - 1];
+          const scoreKey = latestInn ? `${latestInn.inningsNumber}:${latestInn.totalRuns}/${latestInn.totalWickets}:${latestInn.oversBowled}` : null;
+          const allOvers = ov?.[ov.length - 1]?.overs ?? [];
+          const lastOv = allOvers[allOvers.length - 1];
+          const lastBall = lastOv?.deliveries?.[lastOv.deliveries.length - 1];
+          const delivKey = lastBall ? `${lastBall.id ?? `${lastOv.overNumber}.${lastBall.deliveryNumber}`}` : null;
+
+          if (silent) {
+            if (delivKey && lastDeliveryKeyRef.current && delivKey !== lastDeliveryKeyRef.current) {
+              const kind = lastBall.isWicket ? 'WICKET' : lastBall.runsBatter === 6 ? 'SIX' : lastBall.runsBatter === 4 ? 'FOUR' : 'SCORE_UPDATE';
+              setLiveEvent({
+                key: delivKey,
+                kind,
+                title:
+                  kind === 'WICKET'
+                    ? `WICKET! ${lastBall.playerOut?.name ?? 'Batter out'} (${lastBall.wicketKind ?? 'out'})`
+                    : kind === 'SIX'
+                    ? `MAXIMUM SIX by ${lastBall.batter?.name ?? 'Batter'}!`
+                    : kind === 'FOUR'
+                    ? `BOUNDARY FOUR by ${lastBall.batter?.name ?? 'Batter'}!`
+                    : `${latestInn?.battingTeam?.name ?? 'Score'}: ${latestInn?.totalRuns}/${latestInn?.totalWickets} (${latestInn?.oversBowled} ov)`,
+                detail: `${lastOv.overNumber}.${lastBall.deliveryNumber} ov`,
+              });
+            } else if (scoreKey && lastScoreKeyRef.current && scoreKey !== lastScoreKeyRef.current) {
+              setLiveEvent({
+                key: scoreKey,
+                kind: 'SCORE_UPDATE',
+                title: `${latestInn?.battingTeam?.name ?? 'Live Score'}: ${latestInn?.totalRuns}/${latestInn?.totalWickets} (${latestInn?.oversBowled} ov)`,
+                detail: det?.match?.matchStatus ?? undefined,
+              });
+            }
+          }
+          if (scoreKey) lastScoreKeyRef.current = scoreKey;
+          if (delivKey) lastDeliveryKeyRef.current = delivKey;
+
+          const matchObj = det?.match;
+          const upcoming =
+            matchObj &&
+            (matchObj.matchStatus === 'SCHEDULED' ||
+              matchObj.matchStatus === 'Scheduled' ||
+              (sc.length === 0 && !matchObj.winnerId && !matchObj.resultType));
+          if (!silent && upcoming) {
+            setAiPreviewLoading(true);
+            apiGet<any>(`/predictions/matches/${matchId}`)
+              .then(setAiPreview)
+              .catch(() => setAiPreview(null))
+              .finally(() => setAiPreviewLoading(false));
+          } else if (!upcoming) {
+            setAiPreview(null);
+          }
+        })
+        .catch((e) => {
+          if (!silent) setError(e.message);
+        })
+        .finally(() => {
+          if (!silent) setLoading(false);
+        });
+    },
+    [matchId],
+  );
 
   useEffect(() => {
-    setLoading(true);
-    setError(null);
-    Promise.all([
-      apiGet<any>(`/matches/${matchId}/details`),
-      apiGet<any[]>(`/matches/${matchId}/scorecard`),
-      apiGet<any[]>(`/matches/${matchId}/overs`),
-      apiGet<any>(`/matches/${matchId}/lineups`),
-      apiGet<any>(`/matches/${matchId}/validation`),
-    ])
-      .then(([det, sc, ov, lu, val]) => {
-        setDetails(det);
-        setInnings(sc);
-        setOversData(ov);
-        setLineups(lu);
-        setValidation(val);
-        if (sc.length > 0) setSelectedInnings(sc[0].inningsNumber);
-        const matchObj = det?.match;
-        const upcoming =
-          matchObj &&
-          (matchObj.matchStatus === 'SCHEDULED' ||
-            matchObj.matchStatus === 'Scheduled' ||
-            (sc.length === 0 && !matchObj.winnerId && !matchObj.resultType));
-        if (upcoming) {
-          setAiPreviewLoading(true);
-          apiGet<any>(`/ai/matches/${matchId}/preview`)
-            .then(setAiPreview)
-            .catch(() => setAiPreview(null))
-            .finally(() => setAiPreviewLoading(false));
-        } else {
-          setAiPreview(null);
-        }
-      })
-      .catch((e) => setError(e.message))
-      .finally(() => setLoading(false));
-  }, [matchId]);
+    lastScoreKeyRef.current = null;
+    lastDeliveryKeyRef.current = null;
+    setLiveEvent(null);
+    fetchMatchData(false);
+  }, [fetchMatchData]);
+
+  const { wsConnected } = useMatchWebSocket(matchId, Boolean(details?.match?.isLive), () => {
+    fetchMatchData(true);
+  });
+
+  useEffect(() => {
+    if (!details?.match?.isLive) return;
+    const liveEs = new EventSource('/api/live-matches/stream');
+    liveEs.onmessage = () => fetchMatchData(true);
+    const scorerEs = new EventSource(`/api/scoring/stream/${matchId}`);
+    scorerEs.onmessage = () => fetchMatchData(true);
+    const timer = window.setInterval(() => fetchMatchData(true), 30_000);
+    return () => {
+      liveEs.close();
+      scorerEs.close();
+      window.clearInterval(timer);
+    };
+  }, [details?.match?.isLive, matchId, fetchMatchData]);
+
+  useEffect(() => {
+    if (!liveEvent) return;
+    const t = window.setTimeout(() => setLiveEvent(null), 3000);
+    return () => window.clearTimeout(t);
+  }, [liveEvent]);
 
   const currentInningsOvers = useMemo(() => {
     const found = oversData.find((o) => o.innings?.inningsNumber === selectedInnings);
@@ -142,13 +224,25 @@ export function MatchDetailsPage({ matchId, onBack, onSelectPlayer, onSelectVenu
         </div>
 
         <div className="flex flex-wrap justify-between text-xs text-gray-700 pt-1">
-          <span className="font-medium">{formatResult()}</span>
+          <span className="font-medium">
+            {formatResult()}
+            {m.lifecycleStatus && (
+              <span className="ml-2 px-2 py-0.5 rounded bg-gray-100 border text-[11px] font-normal text-gray-700">
+                Lifecycle: {m.lifecycleStatus}
+              </span>
+            )}
+          </span>
           <span>
             {m.venue?.name ?? 'Venue N/A'}
             {m.venue?.city ? `, ${m.venue.city}` : ''}
             {m.venue?.country ? `, ${m.venue.country}` : ''}
           </span>
         </div>
+        {(m.lifecycleStatus === 'COMPLETED_PENDING_DETAILS' || m.lifecycleStatus === 'FINAL_SCORECARD_PENDING') && (
+          <div className="p-2.5 bg-amber-50 border border-amber-200 rounded text-xs text-amber-900">
+            Final scorecard synchronization is pending ({m.lifecycleStatus}). The automated Python finalization job will retry shortly.
+          </div>
+        )}
       </div>
 
       {/* Navigation Tabs */}
@@ -182,6 +276,7 @@ export function MatchDetailsPage({ matchId, onBack, onSelectPlayer, onSelectVenu
         <div className="space-y-4">
           {innings.length > 0 && (
             <div className="bg-white border border-gray-200 rounded p-4 space-y-3">
+        <LiveEventBanner event={liveEvent} />
               <h3 className="font-semibold text-sm border-b pb-2">Innings Summary</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {innings.map((inn, idx) => {
@@ -270,43 +365,61 @@ export function MatchDetailsPage({ matchId, onBack, onSelectPlayer, onSelectVenu
           </div>
 
           {(aiPreviewLoading || aiPreview) && (
-            <div className="bg-white border border-gray-200 rounded p-4 space-y-4">
+            <div className="bg-white border border-gray-200 rounded p-4 space-y-3">
+        <LiveEventBanner event={liveEvent} />
               <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
                 <div>
                   <h3 className="font-semibold text-sm text-slate-900">
-                    AI Pre-Match Intelligence &amp; Historical Win-Edge
+                    Unified AI Match Prediction Summary
                   </h3>
                   <p className="text-xs text-slate-500">
-                    Automated pre-match analysis using last 1 year PostgreSQL records &amp; Gemini reasoning
+                    Single source of truth synchronized with the AI Prediction tab &amp; Prediction Centre
                   </p>
                 </div>
-                {aiPreview?.providerUsed && (
+                {aiPreview?.predictionId && (
                   <span className="text-xs bg-slate-100 border border-slate-200 rounded px-2.5 py-1 text-slate-700">
-                    Engine: {aiPreview.providerUsed}
+                    Prediction #{aiPreview.predictionId} • Model: {aiPreview.modelVersion} • {aiPreview.predictionStage}
                   </span>
                 )}
               </div>
 
               {aiPreviewLoading && (
-                <div className="text-xs text-slate-500">Generating AI pre-match comparison and win-edge charts...</div>
+                <div className="text-xs text-slate-500">Loading unified AI prediction...</div>
               )}
 
               {aiPreview && !aiPreviewLoading && (
-                <div className="space-y-4">
-                  <div className="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded p-2.5">
-                    <strong>Fixed Analysis Prompt:</strong> {aiPreview.fixedPrompt}
+                <div className="space-y-3 text-xs">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="p-2.5 bg-blue-50 border border-blue-200 rounded">
+                      <div className="text-gray-600">{aiPreview.team1?.name}</div>
+                      <div className="text-lg font-bold text-blue-800">{aiPreview.teamAWinProbability}%</div>
+                    </div>
+                    <div className="p-2.5 bg-gray-50 border rounded text-center">
+                      <div className="text-gray-500">Confidence</div>
+                      <div className="font-semibold">{aiPreview.confidenceLevel}</div>
+                      <div className="text-[11px] text-gray-500">
+                        5-Day News: {aiPreview.newsIntelligence?.includedCount ?? 0} relevant / {aiPreview.newsIntelligence?.totalChecked ?? 0} checked
+                      </div>
+                    </div>
+                    <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded text-right">
+                      <div className="text-gray-600">{aiPreview.team2?.name}</div>
+                      <div className="text-lg font-bold text-emerald-800">{aiPreview.teamBWinProbability}%</div>
+                    </div>
                   </div>
-                  <p className="text-sm text-slate-900 bg-blue-50/60 border border-blue-100 rounded p-3">
-                    {aiPreview.answer}
-                  </p>
-                  {aiPreview.teamComparison && <TeamWinEdgePanel teamComparison={aiPreview.teamComparison} />}
-                  {aiPreview.dataCoverage && (
-                    <div className="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded p-2.5">
-                      <strong>Data Coverage:</strong> {aiPreview.dataCoverage.matchCount} matches ({aiPreview.effectiveAnalysisFormat}) ·{' '}
-                      {aiPreview.dataCoverage.dateRange?.from} to {aiPreview.dataCoverage.dateRange?.to} ·{' '}
-                      {aiPreview.dataCoverage.limitations}
+                  {aiPreview.factors?.length > 0 && (
+                    <div className="text-slate-700 bg-slate-50 border border-slate-200 rounded p-2.5">
+                      <strong>Top Factors:</strong>{' '}
+                      {aiPreview.factors.slice(0, 3).map((f: any) => `${f.factorName}: ${f.factorValue}`).join(' • ')}
                     </div>
                   )}
+                  <div className="flex justify-end">
+                    <button
+                      onClick={() => setTab('prediction')}
+                      className="px-3 py-1 rounded bg-blue-700 text-white font-medium"
+                    >
+                      Open Full AI Prediction &amp; News Intelligence →
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
@@ -323,10 +436,16 @@ export function MatchDetailsPage({ matchId, onBack, onSelectPlayer, onSelectVenu
           {validation && (
             <div
               className={`p-3 rounded border text-xs ${
-                validation.passed ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-800'
+                validation.dataState === 'SNAPSHOT_ONLY'
+                  ? 'bg-amber-50 border-amber-200 text-amber-800'
+                  : validation.passed
+                  ? 'bg-green-50 border-green-200 text-green-800'
+                  : 'bg-red-50 border-red-200 text-red-800'
               }`}
             >
-              {validation.passed
+              {validation.dataState === 'SNAPSHOT_ONLY'
+                ? validation.statusMessage
+                : validation.passed
                 ? `Scorecard Reconciliation Passed across ${validation.inningsCount} innings (0 discrepancies vs delivery records).`
                 : `Scorecard Reconciliation Found ${validation.discrepanciesCount} discrepancy(ies).`}
             </div>
@@ -345,6 +464,11 @@ export function MatchDetailsPage({ matchId, onBack, onSelectPlayer, onSelectVenu
                   </span>
                 </div>
 
+                {inn.bowlingCards.length === 0 ? (
+                  <div className="border rounded p-3 bg-gray-50 text-xs text-gray-600">
+                    Bowler-by-bowler figures have not been supplied by the active live provider yet.
+                  </div>
+                ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs text-left border">
                     <thead className="bg-gray-50 border-b">
@@ -384,6 +508,7 @@ export function MatchDetailsPage({ matchId, onBack, onSelectPlayer, onSelectVenu
                     </tbody>
                   </table>
                 </div>
+                )}
 
                 {inn.extrasBreakdown && (
                   <div className="text-xs text-gray-700 bg-gray-50 p-2.5 rounded border flex flex-wrap justify-between gap-2">
@@ -406,6 +531,11 @@ export function MatchDetailsPage({ matchId, onBack, onSelectPlayer, onSelectVenu
                   </div>
                 )}
 
+                {inn.bowlingCards.length === 0 ? (
+                  <div className="border rounded p-3 bg-gray-50 text-xs text-gray-600">
+                    Bowler-by-bowler figures have not been supplied by the active live provider yet.
+                  </div>
+                ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs text-left border">
                     <thead className="bg-gray-50 border-b">
@@ -445,6 +575,7 @@ export function MatchDetailsPage({ matchId, onBack, onSelectPlayer, onSelectVenu
                     </tbody>
                   </table>
                 </div>
+                )}
               </div>
             ))
           )}
@@ -579,13 +710,28 @@ export function MatchDetailsPage({ matchId, onBack, onSelectPlayer, onSelectVenu
       {/* Tab 4b: Weather & Conditions */}
       {tab === 'weather' && <MatchWeatherPanel matchId={matchId} />}
 
-      {/* Tab 5: Playing XI */}
+      {/* Tab 5: Playing XI & Active Live Players */}
       {tab === 'xi' && (
-        <div className="bg-white border border-gray-200 rounded p-4 space-y-4">
-          <div className="flex justify-between items-center">
-            <h3 className="font-semibold text-sm">Lineups</h3>
-            <span className="text-xs px-2 py-0.5 bg-gray-100 border rounded">{lineups?.lineupStatus ?? 'NOT_ANNOUNCED'}</span>
-          </div>
+        <div className="space-y-4">
+          {m.isLive && (
+            <div className="bg-white border border-gray-200 rounded p-4 space-y-2">
+              <div className="flex justify-between items-center">
+                <h3 className="font-semibold text-sm">Active Live Players (From Live Delivery Feed)</h3>
+                <span className="text-xs px-2 py-0.5 bg-blue-50 text-blue-700 border border-blue-200 rounded">
+                  {wsConnected ? 'WebSocket Connected' : 'Snapshot Mode'}
+                </span>
+              </div>
+              <p className="text-xs text-gray-600">
+                Active striker, non-striker, and bowler appear automatically when a delivery-level live provider (e.g. CricketData.org) is connected. Currently receiving team-level innings snapshots.
+              </p>
+            </div>
+          )}
+
+          <div className="bg-white border border-gray-200 rounded p-4 space-y-4">
+            <div className="flex justify-between items-center">
+              <h3 className="font-semibold text-sm">Official Announced Playing XI</h3>
+              <span className="text-xs px-2 py-0.5 bg-gray-100 border rounded">{lineups?.lineupStatus ?? 'NOT_ANNOUNCED'}</span>
+            </div>
           {!lineups || (lineups.team1Lineup.length === 0 && lineups.team2Lineup.length === 0) ? (
             <EmptyState message="Playing XI not announced" />
           ) : (
@@ -621,6 +767,7 @@ export function MatchDetailsPage({ matchId, onBack, onSelectPlayer, onSelectVenu
               ))}
             </div>
           )}
+          </div>
         </div>
       )}
 

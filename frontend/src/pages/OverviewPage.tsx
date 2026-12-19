@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { io } from 'socket.io-client';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { apiGet, getCachedApi } from '../api/client';
 import { TeamLogo } from '../components/Media';
@@ -17,6 +18,9 @@ interface OverviewResponse {
     id: number;
     format: string;
     matchStatus?: string | null;
+    targetRuns?: number | null;
+    currentRunRate?: number | null;
+    requiredRunRate?: number | null;
     lastSuccessfulSyncAt?: string | null;
     team1: { name: string; logoUrl?: string | null };
     team2: { name: string; logoUrl?: string | null };
@@ -44,6 +48,12 @@ interface OverviewResponse {
   dataFreshness?: {
     liveLastUpdated: string | null;
     fixturesLastUpdated: string | null;
+    summaryUpdatedAt?: string | null;
+  };
+  _timing?: {
+    totalMs: number;
+    fastDbMs: number;
+    snapshotHit: boolean;
   };
   featuredMatch?: {
     id: number;
@@ -110,17 +120,44 @@ export function OverviewPage({
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(!cachedOverview);
 
-  useEffect(() => {
-    apiGet<OverviewResponse>('/dashboard/overview')
+  const loadOverview = (forceRefresh = false) => {
+    if (!data) setLoading(true);
+    setError(null);
+    apiGet<OverviewResponse>('/dashboard/overview', undefined, { timeoutMs: 15_000, forceRefresh })
       .then(setData)
       .catch((e) => {
         if (!data) setError(e.message);
       })
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadOverview(false);
+    const timer = setInterval(() => loadOverview(true), 60_000);
+    const baseUrl = import.meta.env.VITE_API_BASE_URL || '';
+    const wsUrl = baseUrl ? `${baseUrl.replace(/\/api\/?$/, '')}/live` : '/live';
+    const socket = io(wsUrl, { transports: ['websocket', 'polling'], reconnection: true });
+    socket.on('live:global_update', () => loadOverview(true));
+    return () => {
+      clearInterval(timer);
+      socket.disconnect();
+    };
   }, []);
 
-  if (loading && !data) return <LoadingState />;
-  if (error && !data) return <ErrorState message={error} />;
+  if (loading && !data) return <LoadingState label="Loading dashboard overview..." />;
+  if (error && !data) {
+    return (
+      <div className="space-y-3">
+        <ErrorState message={error} />
+        <button
+          onClick={() => loadOverview(true)}
+          className="px-4 py-1.5 rounded bg-blue-700 text-white text-xs font-medium"
+        >
+          Retry Overview
+        </button>
+      </div>
+    );
+  }
   if (!data) return null;
 
   const formatIST = (iso?: string | null) => {
@@ -145,7 +182,20 @@ export function OverviewPage({
 
   return (
     <div className="space-y-6">
-      <h2 className="text-xl font-semibold">Database Overview</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-xl font-semibold">Database Overview</h2>
+        <div className="flex items-center gap-3 text-xs text-gray-500">
+          {data.dataFreshness?.summaryUpdatedAt && (
+            <span>Summary updated: {String(data.dataFreshness.summaryUpdatedAt).slice(0, 16).replace('T', ' ')}</span>
+          )}
+          <button
+            onClick={() => loadOverview(true)}
+            className="px-2.5 py-1 rounded border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+          >
+            Refresh
+          </button>
+        </div>
+      </div>
 
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         <StatCard label="Total Matches" value={data.totals.matches.toLocaleString()} />
@@ -179,15 +229,24 @@ export function OverviewPage({
                       <span className="font-medium">{m.team1.name} vs {m.team2.name}</span>
                       <TeamLogo name={m.team2.name} logoUrl={m.team2.logoUrl} size={20} />
                     </div>
-                    <span className="text-[11px] text-red-700 font-semibold">{m.matchStatus ?? 'LIVE'}</span>
+                    <span className="text-[11px] bg-red-50 text-red-700 border border-red-200 px-1.5 py-0.5 rounded font-semibold">
+                      LIVE
+                    </span>
                   </div>
+                  <div className="text-[11px] text-gray-800 font-medium">{m.matchStatus ?? 'In Progress'}</div>
                   {m.currentInnings && (
-                    <div className="font-semibold">
+                    <div className="font-semibold text-gray-900">
                       {m.currentInnings.totalRuns}/{m.currentInnings.totalWickets} ({m.currentInnings.oversBowled} ov)
+                      {m.targetRuns ? ` • Target ${m.targetRuns}` : ''}
+                      {m.currentRunRate ? ` • CRR ${m.currentRunRate}` : ''}
+                      {m.requiredRunRate ? ` • RRR ${m.requiredRunRate}` : ''}
                     </div>
                   )}
-                  <div className="text-[11px] text-gray-500">
-                    {m.competition?.name ?? m.format} • {m.venue?.name ?? 'Venue N/A'}
+                  <div className="text-[11px] text-gray-500 flex justify-between gap-2">
+                    <span>{m.competition?.name ?? m.format} • {m.venue?.name ?? 'Venue N/A'}</span>
+                    {m.lastSuccessfulSyncAt && (
+                      <span>Updated {new Date(m.lastSuccessfulSyncAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                    )}
                   </div>
                 </div>
               ))}

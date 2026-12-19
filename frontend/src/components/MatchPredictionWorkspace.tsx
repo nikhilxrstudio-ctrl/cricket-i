@@ -4,7 +4,7 @@ import { apiGet, apiPost } from '../api/client';
 import { TeamLogo } from './Media';
 import { EmptyState, ErrorState, LoadingState, StatCard } from './States';
 
-type PredSubTab = 'prediction' | 'form' | 'players' | 'h2h' | 'venue' | 'weather' | 'sources';
+type PredSubTab = 'prediction' | 'form' | 'players' | 'h2h' | 'venue' | 'weather' | 'news' | 'sources';
 
 interface TeamFormBucket {
   played: number;
@@ -173,6 +173,7 @@ export function MatchPredictionWorkspace({ matchId }: { matchId: number }) {
             ['h2h', 'Head-to-Head'],
             ['venue', 'Venue & Pitch'],
             ['weather', 'Weather (3-Day + Match Day)'],
+            ['news', 'News Intelligence'],
             ['sources', 'Sources & Data Quality'],
           ] as Array<[PredSubTab, string]>
         ).map(([k, lbl]) => (
@@ -197,7 +198,7 @@ export function MatchPredictionWorkspace({ matchId }: { matchId: number }) {
                   {data.team1.name} vs {data.team2.name} — Match Prediction
                 </h3>
                 <div className="text-xs text-gray-500">
-                  Stage: <strong className="uppercase">{data.predictionStage}</strong> • Model: {data.modelVersion} • Updated: {data.generatedAt.slice(0, 16)}Z
+                  Prediction #{data.predictionId} • Stage: <strong className="uppercase">{data.predictionStage}</strong> • Model: {data.modelVersion} • Updated: {data.generatedAt.slice(0, 16)}Z
                 </div>
               </div>
               <button
@@ -491,6 +492,57 @@ export function MatchPredictionWorkspace({ matchId }: { matchId: number }) {
                 </div>
               </>
             )}
+          </div>
+        </div>
+      )}
+
+      {subTab === 'news' && (
+        <div className="bg-white border border-gray-200 rounded p-4 space-y-3 text-xs">
+          <div className="flex flex-wrap justify-between items-center gap-2 border-b pb-2">
+            <div>
+              <h4 className="text-sm font-semibold">Match-Specific 5-Day News Intelligence</h4>
+              <p className="text-gray-500">
+                Checked {(data as any).newsIntelligence?.totalChecked ?? 0} articles • Included (relevant):{' '}
+                <strong>{(data as any).newsIntelligence?.includedCount ?? 0}</strong> • Excluded (irrelevant):{' '}
+                {(data as any).newsIntelligence?.excludedCount ?? 0}
+              </p>
+            </div>
+          </div>
+
+          {[
+            ['Last 24 Hours (Priority)', (data as any).newsIntelligence?.last24h ?? []],
+            ['Previous 2–3 Days', (data as any).newsIntelligence?.days2to3 ?? []],
+            ['4–5 Days Before Match', (data as any).newsIntelligence?.days4to5 ?? []],
+          ].map(([bucketLabel, list]) => (
+            <div key={String(bucketLabel)} className="space-y-1.5">
+              <div className="font-semibold text-gray-700">{bucketLabel}</div>
+              {(list as any[]).length === 0 ? (
+                <div className="p-2 bg-gray-50 border rounded text-gray-500">
+                  No directly relevant articles found in this window.
+                </div>
+              ) : (
+                (list as any[]).map((item: any) => (
+                  <div key={item.id} className="p-2 border rounded space-y-1">
+                    <div className="flex flex-wrap justify-between gap-2">
+                      <a href={item.url} target="_blank" rel="noreferrer" className="font-medium text-blue-700 hover:underline">
+                        {item.title}
+                      </a>
+                      <span className="px-1.5 py-0.5 rounded bg-blue-50 text-blue-800 font-semibold">
+                        {item.relevanceCategory} • {item.impactLevel}
+                      </span>
+                    </div>
+                    {item.summary && <div className="text-gray-600">{item.summary}</div>}
+                    <div className="text-[11px] text-gray-500">
+                      Source: {item.sourceName} • Published: {item.publishedAt ? String(item.publishedAt).slice(0, 16) : 'Unknown'}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          ))}
+
+          <div className="p-2 bg-slate-50 border rounded text-gray-600">
+            {(data as any).newsIntelligence?.historicalNewsNote}
           </div>
         </div>
       )}

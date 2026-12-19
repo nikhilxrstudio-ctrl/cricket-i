@@ -55,6 +55,10 @@ export function DataSourcesPage() {
   const [sources, setSources] = useState<DataSourceItem[]>([]);
   const [status, setStatus] = useState<ImportStatusResponse | null>(null);
   const [extractionSources, setExtractionSources] = useState<ExtractionSource[]>([]);
+  const [pythonJobs, setPythonJobs] = useState<any[]>([]);
+  const [finalizationStatus, setFinalizationStatus] = useState<any>(null);
+  const [liveAgentData, setLiveAgentData] = useState<any>(null);
+  const [runningJob, setRunningJob] = useState<string | null>(null);
   const [syncingCode, setSyncingCode] = useState<string | null>(null);
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -65,14 +69,34 @@ export function DataSourcesPage() {
       apiGet<DataSourceItem[]>('/data-sources'),
       apiGet<ImportStatusResponse>('/data-import/status'),
       apiGet<{ sources: ExtractionSource[] }>('/extraction/sources'),
+      apiGet<any[]>('/live-matches/jobs?limit=15').catch(() => []),
+      apiGet<any>('/live-matches/finalization/status').catch(() => null),
+      apiGet<any>('/data-sources/live-agent').catch(() => null),
     ])
-      .then(([s, st, ex]) => {
+      .then(([s, st, ex, jobs, fin, agent]) => {
         setSources(s);
         setStatus(st);
         setExtractionSources(ex.sources || []);
+        setPythonJobs(Array.isArray(jobs) ? jobs : []);
+        setFinalizationStatus(fin);
+        setLiveAgentData(agent);
       })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
+  };
+
+  const triggerPythonJob = async (endpoint: string, label: string) => {
+    setRunningJob(label);
+    setSyncNotice(null);
+    try {
+      const res = await apiPost<any>(endpoint, {});
+      setSyncNotice(`${label}: ${res.output ?? res.error ?? 'Completed'}`);
+      loadAll();
+    } catch (e) {
+      setSyncNotice(e instanceof Error ? e.message : `${label} failed`);
+    } finally {
+      setRunningJob(null);
+    }
   };
 
   useEffect(() => {
@@ -255,6 +279,157 @@ export function DataSourcesPage() {
                   </td>
                 </tr>
               ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Autonomous AI Live Acquisition Agent */}
+      <div className="bg-white border border-gray-200 rounded p-4 space-y-3">
+        <div className="flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h3 className="font-semibold text-sm">Autonomous AI Live Acquisition Agent (CricketLiveIntelligenceAgent)</h3>
+            <p className="text-xs text-gray-500">
+              Monitors upcoming start times, resolves stale scheduled matches, discovers permitted sources, and tracks completion lifecycle.
+            </p>
+          </div>
+          <button
+            disabled={runningJob !== null}
+            onClick={() => triggerPythonJob('/data-sources/live-agent/run', 'Live Acquisition Agent')}
+            className="px-2.5 py-1 rounded bg-indigo-700 text-white text-xs disabled:opacity-40"
+          >
+            {runningJob === 'Live Acquisition Agent' ? 'Running...' : 'Run Live Agent Cycle'}
+          </button>
+        </div>
+
+        {liveAgentData?.state ? (
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+              <div className="border border-gray-200 rounded p-2">
+                <div className="text-gray-500">Monitored Matches</div>
+                <div className="font-semibold text-sm">{liveAgentData.state.monitoredTotal ?? 0}</div>
+              </div>
+              <div className="border border-gray-200 rounded p-2">
+                <div className="text-gray-500">Confirmed Live</div>
+                <div className="font-semibold text-sm text-emerald-700">{liveAgentData.state.confirmedLive ?? 0}</div>
+              </div>
+              <div className="border border-gray-200 rounded p-2">
+                <div className="text-gray-500">Completed Detected</div>
+                <div className="font-semibold text-sm text-blue-700">{liveAgentData.state.completedDetected ?? 0}</div>
+              </div>
+              <div className="border border-gray-200 rounded p-2">
+                <div className="text-gray-500">Discovered Domains</div>
+                <div className="font-semibold text-sm">{liveAgentData.discoveredSourcesCount ?? 0}</div>
+              </div>
+              <div className="border border-gray-200 rounded p-2">
+                <div className="text-gray-500">Last Agent Run</div>
+                <div className="font-semibold truncate">
+                  {liveAgentData.state.lastRunAt ? new Date(liveAgentData.state.lastRunAt).toLocaleString() : 'Never'}
+                </div>
+              </div>
+            </div>
+            {liveAgentData?.searchAgentState && (
+              <div className="border border-indigo-100 bg-indigo-50/40 rounded p-2.5 text-xs flex flex-wrap justify-between gap-2">
+                <div>
+                  <strong>GoogleLiveCricketSearchAgent:</strong> Queue {liveAgentData.searchAgentState.monitoredQueueCount} • Live{' '}
+                  {liveAgentData.searchAgentState.confirmedLiveCount} • Ball-by-Ball:{' '}
+                  {liveAgentData.searchAgentState.cricketDataConfigured ? 'Available' : 'Snapshot Only (CricketData key unconfigured)'}
+                </div>
+                <div className="text-gray-600">
+                  Last Discovery: {new Date(liveAgentData.searchAgentState.lastDiscoveryAt).toLocaleString()}
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="text-xs text-gray-500">No live agent state snapshot recorded yet.</div>
+        )}
+      </div>
+
+      {/* Python Automated Lifecycle Jobs */}
+      <div className="bg-white border border-gray-200 rounded p-4 space-y-3">
+        <div className="flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h3 className="font-semibold text-sm">Python Automated Live &amp; Finalization Jobs</h3>
+            {finalizationStatus?.lifecycleCounts && (
+              <div className="text-xs text-gray-500 mt-0.5">
+                Match Lifecycle Counts:{' '}
+                {Object.entries(finalizationStatus.lifecycleCounts)
+                  .map(([k, v]) => `${k}: ${v}`)
+                  .join(' • ')}
+              </div>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-2 text-xs">
+            <button
+              disabled={runningJob !== null}
+              onClick={() => triggerPythonJob('/live-matches/upcoming/discover', 'Upcoming 30d')}
+              className="px-2.5 py-1 rounded bg-emerald-700 text-white disabled:opacity-40"
+            >
+              {runningJob === 'Upcoming 30d' ? 'Running...' : 'Discover Upcoming (30d)'}
+            </button>
+            <button
+              disabled={runningJob !== null}
+              onClick={() => triggerPythonJob('/live-matches/cricsheet/sync-recent', 'Cricsheet 7d')}
+              className="px-2.5 py-1 rounded bg-indigo-700 text-white disabled:opacity-40"
+            >
+              {runningJob === 'Cricsheet 7d' ? 'Running...' : 'Sync Recent Cricsheet (7d)'}
+            </button>
+            <button
+              disabled={runningJob !== null}
+              onClick={() => triggerPythonJob('/live-matches/discovery/run', 'Discovery')}
+              className="px-2.5 py-1 rounded bg-blue-700 text-white disabled:opacity-40"
+            >
+              {runningJob === 'Discovery' ? 'Running...' : 'Run Discovery'}
+            </button>
+            <button
+              disabled={runningJob !== null}
+              onClick={() => triggerPythonJob('/live-matches/sync/run', 'Live Sync')}
+              className="px-2.5 py-1 rounded border border-gray-300 bg-white disabled:opacity-40"
+            >
+              {runningJob === 'Live Sync' ? 'Running...' : 'Run Live Sync'}
+            </button>
+            <button
+              disabled={runningJob !== null}
+              onClick={() => triggerPythonJob('/live-matches/finalization/retry', 'Retry Finalization')}
+              className="px-2.5 py-1 rounded border border-gray-300 bg-white disabled:opacity-40"
+            >
+              {runningJob === 'Retry Finalization' ? 'Running...' : 'Retry Finalizations'}
+            </button>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs text-left">
+            <thead className="border-b text-gray-500">
+              <tr>
+                <th className="py-1.5">Job</th>
+                <th className="py-1.5">Status</th>
+                <th className="py-1.5">Started</th>
+                <th className="py-1.5">Duration</th>
+                <th className="py-1.5">Fetched</th>
+                <th className="py-1.5">Inserted / Updated</th>
+                <th className="py-1.5">Reqs</th>
+                <th className="py-1.5">Message</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pythonJobs.length === 0 ? (
+                <tr><td colSpan={8} className="py-2 text-gray-500">No Python job runs recorded yet.</td></tr>
+              ) : (
+                pythonJobs.map((j: any) => (
+                  <tr key={j.id} className="border-b last:border-0">
+                    <td className="py-1.5 font-medium">{j.jobName}</td>
+                    <td className="py-1.5">{j.status}</td>
+                    <td className="py-1.5">{String(j.startedAt).slice(0, 19).replace('T', ' ')}</td>
+                    <td className="py-1.5">{j.durationMs ?? 0}ms</td>
+                    <td className="py-1.5">{j.recordsFetched}</td>
+                    <td className="py-1.5">{j.recordsInserted} / {j.recordsUpdated}</td>
+                    <td className="py-1.5">{j.requestsUsed}</td>
+                    <td className="py-1.5 text-gray-600 max-w-[260px] truncate">{j.errorMessage ?? '—'}</td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

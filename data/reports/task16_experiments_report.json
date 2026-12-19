@@ -1,0 +1,158 @@
+{
+  "generatedAt": "2026-12-18T18:14:58.116092+00:00",
+  "testSamples": 6559,
+  "trainSamples": 15304,
+  "ablationExperiments": [
+    {
+      "experiment": "Exp A: Win Rate Baseline",
+      "featureCount": 3,
+      "accuracy": 0.6034,
+      "logLoss": 0.6604,
+      "brierScore": 0.2341,
+      "ece": 0.0291,
+      "samples": 6559
+    },
+    {
+      "experiment": "Exp B: + Recent Form & Scoring",
+      "featureCount": 10,
+      "accuracy": 0.6188,
+      "logLoss": 0.6554,
+      "brierScore": 0.2317,
+      "ece": 0.0336,
+      "samples": 6559
+    },
+    {
+      "experiment": "Exp C: + Head-to-Head & Format",
+      "featureCount": 15,
+      "accuracy": 0.6384,
+      "logLoss": 0.6383,
+      "brierScore": 0.2237,
+      "ece": 0.0337,
+      "samples": 6559
+    },
+    {
+      "experiment": "Exp D: All Validated Features (+ Venue)",
+      "featureCount": 20,
+      "accuracy": 0.6394,
+      "logLoss": 0.6334,
+      "brierScore": 0.2217,
+      "ece": 0.024,
+      "samples": 6559
+    }
+  ],
+  "windowComparison6": [
+    {
+      "window": "Last 1 Year",
+      "trainSamples": 1947,
+      "accuracy": 0.6352,
+      "logLoss": 0.6352,
+      "brierScore": 0.2226,
+      "ece": 0.0116,
+      "samples": 6559
+    },
+    {
+      "window": "Last 3 Years",
+      "trainSamples": 5490,
+      "accuracy": 0.6455,
+      "logLoss": 0.6301,
+      "brierScore": 0.2203,
+      "ece": 0.0189,
+      "samples": 6559
+    },
+    {
+      "window": "Last 5 Years",
+      "trainSamples": 7506,
+      "accuracy": 0.6454,
+      "logLoss": 0.6302,
+      "brierScore": 0.2204,
+      "ece": 0.017,
+      "samples": 6559
+    },
+    {
+      "window": "Last 10 Years",
+      "trainSamples": 12555,
+      "accuracy": 0.6416,
+      "logLoss": 0.6322,
+      "brierScore": 0.2212,
+      "ece": 0.0226,
+      "samples": 6559
+    },
+    {
+      "window": "2015\u20132026",
+      "trainSamples": 11986,
+      "accuracy": 0.6426,
+      "logLoss": 0.6318,
+      "brierScore": 0.2211,
+      "ece": 0.0234,
+      "samples": 6559
+    },
+    {
+      "window": "2001\u20132026 (Full)",
+      "trainSamples": 15304,
+      "accuracy": 0.6394,
+      "logLoss": 0.6334,
+      "brierScore": 0.2217,
+      "ece": 0.024,
+      "samples": 6559
+    }
+  ],
+  "formatSpecificModels": [
+    {
+      "format": "T20",
+      "trainSamples": 10227,
+      "accuracy": 0.6578,
+      "logLoss": 0.6153,
+      "brierScore": 0.2139,
+      "ece": 0.037,
+      "samples": 4383
+    },
+    {
+      "format": "ODI",
+      "trainSamples": 3578,
+      "accuracy": 0.6017,
+      "logLoss": 0.6675,
+      "brierScore": 0.2368,
+      "ece": 0.0654,
+      "samples": 1534
+    },
+    {
+      "format": "TEST",
+      "trainSamples": 1498,
+      "accuracy": 0.5708,
+      "logLoss": 0.6731,
+      "brierScore": 0.2401,
+      "ece": 0.0537,
+      "samples": 643
+    }
+  ],
+  "learnedEnsemble": {
+    "accuracy": 0.6394,
+    "logLoss": 0.6334,
+    "brierScore": 0.2217,
+    "ece": 0.024,
+    "samples": 6559,
+    "learnedLrWeight": 1.0,
+    "learnedGbWeight": 0.0
+  },
+  "confidenceBandCalibration": [
+    {
+      "band": "50-60%",
+      "samples": 3281,
+      "avgConfidencePct": 54.83,
+      "observedAccuracyPct": 56.29
+    },
+    {
+      "band": "60-70%",
+      "samples": 2126,
+      "avgConfidencePct": 64.45,
+      "observedAccuracyPct": 66.75
+    },
+    {
+      "band": "70%+",
+      "samples": 1152,
+      "avgConfidencePct": 76.51,
+      "observedAccuracyPct": 80.56
+    }
+  ],
+  "activeModel": "logistic_regression"
+}

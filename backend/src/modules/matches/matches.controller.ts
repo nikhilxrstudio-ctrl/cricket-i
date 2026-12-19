@@ -50,6 +50,11 @@ export class MatchesController {
     return this.matchesService.getDetails(id);
   }
 
+  @Get('matches/:id/data-completeness')
+  getDataCompleteness(@Param('id', ParseIntPipe) id: number) {
+    return this.matchesService.getDataCompleteness(id);
+  }
+
   @Get('matches/:id/innings')
   findInnings(@Param('id', ParseIntPipe) id: number) {
     return this.matchesService.findInnings(id);

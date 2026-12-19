@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { LiveMatchesService } from '../live-matches/live-matches.service';
 import { AiProviderService } from '../ai-intelligence/ai-provider.service';
+import { PredictionsService } from '../predictions/predictions.service';
 
 export type T20Tab = 'live' | 'upcoming' | 'recent' | 'completed' | 'all';
 export type T20Category = 'all' | 't20i' | 'ipl' | 'bbl' | 'psl' | 'cpl' | 'other';
@@ -13,6 +14,7 @@ export class T20Service {
     private readonly prisma: PrismaService,
     private readonly liveMatchesService: LiveMatchesService,
     private readonly aiProvider: AiProviderService,
+    private readonly predictionsService: PredictionsService,
   ) {}
 
   private buildCategoryWhere(category: T20Category): Prisma.MatchWhereInput {
@@ -534,8 +536,15 @@ export class T20Service {
         : Promise.resolve({ _avg: { totalRuns: null }, _count: { id: 0 } }),
     ]);
 
-    const t1Prior = t1Played > 0 ? t1Won / t1Played : 0.5;
-    const t2Prior = t2Played > 0 ? t2Won / t2Played : 0.5;
+    let unifiedPrediction: Awaited<ReturnType<PredictionsService['getMatchPrediction']>> | null = null;
+    try {
+      unifiedPrediction = await this.predictionsService.getMatchPrediction(matchId);
+    } catch {
+      unifiedPrediction = null;
+    }
+
+    const t1Prior = unifiedPrediction ? unifiedPrediction.teamAWinProbability / 100 : t1Played > 0 ? t1Won / t1Played : 0.5;
+    const t2Prior = unifiedPrediction ? unifiedPrediction.teamBWinProbability / 100 : t2Played > 0 ? t2Won / t2Played : 0.5;
     const venueParScore = Math.round(venueAvg._avg.totalRuns || 162);
 
     // Fetch deliveries up to optional cutoff for state computation
@@ -653,17 +662,34 @@ export class T20Service {
       momentumTeam = match.winnerId === match.team1Id ? match.team1.name : match.team2.name;
     }
 
-    const team1WinProb = batFirstTeamId === match.team1Id ? batFirstWinProb : Number((100 - batFirstWinProb).toFixed(1));
-    const team2WinProb = Number((100 - team1WinProb).toFixed(1));
+    const isPreMatchUnified =
+      inn1Deliveries.length === 0 && inn2Deliveries.length === 0 && throughOver === undefined && !match.winnerId && unifiedPrediction !== null;
+
+    const team1WinProb = isPreMatchUnified
+      ? unifiedPrediction!.teamAWinProbability
+      : batFirstTeamId === match.team1Id
+      ? batFirstWinProb
+      : Number((100 - batFirstWinProb).toFixed(1));
+    const team2WinProb = isPreMatchUnified
+      ? unifiedPrediction!.teamBWinProbability
+      : Number((100 - team1WinProb).toFixed(1));
 
     const minSample = Math.min(t1Played, t2Played);
-    const confidence = minSample >= 10 && filteredDeliveries.length >= 24 ? 'Medium-High' : minSample >= 5 ? 'Medium' : 'Limited';
+    const confidence = isPreMatchUnified
+      ? unifiedPrediction!.confidenceLevel
+      : minSample >= 10 && filteredDeliveries.length >= 24
+      ? 'Medium-High'
+      : minSample >= 5
+      ? 'Medium'
+      : 'Limited';
 
     const baselineAnalysis =
       currentInnings === 2
         ? `${batSecondName} are ${inn2State.runs}/${inn2State.wickets} (${inn2State.oversText} ov) chasing ${targetRuns} (${runsRemaining} needed off ${ballsRemaining} balls, CRR ${currentRunRate}, RRR ${requiredRunRate ?? 'N/A'}). Momentum: ${momentumTeam}. Statistical estimate: ${match.team1.name} ${team1WinProb}% vs ${match.team2.name} ${team2WinProb}%.`
         : currentInnings === 1
         ? `${batFirstName} are ${inn1State.runs}/${inn1State.wickets} (${inn1State.oversText} ov, CRR ${currentRunRate}). Projected 1st-innings score: ${expectedFirstInningsScore} (venue par ${venueParScore}). Statistical estimate: ${match.team1.name} ${team1WinProb}% vs ${match.team2.name} ${team2WinProb}%.`
+        : isPreMatchUnified
+        ? `Unified AI Prediction #${unifiedPrediction!.predictionId} (${unifiedPrediction!.modelVersion}): ${match.team1.name} ${team1WinProb}% vs ${match.team2.name} ${team2WinProb}% (${unifiedPrediction!.confidenceReason})`
         : `Pre-match T20 historical baseline (${t1Played} vs ${t2Played} T20 matches in dataset, venue par ${venueParScore}): ${match.team1.name} ${team1WinProb}% vs ${match.team2.name} ${team2WinProb}%.`;
 
     const narration = await this.aiProvider.narrate(
@@ -694,13 +720,17 @@ export class T20Service {
 
     return {
       matchId,
+      predictionId: unifiedPrediction?.predictionId ?? null,
+      modelVersion: unifiedPrediction?.modelVersion ?? 't20-live-momentum',
       computedAt: new Date().toISOString(),
       triggerEvent,
       isEstimate: true,
-      disclaimer: 'Statistical & historical T20 estimate based on live/ball-by-ball state and Cricsheet priors — not a guaranteed outcome.',
-      methodology: 'Logistic win-probability model combining CRR vs RRR, wickets remaining, DLS-style resource projection, venue T20 par score, and historical T20 win-rate priors.',
+      disclaimer: 'Unified AI Match Prediction & Live T20 Momentum estimate — synced with Match Details Prediction Engine.',
+      methodology: unifiedPrediction
+        ? `Unified ML model (${unifiedPrediction.modelVersion}) trained on 21,874 matches combined with live CRR/RRR & venue par (${venueParScore}).`
+        : 'Logistic win-probability model combining CRR vs RRR, wickets remaining, DLS-style resource projection, venue T20 par score, and historical T20 win-rate priors.',
       confidence,
-      providerUsed: narration.providerUsed,
+      providerUsed: unifiedPrediction ? unifiedPrediction.modelVersion : narration.providerUsed,
       team1: { id: match.team1.id, name: match.team1.name, winProbabilityPct: team1WinProb, historicalT20Matches: t1Played, historicalT20Wins: t1Won },
       team2: { id: match.team2.id, name: match.team2.name, winProbabilityPct: team2WinProb, historicalT20Matches: t2Played, historicalT20Wins: t2Won },
       momentumTeam,

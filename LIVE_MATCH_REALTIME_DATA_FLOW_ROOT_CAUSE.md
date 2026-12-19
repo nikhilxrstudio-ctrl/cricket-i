@@ -1,0 +1,5 @@
+# LIVE MATCH REALTIME DATA FLOW ROOT CAUSE
+
+1. **Why Score Stayed at `72/1 (9.4)`:** The background `run_lifecycle_scheduler.py` daemon (`PID 20736`, started `11:29`) had not been restarted after `cricket_live_intelligence_agent` was added. After restarting the daemon (`task-2118`), PostgreSQL automatically updated Match `2778` to `83/1 (12.0 ov)` (`provider_updated_at: 2026-12-19 19:43:04`). Real-time ball-by-ball `100/1 (14.5)` requires a delivery-level live provider (`CRICKETDATA_API_KEY` is empty in `backend/.env`), whereas Google News RSS updates at news-headline cadence (~10–20 min).
+2. **Why Scorecard Showed 4 Discrepancies:** `MatchesService.getMatchValidation()` compared `innings.totalRuns` (`311`, `72`) against `deliveries` (`0`, `0`) and `innings.legalBalls` (`300`, `58`) against `bowlingCards` (`0`, `0`) even when no deliveries/scorecard rows existed (`SNAPSHOT_ONLY`).
+3. **Why Playing XI / Active Players Were Combined:** `MatchDetailsPage.tsx` only showed `NOT_ANNOUNCED` without separating official Playing XI from live delivery-feed active players.

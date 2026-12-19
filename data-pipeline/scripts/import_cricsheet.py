@@ -693,6 +693,11 @@ def main() -> None:
         conn.commit()
 
     conn.close()
+    try:
+        from scripts.refresh_dashboard_summary import refresh_summary
+        refresh_summary()
+    except Exception:
+        pass
     print(json.dumps(stats, indent=2))
 
 

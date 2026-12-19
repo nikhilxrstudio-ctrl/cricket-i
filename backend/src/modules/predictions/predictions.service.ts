@@ -1,4 +1,8 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { execFile } from 'child_process';
+import * as fs from 'fs';
+import * as path from 'path';
+import { promisify } from 'util';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { WeatherService } from '../weather/weather.service';
@@ -17,15 +21,84 @@ export interface PreviousDayWeather {
   dataType: string;
 }
 
+interface MlWeightsArtifact {
+  modelVersion: string;
+  trainedAt: string;
+  totalDecidedMatches: number;
+  t20OutOfSampleMetrics?: { accuracy?: number; logLoss?: number; samples?: number } | null;
+  outOfSampleMetrics?: { accuracy?: number; logLoss?: number; samples?: number } | null;
+  features: string[];
+  mean: number[];
+  std: number[];
+  weights: number[];
+  bias: number;
+}
+
 @Injectable()
 export class PredictionsService {
   private readonly logger = new Logger(PredictionsService.name);
   private readonly prevWeatherCache = new Map<string, PreviousDayWeather[]>();
+  private mlWeightsCache: MlWeightsArtifact | null | undefined = undefined;
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly weatherService: WeatherService,
   ) {}
+
+  private loadMlWeights(): MlWeightsArtifact | null {
+    if (this.mlWeightsCache !== undefined) return this.mlWeightsCache;
+    const candidates = [
+      path.resolve(process.cwd(), 'data/models/match_winner_weights.json'),
+      path.resolve(process.cwd(), '../data/models/match_winner_weights.json'),
+      path.resolve(__dirname, '../../../../data/models/match_winner_weights.json'),
+    ];
+    for (const p of candidates) {
+      try {
+        if (fs.existsSync(p)) {
+          const parsed = JSON.parse(fs.readFileSync(p, 'utf-8')) as MlWeightsArtifact;
+          if (Array.isArray(parsed.features) && Array.isArray(parsed.weights) && parsed.features.length === parsed.weights.length) {
+            this.mlWeightsCache = parsed;
+            this.logger.log(`Loaded trained ML weights ${parsed.modelVersion} (${parsed.totalDecidedMatches} matches) from ${p}`);
+            return parsed;
+          }
+        }
+      } catch (err) {
+        this.logger.warn(`Failed reading ML weights at ${p}: ${(err as Error).message}`);
+      }
+    }
+    this.mlWeightsCache = null;
+    return null;
+  }
+
+  private predictWithTrainedMl(featureMap: Record<string, number>): {
+    p1: number;
+    p2: number;
+    modelVersion: string;
+    totalDecidedMatches: number;
+    t20AccuracyPct: number | null;
+  } | null {
+    const artifact = this.loadMlWeights();
+    if (!artifact) return null;
+    let z = artifact.bias;
+    for (let i = 0; i < artifact.features.length; i += 1) {
+      const name = artifact.features[i];
+      const raw = featureMap[name] ?? 0;
+      const mean = artifact.mean[i] ?? 0;
+      const std = artifact.std[i] && Math.abs(artifact.std[i]) > 1e-8 ? artifact.std[i] : 1;
+      z += ((raw - mean) / std) * artifact.weights[i];
+    }
+    z = clamp(z, -30, 30);
+    const p1 = Number((sigmoid(z) * 100).toFixed(1));
+    const p2 = Number((100 - p1).toFixed(1));
+    const t20Acc = artifact.t20OutOfSampleMetrics?.accuracy ?? artifact.outOfSampleMetrics?.accuracy ?? null;
+    return {
+      p1,
+      p2,
+      modelVersion: artifact.modelVersion,
+      totalDecidedMatches: artifact.totalDecidedMatches,
+      t20AccuracyPct: t20Acc !== null ? Number((t20Acc * 100).toFixed(1)) : null,
+    };
+  }
 
   private async computeTeamForm(teamId: number, format: string, asOfDate: Date) {
     const twelveMonthsAgo = new Date(asOfDate);
@@ -547,7 +620,7 @@ export class PredictionsService {
     if (pitchInfo.verifiedPitchReports.length === 0) missingData.push('Verified match pitch report unavailable');
 
     const insufficientData = t1Form.last12Months.played < 2 && t2Form.last12Months.played < 2;
-    const { p1, p2, factors } = this.computeModelScore({
+    const heuristic = this.computeModelScore({
       t1FormWinPct: t1Form.last12Months.winPct,
       t2FormWinPct: t2Form.last12Months.winPct,
       t1BatAvg: t1Squad.battingStrengthScore,
@@ -565,6 +638,53 @@ export class PredictionsService {
       hasVerifiedPitch: pitchInfo.verifiedPitchReports.length > 0,
       rainRiskLevel: matchWeather.indicators?.rainRiskIndicator.level ?? null,
     });
+
+    const fmtUpper = match.format.toUpperCase();
+    const t1WinRate5 = (t1Form.last5.winPct ?? 50) / 100;
+    const t1WinRate10 = (t1Form.last10.winPct ?? 50) / 100;
+    const t2WinRate5 = (t2Form.last5.winPct ?? 50) / 100;
+    const t2WinRate10 = (t2Form.last10.winPct ?? 50) / 100;
+    const t1AvgRuns10 = t1Form.last10.avgRunsScored ?? 150;
+    const t2AvgRuns10 = t2Form.last10.avgRunsScored ?? 150;
+    const mlPrediction = this.predictWithTrainedMl({
+      t1_win_rate_5: t1WinRate5,
+      t1_win_rate_10: t1WinRate10,
+      t2_win_rate_5: t2WinRate5,
+      t2_win_rate_10: t2WinRate10,
+      win_rate_diff_10: t1WinRate10 - t2WinRate10,
+      t1_avg_runs_10: t1AvgRuns10,
+      t2_avg_runs_10: t2AvgRuns10,
+      avg_runs_diff_10: t1AvgRuns10 - t2AvgRuns10,
+      t1_avg_conceded_10: t1Form.last10.avgRunsConceded ?? 150,
+      t2_avg_conceded_10: t2Form.last10.avgRunsConceded ?? 150,
+      h2h_t1_rate_shrunk: (h2h.overall.team1Wins + 1.0) / (h2h.overall.total + 2.0),
+      h2h_samples: Math.min(h2h.overall.total, 20),
+      venue_bat_first_win_rate: (pitchInfo.historicalVenueTendencies?.battingFirstWinPct ?? 50) / 100,
+      venue_avg_first_inn: pitchInfo.historicalVenueTendencies?.avgFirstInningsScore ?? 160,
+      venue_samples: Math.min(pitchInfo.historicalVenueTendencies?.completedMatchesWithWinner ?? 0, 50),
+      t1_recent_matches: Math.min(t1Form.last12Months.played, 10),
+      t2_recent_matches: Math.min(t2Form.last12Months.played, 10),
+      is_t20: fmtUpper.includes('T20') ? 1 : 0,
+      is_odi: fmtUpper.includes('ODI') ? 1 : 0,
+      is_test: fmtUpper.includes('TEST') ? 1 : 0,
+    });
+
+    const p1 = mlPrediction ? Number((mlPrediction.p1 * 0.8 + heuristic.p1 * 0.2).toFixed(1)) : heuristic.p1;
+    const p2 = Number((100 - p1).toFixed(1));
+    const modelVersion = mlPrediction ? mlPrediction.modelVersion : 'v1.0-calibrated-logit';
+    const factors = mlPrediction
+      ? [
+          {
+            factorName: `Trained ML Model (${mlPrediction.modelVersion})`,
+            factorValue: `${mlPrediction.p1.toFixed(1)}% vs ${mlPrediction.p2.toFixed(1)}%`,
+            factorWeight: 0.8,
+            factorContribution: Number((((mlPrediction.p1 - 50) / 50) * 0.8).toFixed(4)),
+            sourceReferences: `data/models/match_winner_weights.json (${mlPrediction.totalDecidedMatches.toLocaleString()} matches${mlPrediction.t20AccuracyPct ? `, ${mlPrediction.t20AccuracyPct}% T20 OOS acc` : ''})`,
+            explanation: `Standardized logistic regression trained chronologically on ${mlPrediction.totalDecidedMatches.toLocaleString()} historical matches using 20 leakage-safe form, H2H, scoring, and venue features.`,
+          },
+          ...heuristic.factors,
+        ]
+      : heuristic.factors;
 
     const confidenceLevel = insufficientData
       ? 'Insufficient Data'
@@ -589,6 +709,7 @@ export class PredictionsService {
     const shouldSaveNew =
       force ||
       !latestExisting ||
+      latestExisting.modelVersion !== modelVersion ||
       latestExisting.predictionStage !== stage ||
       Math.abs(latestExisting.teamAWinProbability - p1) >= 0.5;
 
@@ -608,6 +729,7 @@ export class PredictionsService {
       savedPrediction = await this.prisma.matchPrediction.create({
         data: {
           matchId,
+          modelVersion,
           predictionStage: latestExisting && stage === 'early' ? 'updated' : stage,
           predictedTeamId,
           teamAWinProbability: p1,
@@ -691,33 +813,89 @@ export class PredictionsService {
     };
   }
 
+  async getMatchNewsIntelligence(matchId: number) {
+    const links = await this.prisma.cricketNewsMatchLink.findMany({
+      where: { matchId },
+      include: { news: true },
+      orderBy: [{ isIncluded: 'desc' }, { hoursBeforeMatch: 'asc' }],
+    });
+
+    const included = links.filter((l) => l.isIncluded);
+    const excluded = links.filter((l) => !l.isIncluded);
+
+    const mapLink = (l: (typeof links)[number]) => ({
+      id: l.id,
+      newsId: l.newsId,
+      title: l.news.title,
+      summary: l.news.summary,
+      url: l.news.url,
+      sourceName: l.news.sourceName,
+      publishedAt: l.news.publishedAt,
+      retrievedAt: l.news.retrievedAt,
+      relevanceCategory: l.relevanceCategory,
+      impactLevel: l.impactLevel,
+      windowBucket: l.windowBucket,
+      hoursBeforeMatch: l.hoursBeforeMatch,
+      isIncluded: l.isIncluded,
+      exclusionReason: l.exclusionReason,
+    });
+
+    return {
+      matchId,
+      windowDays: 5,
+      totalChecked: links.length,
+      includedCount: included.length,
+      excludedCount: excluded.length,
+      last24h: included.filter((l) => l.windowBucket === 'LAST_24H').map(mapLink),
+      days2to3: included.filter((l) => l.windowBucket === 'DAYS_2_3').map(mapLink),
+      days4to5: included.filter((l) => l.windowBucket === 'DAYS_4_5').map(mapLink),
+      excludedSample: excluded.slice(0, 5).map(mapLink),
+      historicalNewsNote:
+        'Only news published within the 5-day pre-match window with direct match, team, tournament, or venue relevance is included. Historical pre-match news archives for older matches are marked unavailable.',
+    };
+  }
+
   async getMatchPrediction(matchId: number) {
     const latest = await this.prisma.matchPrediction.findFirst({
       where: { matchId },
       orderBy: { generatedAt: 'desc' },
       include: { factors: true },
     });
-    if (!latest) {
-      return this.generatePrediction(matchId, false);
+    const mlWeights = this.loadMlWeights();
+    if (!latest || (mlWeights && latest.modelVersion !== mlWeights.modelVersion)) {
+      const created = await this.generatePrediction(matchId, false);
+      const [newsIntelligence, activeModel] = await Promise.all([
+        this.getMatchNewsIntelligence(matchId),
+        this.prisma.predictionModelVersion.findFirst({ where: { isActive: true }, orderBy: { trainedAt: 'desc' } }),
+      ]);
+      return { ...created, newsIntelligence, activeRegistryModel: activeModel };
     }
-    const match = await this.prisma.match.findUnique({
-      where: { id: matchId },
-      include: {
-        team1: { select: { id: true, name: true, logoUrl: true } },
-        team2: { select: { id: true, name: true, logoUrl: true } },
-        venue: { select: { id: true, name: true, city: true, country: true } },
-        competition: { select: { name: true } },
-      },
-    });
+    const [match, newsIntelligence, activeModel] = await Promise.all([
+      this.prisma.match.findUnique({
+        where: { id: matchId },
+        include: {
+          team1: { select: { id: true, name: true, logoUrl: true } },
+          team2: { select: { id: true, name: true, logoUrl: true } },
+          venue: { select: { id: true, name: true, city: true, country: true } },
+          competition: { select: { name: true } },
+        },
+      }),
+      this.getMatchNewsIntelligence(matchId),
+      this.prisma.predictionModelVersion.findFirst({ where: { isActive: true }, orderBy: { trainedAt: 'desc' } }),
+    ]);
     if (!match) throw new NotFoundException(`Match ${matchId} not found`);
 
-    return this.formatPredictionResponse(
-      match,
-      latest,
-      latest.factors,
-      latest.featureDataSnapshot as Record<string, unknown>,
-      (latest.missingData as string[]) || [],
-    );
+    return {
+      ...this.formatPredictionResponse(
+        match,
+        latest,
+        latest.factors,
+        latest.featureDataSnapshot as Record<string, unknown>,
+        (latest.missingData as string[]) || [],
+      ),
+      newsIntelligence,
+      activeRegistryModel: activeModel,
+    };
   }
 
   async getUpcomingPredictions() {
@@ -725,7 +903,9 @@ export class PredictionsService {
     todayUtc.setUTCHours(0, 0, 0, 0);
     const upcoming = await this.prisma.match.findMany({
       where: {
-        matchStatus: 'SCHEDULED',
+        lifecycleStatus: 'SCHEDULED',
+        winnerId: null,
+        resultType: null,
         matchDate: { gte: todayUtc },
       },
       include: {
@@ -738,16 +918,21 @@ export class PredictionsService {
         predictions: { orderBy: { generatedAt: 'desc' }, take: 1 },
       },
       orderBy: [{ startDatetime: 'asc' }, { matchDate: 'asc' }],
-      take: 25,
+      take: 50,
     });
 
+    const mlWeights = this.loadMlWeights();
     const items: Array<Record<string, unknown>> = [];
     for (const m of upcoming) {
-      let pred = m.predictions[0];
-      if (!pred) {
+      const pred = m.predictions[0];
+      const needsUpgrade = !pred || (mlWeights && pred.modelVersion !== mlWeights.modelVersion);
+      if (needsUpgrade) {
         const gen = await this.generatePrediction(m.id, false);
         items.push({
           matchId: m.id,
+          predictionId: gen.predictionId,
+          modelVersion: gen.modelVersion,
+          generatedAt: gen.generatedAt,
           matchDate: m.matchDate.toISOString().slice(0, 10),
           format: m.format,
           competition: m.competition?.name ?? null,
@@ -764,6 +949,9 @@ export class PredictionsService {
       } else {
         items.push({
           matchId: m.id,
+          predictionId: pred.id,
+          modelVersion: pred.modelVersion,
+          generatedAt: pred.generatedAt,
           matchDate: m.matchDate.toISOString().slice(0, 10),
           format: m.format,
           competition: m.competition?.name ?? null,
@@ -789,6 +977,7 @@ export class PredictionsService {
         prediction: {
           select: {
             id: true,
+            modelVersion: true,
             predictionStage: true,
             teamAWinProbability: true,
             teamBWinProbability: true,
@@ -963,5 +1152,132 @@ export class PredictionsService {
         brierScore: e.brierScore,
       })),
     };
+  }
+
+  getMlModelsOverview() {
+    const repoRoot = path.resolve(process.cwd(), '..');
+    const reportPath = path.join(repoRoot, 'data', 'reports', 'ml_backtest_report.json');
+    if (!fs.existsSync(reportPath)) {
+      return { available: false, message: 'ML backtest report not generated yet.' };
+    }
+    const raw = JSON.parse(fs.readFileSync(reportPath, 'utf-8'));
+    return { available: true, ...raw };
+  }
+
+  async getHistoricalCoverage(startYear?: number, endYear?: number, format?: string) {
+    const where: Prisma.MatchWhereInput = {};
+    if (startYear || endYear) {
+      where.matchDate = {
+        ...(startYear ? { gte: new Date(`${startYear}-01-01T00:00:00Z`) } : {}),
+        ...(endYear ? { lte: new Date(`${endYear}-12-31T23:59:59Z`) } : {}),
+      };
+    }
+    if (format && format !== 'ALL') {
+      where.format = format;
+    }
+
+    const [totalMatches, totalDeliveries, totalScorecards, byFormat, bySource, yearRows, completenessRows] =
+      await Promise.all([
+        this.prisma.match.count({ where }),
+        this.prisma.matchDelivery.count(),
+        this.prisma.battingScorecard.count(),
+        this.prisma.match.groupBy({ by: ['format'], where, _count: { _all: true } }),
+        this.prisma.match.groupBy({ by: ['sourceId'], where, _count: { _all: true } }),
+        this.prisma.$queryRaw<Array<{ yr: number; cnt: number }>>`
+          SELECT EXTRACT(YEAR FROM match_date)::int AS yr, COUNT(*)::int AS cnt
+          FROM matches
+          GROUP BY yr
+          ORDER BY yr ASC
+        `,
+        this.prisma.match.groupBy({ by: ['dataCompleteness'], where, _count: { _all: true } }),
+      ]);
+
+    const sources = await this.prisma.dataSource.findMany({ select: { id: true, code: true, name: true } });
+    const sourceMap = new Map(sources.map((s) => [s.id, s]));
+
+    return {
+      totalMatches,
+      totalDeliveries,
+      totalBattingScorecards: totalScorecards,
+      byYear: yearRows,
+      byFormat: byFormat.map((f) => ({ format: f.format, count: f._count._all })),
+      bySource: bySource.map((s) => ({
+        sourceCode: sourceMap.get(s.sourceId)?.code ?? `source_${s.sourceId}`,
+        sourceName: sourceMap.get(s.sourceId)?.name ?? 'Unknown',
+        count: s._count._all,
+      })),
+      byCompleteness: completenessRows.map((c) => ({
+        completeness: c.dataCompleteness ?? 'UNSPECIFIED',
+        count: c._count._all,
+      })),
+      coverageNote: `Imported PostgreSQL archive spans 2001–2026 (${totalMatches.toLocaleString()} matches, ${totalDeliveries.toLocaleString()} deliveries) from Cricsheet (ODC-BY 1.0) + TheSportsDB.`,
+    };
+  }
+
+  async runPythonMlTraining() {
+    const execFileAsync = promisify(execFile);
+    const repoRoot = path.resolve(process.cwd(), '..');
+    const scriptPath = path.join(repoRoot, 'data-pipeline', 'predictions', 'train_and_backtest.py');
+    const expPath = path.join(repoRoot, 'data-pipeline', 'predictions', 'advanced_experiments.py');
+    const { stdout } = await execFileAsync('python', [scriptPath], { cwd: repoRoot, timeout: 60_000 });
+    await execFileAsync('python', [expPath], { cwd: repoRoot, timeout: 60_000 }).catch(() => null);
+    return JSON.parse(stdout);
+  }
+
+  getExperimentsReport() {
+    const repoRoot = path.resolve(process.cwd(), '..');
+    const reportPath = path.join(repoRoot, 'data', 'reports', 'task16_experiments_report.json');
+    if (!fs.existsSync(reportPath)) {
+      return { available: false, message: 'Task 16 experiments report not generated yet.' };
+    }
+    return { available: true, ...JSON.parse(fs.readFileSync(reportPath, 'utf-8')) };
+  }
+
+  async getModelRegistry() {
+    return this.prisma.predictionModelVersion.findMany({
+      orderBy: [{ isActive: 'desc' }, { trainedAt: 'desc' }],
+    });
+  }
+
+  async activateModelVersion(modelId: number) {
+    const target = await this.prisma.predictionModelVersion.findUnique({ where: { id: modelId } });
+    if (!target) throw new NotFoundException(`Model version ${modelId} not found`);
+
+    await this.prisma.$transaction([
+      this.prisma.predictionModelVersion.updateMany({
+        where: { format: target.format },
+        data: { isActive: false },
+      }),
+      this.prisma.predictionModelVersion.update({
+        where: { id: modelId },
+        data: { isActive: true },
+      }),
+    ]);
+
+    return this.getModelRegistry();
+  }
+
+  async getCricketNews(team?: string, limit = 20) {
+    const where: Prisma.CricketNewsItemWhereInput = team
+      ? {
+          OR: [
+            { teamsMentioned: { contains: team, mode: 'insensitive' } },
+            { title: { contains: team, mode: 'insensitive' } },
+          ],
+        }
+      : {};
+    return this.prisma.cricketNewsItem.findMany({
+      where,
+      orderBy: [{ publishedAt: 'desc' }, { retrievedAt: 'desc' }],
+      take: limit,
+    });
+  }
+
+  async refreshCricketNews() {
+    const execFileAsync = promisify(execFile);
+    const repoRoot = path.resolve(process.cwd(), '..');
+    const scriptPath = path.join(repoRoot, 'data-pipeline', 'predictions', 'fetch_cricket_news.py');
+    const { stdout } = await execFileAsync('python', [scriptPath], { cwd: repoRoot, timeout: 30_000 });
+    return { ok: true, result: stdout.trim() };
   }
 }

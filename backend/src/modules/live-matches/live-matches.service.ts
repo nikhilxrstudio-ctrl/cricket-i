@@ -1,12 +1,27 @@
 import { Injectable, Logger, MessageEvent, NotFoundException, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { execFile, spawn, ChildProcess } from 'child_process';
+import * as fs from 'fs';
+import * as path from 'path';
+import { promisify } from 'util';
 import { ConfigService } from '@nestjs/config';
 import { Observable, Subject, finalize, map } from 'rxjs';
 import { normalizeProviderImageUrl } from '../../common/image-url.util';
 import { PrismaService } from '../../prisma/prisma.service';
+import { LiveMatchesGateway, MatchWsEventName } from './live-matches.gateway';
 import { CricketDataProvider } from './providers/cricketdata.provider';
 import { LiveProviderCode, NormalizedProviderStatus } from './providers/live-provider.interface';
 import { SportmonksAdapter } from './providers/sportmonks.adapter';
 import { SportStatsProvider } from './providers/sportstats.provider';
+import {
+  classifyFreshness,
+  computeCurrentRunRate,
+  computeGatedLiveWinProbability,
+  computeLivePhaseAnalytics,
+  computePartnershipsFromDeliveries,
+  computeRequiredRunRate,
+  formatLegalBallsToOvers,
+  parseCricketOversToBalls,
+} from './live-cricket.utils';
 
 export interface SyncDiagnosticEntry {
   provider: string;
@@ -93,8 +108,20 @@ export class LiveMatchesService implements OnModuleInit, OnModuleDestroy {
   private lastSyncAttemptAt: Date | null = null;
   private lastViewerActivityAt: Date | null = null;
   private activeSseClients = 0;
-  private readonly liveUpdates$ = new Subject<{ type: string; updatedAt: string; fixturesReturned: number }>();
+  private readonly liveUpdates$ = new Subject<{
+    type: string;
+    matchId?: number;
+    eventKind?: string;
+    sequenceId?: number;
+    updatedAt: string;
+    fixturesReturned: number;
+  }>();
   private syncTimer: NodeJS.Timeout | null = null;
+  private dbWatchTimer: NodeJS.Timeout | null = null;
+  private lastObservedDbUpdateIso: string | null = null;
+  private lastObservedSnapshotId = 0;
+  private lastObservedDeliveryId = 0n;
+  private pythonSchedulerProc: ChildProcess | null = null;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -102,6 +129,7 @@ export class LiveMatchesService implements OnModuleInit, OnModuleDestroy {
     private readonly sportStats: SportStatsProvider,
     private readonly sportmonks: SportmonksAdapter,
     private readonly config: ConfigService,
+    private readonly gateway: LiveMatchesGateway,
   ) {
     this.pollIntervalSeconds = Number(this.config.get('LIVE_POLL_INTERVAL_SECONDS') ?? 30);
     this.staleAfterSeconds = Number(this.config.get('LIVE_STALE_AFTER_SECONDS') ?? 120);
@@ -113,10 +141,63 @@ export class LiveMatchesService implements OnModuleInit, OnModuleDestroy {
     this.lastViewerActivityAt = new Date();
   }
 
+  notifyExternalUpdate(payload: { matchId?: number; eventKind?: string; sequenceId?: number }) {
+    const updatedAt = new Date().toISOString();
+    this.lastObservedDbUpdateIso = updatedAt;
+    const kind = payload.eventKind ?? 'SCORE_UPDATE';
+    this.liveUpdates$.next({
+      type: 'live_update',
+      matchId: payload.matchId,
+      eventKind: kind,
+      sequenceId: payload.sequenceId ?? Date.now(),
+      updatedAt,
+      fixturesReturned: 1,
+    });
+    if (payload.matchId) {
+      const wsEvent: MatchWsEventName =
+        kind === 'FOUR' || kind === 'SIX'
+          ? 'match:boundary'
+          : kind === 'WICKET'
+          ? 'match:wicket'
+          : kind === 'FINALIZED'
+          ? 'match:completed'
+          : 'match:score_updated';
+      this.gateway.emitMatchEvent(payload.matchId, wsEvent, { eventKind: kind }, payload.sequenceId);
+    }
+    return { ok: true, notifiedAt: updatedAt, wsClients: this.gateway.getConnectedCount() };
+  }
+
   getLiveStream(): Observable<MessageEvent> {
     this.activeSseClients += 1;
     this.recordViewerActivity();
     this.logger.debug(`Live SSE client connected (active=${this.activeSseClients})`);
+    if (!this.dbWatchTimer) {
+      this.dbWatchTimer = setInterval(async () => {
+        if (this.activeSseClients <= 0 && this.gateway.getConnectedCount() <= 0) return;
+        try {
+          const latest = await this.prisma.match.findFirst({
+            where: { isLive: true, providerUpdatedAt: { not: null } },
+            orderBy: { providerUpdatedAt: 'desc' },
+            select: { id: true, providerUpdatedAt: true },
+          });
+          const iso = latest?.providerUpdatedAt?.toISOString() ?? null;
+          if (iso && iso !== this.lastObservedDbUpdateIso) {
+            this.lastObservedDbUpdateIso = iso;
+            this.liveUpdates$.next({
+              type: 'live_update',
+              matchId: latest!.id,
+              eventKind: 'SCORE_UPDATE',
+              sequenceId: Date.now(),
+              updatedAt: iso,
+              fixturesReturned: 1,
+            });
+            this.gateway.emitMatchEvent(latest!.id, 'match:score_updated', { eventKind: 'SCORE_UPDATE' });
+          }
+        } catch {
+          // ignore transient poll error
+        }
+      }, 5000);
+    }
     return this.liveUpdates$.asObservable().pipe(
       map((payload) => ({ data: payload }) as MessageEvent),
       finalize(() => {
@@ -126,7 +207,123 @@ export class LiveMatchesService implements OnModuleInit, OnModuleDestroy {
     );
   }
 
+  private ensureDbOutboxWatcher() {
+    if (this.dbWatchTimer) return;
+    this.dbWatchTimer = setInterval(async () => {
+      if (this.activeSseClients <= 0 && this.gateway.getConnectedCount() <= 0) return;
+      try {
+        const [latestMatch, latestSnap, latestDeliv] = await Promise.all([
+          this.prisma.match.findFirst({
+            where: { isLive: true, providerUpdatedAt: { not: null } },
+            orderBy: { providerUpdatedAt: 'desc' },
+            select: { id: true, providerUpdatedAt: true },
+          }),
+          this.prisma.liveMatchSnapshot.findFirst({
+            orderBy: { id: 'desc' },
+            select: { id: true, matchId: true, score: true, wickets: true, overs: true, capturedAt: true },
+          }),
+          this.prisma.matchDelivery.findFirst({
+            where: { match: { isLive: true } },
+            orderBy: { id: 'desc' },
+            select: { id: true, matchId: true, runsBatter: true, isWicket: true, overNumber: true, deliveryNumber: true },
+          }),
+        ]);
+
+        if (latestDeliv && latestDeliv.id > this.lastObservedDeliveryId) {
+          const isInitial = this.lastObservedDeliveryId === 0n;
+          this.lastObservedDeliveryId = latestDeliv.id;
+          if (!isInitial) {
+            const wsEvent: MatchWsEventName = latestDeliv.isWicket
+              ? 'match:wicket'
+              : latestDeliv.runsBatter === 4 || latestDeliv.runsBatter === 6
+              ? 'match:boundary'
+              : 'match:delivery';
+            this.gateway.emitMatchEvent(latestDeliv.matchId, wsEvent, {
+              deliveryId: Number(latestDeliv.id),
+              overNumber: latestDeliv.overNumber,
+              deliveryNumber: latestDeliv.deliveryNumber,
+              runsBatter: latestDeliv.runsBatter,
+              isWicket: latestDeliv.isWicket,
+            });
+          }
+        }
+
+        if (latestSnap && latestSnap.id > this.lastObservedSnapshotId) {
+          const isInitial = this.lastObservedSnapshotId === 0;
+          this.lastObservedSnapshotId = latestSnap.id;
+          if (!isInitial) {
+            this.gateway.emitMatchEvent(latestSnap.matchId, 'match:score_updated', {
+              snapshotId: latestSnap.id,
+              score: latestSnap.score,
+              wickets: latestSnap.wickets,
+              overs: latestSnap.overs,
+            });
+            this.liveUpdates$.next({
+              type: 'live_update',
+              matchId: latestSnap.matchId,
+              eventKind: 'SCORE_UPDATE',
+              sequenceId: Date.now(),
+              updatedAt: latestSnap.capturedAt.toISOString(),
+              fixturesReturned: 1,
+            });
+          }
+        }
+
+        const iso = latestMatch?.providerUpdatedAt?.toISOString() ?? null;
+        if (iso && iso !== this.lastObservedDbUpdateIso) {
+          const isInitial = this.lastObservedDbUpdateIso === null;
+          this.lastObservedDbUpdateIso = iso;
+          if (!isInitial) {
+            this.liveUpdates$.next({
+              type: 'live_update',
+              matchId: latestMatch!.id,
+              eventKind: 'SCORE_UPDATE',
+              sequenceId: Date.now(),
+              updatedAt: iso,
+              fixturesReturned: 1,
+            });
+            this.gateway.emitMatchEvent(latestMatch!.id, 'match:score_updated', { eventKind: 'SCORE_UPDATE' });
+          }
+        }
+      } catch {
+        // ignore transient poll error
+      }
+    }, 3000);
+  }
+
+  private ensurePythonSchedulerRunning() {
+    if (this.config.get('DISABLE_PYTHON_SCHEDULER_AUTOSTART') === 'true') return;
+    const candidates = [
+      path.resolve(process.cwd(), 'data-pipeline/live/run_lifecycle_scheduler.py'),
+      path.resolve(process.cwd(), '../data-pipeline/live/run_lifecycle_scheduler.py'),
+    ];
+    const scriptPath = candidates.find((p) => fs.existsSync(p));
+    if (!scriptPath) return;
+
+    const lockPath = path.join(path.dirname(scriptPath), '.scheduler.lock');
+    if (fs.existsSync(lockPath)) {
+      // Lock file exists; run_lifecycle_scheduler.py also enforces single-owner PID check
+      return;
+    }
+
+    try {
+      this.pythonSchedulerProc = spawn('python', [scriptPath], {
+        cwd: path.dirname(path.dirname(path.dirname(scriptPath))),
+        detached: false,
+        stdio: 'ignore',
+      });
+      this.pythonSchedulerProc.on('exit', () => {
+        this.pythonSchedulerProc = null;
+      });
+      this.logger.log(`Auto-started Python live monitoring scheduler: ${scriptPath}`);
+    } catch (err) {
+      this.logger.warn(`Could not auto-start Python scheduler: ${(err as Error).message}`);
+    }
+  }
+
   onModuleInit() {
+    this.ensureDbOutboxWatcher();
+    this.ensurePythonSchedulerRunning();
     if (this.autoSyncSeconds > 0 && this.getActiveProviderStatus().configured) {
       this.logger.log(
         `Starting demand-aware live-sync scheduler (checks every 60s; syncs only when viewers are active and quota > 5)`,
@@ -235,8 +432,8 @@ export class LiveMatchesService implements OnModuleInit, OnModuleDestroy {
       include: {
         competition: { select: { id: true, name: true } },
         venue: { select: { id: true, name: true, city: true } },
-        team1: { select: { id: true, name: true } },
-        team2: { select: { id: true, name: true } },
+        team1: { select: { id: true, name: true, logoUrl: true } },
+        team2: { select: { id: true, name: true, logoUrl: true } },
         innings: {
           orderBy: { inningsNumber: 'asc' },
           include: {
@@ -267,12 +464,14 @@ export class LiveMatchesService implements OnModuleInit, OnModuleDestroy {
       }
 
       const lastSync = m.liveState?.lastSuccessfulSyncAt ?? m.providerUpdatedAt;
+      const activeStatus = this.getActiveProviderStatus();
       return {
         ...m,
         currentInnings: currentInn,
         currentRunRate: crr,
         requiredRunRate,
         isStale: this.computeIsStale(lastSync, m.liveState?.staleAfterSeconds),
+        freshnessStatus: classifyFreshness(lastSync, m.liveState?.staleAfterSeconds ?? this.staleAfterSeconds, activeStatus.configured),
         lastSuccessfulSyncAt: lastSync,
       };
     });
@@ -388,8 +587,9 @@ export class LiveMatchesService implements OnModuleInit, OnModuleDestroy {
     }
 
     const lastSync = match.liveState?.lastSuccessfulSyncAt ?? match.providerUpdatedAt;
+    const activeStatus = this.getActiveProviderStatus();
     return {
-      providerStatus: this.getActiveProviderStatus(),
+      providerStatus: activeStatus,
       match,
       currentInnings: currentInn,
       currentRunRate,
@@ -400,6 +600,7 @@ export class LiveMatchesService implements OnModuleInit, OnModuleDestroy {
       currentOverNumber,
       currentOverDeliveries,
       isStale: this.computeIsStale(lastSync, match.liveState?.staleAfterSeconds),
+      freshnessStatus: classifyFreshness(lastSync, match.liveState?.staleAfterSeconds ?? this.staleAfterSeconds, activeStatus.configured),
       lastSuccessfulSyncAt: lastSync,
       lastError: match.liveState?.lastError ?? null,
     };
@@ -554,6 +755,449 @@ export class LiveMatchesService implements OnModuleInit, OnModuleDestroy {
   private recordDiagnostic(entry: SyncDiagnosticEntry) {
     this.diagnostics.unshift(entry);
     if (this.diagnostics.length > 50) this.diagnostics.pop();
+
+    const status = this.getActiveProviderStatus();
+    this.prisma.liveMatchSyncLog
+      .create({
+        data: {
+          providerName: entry.provider,
+          endpoint: entry.endpoint,
+          requestStatus: entry.result,
+          responseStatus: entry.httpStatus,
+          recordsReceived: entry.fixturesCount,
+          errorMessage: entry.errorMessage ?? null,
+          quotaRemaining: status.remainingRequests ?? null,
+          durationMs: entry.durationMs,
+        },
+      })
+      .catch((err) => this.logger.debug(`Failed to persist LiveMatchSyncLog: ${err instanceof Error ? err.message : String(err)}`));
+  }
+
+  async getActiveOverview() {
+    this.recordViewerActivity();
+    const activeStatus = this.getActiveProviderStatus();
+    const liveRes = await this.getLiveMatches();
+
+    const live: any[] = [];
+    const inningsBreak: any[] = [];
+    for (const m of liveRes.matches) {
+      const st = (m.matchStatus ?? m.liveNote ?? '').toLowerCase();
+      if (st.includes('innings break') || st.includes('break')) {
+        inningsBreak.push(m);
+      } else {
+        live.push(m);
+      }
+    }
+
+    const now = new Date();
+    const [upcoming, completedRecent] = await Promise.all([
+      this.prisma.match.findMany({
+        where: { isLive: false, matchDate: { gte: now }, winnerId: null },
+        orderBy: { matchDate: 'asc' },
+        take: 10,
+        include: {
+          competition: { select: { id: true, name: true } },
+          venue: { select: { id: true, name: true, city: true } },
+          team1: { select: { id: true, name: true } },
+          team2: { select: { id: true, name: true } },
+        },
+      }),
+      this.prisma.match.findMany({
+        where: { isLive: false, matchDate: { lte: now } },
+        orderBy: { matchDate: 'desc' },
+        take: 8,
+        include: {
+          competition: { select: { id: true, name: true } },
+          venue: { select: { id: true, name: true, city: true } },
+          team1: { select: { id: true, name: true } },
+          team2: { select: { id: true, name: true } },
+          winner: { select: { id: true, name: true } },
+          innings: {
+            orderBy: { inningsNumber: 'asc' },
+            select: { inningsNumber: true, battingTeamId: true, totalRuns: true, totalWickets: true, legalBalls: true },
+          },
+        },
+      }),
+    ]);
+
+    return {
+      providerStatus: activeStatus,
+      availableProviders: this.getAvailableProviders(),
+      pollIntervalSeconds: this.pollIntervalSeconds,
+      staleAfterSeconds: this.staleAfterSeconds,
+      groups: { live, inningsBreak, upcoming, completedRecent },
+    };
+  }
+
+  async getInningsSummary(matchId: number) {
+    const match = await this.prisma.match.findUnique({
+      where: { id: matchId },
+      include: {
+        innings: {
+          orderBy: { inningsNumber: 'asc' },
+          include: {
+            battingTeam: { select: { id: true, name: true } },
+            bowlingTeam: { select: { id: true, name: true } },
+          },
+        },
+      },
+    });
+    if (!match) throw new NotFoundException(`Match ${matchId} not found`);
+
+    return {
+      matchId,
+      ballsPerOver: match.ballsPerOver,
+      oversLimit: match.oversLimit,
+      targetRuns: match.targetRuns,
+      innings: match.innings.map((inn) => {
+        const crr = computeCurrentRunRate(inn.totalRuns, inn.legalBalls, match.ballsPerOver);
+        const rrrInfo =
+          inn.inningsNumber === 2
+            ? computeRequiredRunRate(match.targetRuns, inn.totalRuns, inn.legalBalls, match.oversLimit, match.ballsPerOver)
+            : { requiredRunRate: null, runsNeeded: null, ballsRemaining: null };
+        return {
+          ...inn,
+          oversFormatted: formatLegalBallsToOvers(inn.legalBalls, match.ballsPerOver),
+          currentRunRate: crr,
+          ...rrrInfo,
+        };
+      }),
+    };
+  }
+
+  async getPartnerships(matchId: number, inningsNumber?: number) {
+    const match = await this.prisma.match.findUnique({
+      where: { id: matchId },
+      select: { id: true, currentInningsNumber: true, ballsPerOver: true },
+    });
+    if (!match) throw new NotFoundException(`Match ${matchId} not found`);
+
+    const targetInnings = inningsNumber ?? match.currentInningsNumber ?? 1;
+    const deliveries = await this.prisma.matchDelivery.findMany({
+      where: { matchId, inningsNumber: targetInnings },
+      orderBy: [{ overNumber: 'asc' }, { deliveryNumber: 'asc' }],
+      include: {
+        batter: { select: { id: true, name: true } },
+        nonStriker: { select: { id: true, name: true } },
+        playerOut: { select: { id: true, name: true } },
+      },
+    });
+
+    const mapped = deliveries.map((d) => ({
+      overNumber: d.overNumber,
+      deliveryNumber: d.deliveryNumber,
+      batterId: d.batterId,
+      nonStrikerId: d.nonStrikerId ?? d.batterId,
+      batterRuns: d.runsBatter,
+      extraRuns: d.runsExtras,
+      totalRuns: d.runsTotal,
+      wides: d.wideRuns,
+      noballs: d.noballRuns,
+      isWicket: d.isWicket,
+      dismissedPlayerId: d.playerOutId,
+      wicketType: d.wicketKind,
+      batter: d.batter,
+      nonStriker: d.nonStriker,
+      dismissedPlayer: d.playerOut,
+    }));
+
+    const computed = computePartnershipsFromDeliveries(mapped, match.ballsPerOver);
+    return {
+      matchId,
+      inningsNumber: targetInnings,
+      ...computed,
+    };
+  }
+
+  async getLiveAnalytics(matchId: number, inningsNumber?: number) {
+    const match = await this.prisma.match.findUnique({
+      where: { id: matchId },
+      include: {
+        innings: { orderBy: { inningsNumber: 'asc' } },
+      },
+    });
+    if (!match) throw new NotFoundException(`Match ${matchId} not found`);
+
+    const targetInnings = inningsNumber ?? match.currentInningsNumber ?? match.innings[match.innings.length - 1]?.inningsNumber ?? 1;
+    const currentInn = match.innings.find((i) => i.inningsNumber === targetInnings) ?? null;
+    const deliveries = await this.prisma.matchDelivery.findMany({
+      where: { matchId, inningsNumber: targetInnings },
+      orderBy: [{ overNumber: 'asc' }, { deliveryNumber: 'asc' }],
+    });
+
+    const phaseData = computeLivePhaseAnalytics(
+      deliveries.map((d) => ({
+        overNumber: d.overNumber,
+        batterRuns: d.runsBatter,
+        totalRuns: d.runsTotal,
+        wides: d.wideRuns,
+        noballs: d.noballRuns,
+        isFour: d.runsBatter === 4,
+        isSix: d.runsBatter === 6,
+        isWicket: d.isWicket,
+      })),
+      match.format,
+      match.ballsPerOver,
+    );
+    const rrrInfo =
+      currentInn && targetInnings === 2
+        ? computeRequiredRunRate(match.targetRuns, currentInn.totalRuns, currentInn.legalBalls, match.oversLimit, match.ballsPerOver)
+        : { requiredRunRate: null, runsNeeded: null, ballsRemaining: null };
+    const crr = currentInn ? computeCurrentRunRate(currentInn.totalRuns, currentInn.legalBalls, match.ballsPerOver) : null;
+
+    const insights: string[] = [];
+    if (deliveries.length === 0) {
+      insights.push('Ball-by-ball deliveries are not yet available for this innings; showing match/innings summary only.');
+    } else {
+      if (phaseData.dotBallPct !== null) {
+        insights.push(`Dot-ball pressure: ${phaseData.dotBallPct}% of legal balls in Innings ${targetInnings} were dot balls.`);
+      }
+      if (phaseData.boundaryPct !== null) {
+        insights.push(`Boundary share: ${phaseData.boundaryPct}% of runs came from boundaries (4s & 6s).`);
+      }
+      if (crr !== null && rrrInfo.requiredRunRate !== null) {
+        const diff = Number((crr - rrrInfo.requiredRunRate).toFixed(2));
+        insights.push(
+          diff >= 0
+            ? `Chasing pace is +${diff} RPO ahead of the required rate (${rrrInfo.requiredRunRate}).`
+            : `Chasing side trails the required rate (${rrrInfo.requiredRunRate}) by ${Math.abs(diff)} RPO.`,
+        );
+      }
+    }
+
+    return {
+      matchId,
+      inningsNumber: targetInnings,
+      format: match.format,
+      currentRunRate: crr,
+      ...rrrInfo,
+      ...phaseData,
+      insights,
+    };
+  }
+
+  async getLivePrediction(matchId: number) {
+    const match = await this.prisma.match.findUnique({
+      where: { id: matchId },
+      include: {
+        team1: { select: { id: true, name: true, logoUrl: true } },
+        team2: { select: { id: true, name: true, logoUrl: true } },
+        innings: {
+          orderBy: { inningsNumber: 'asc' },
+          include: {
+            battingTeam: { select: { id: true, name: true } },
+            bowlingTeam: { select: { id: true, name: true } },
+          },
+        },
+        predictions: {
+          orderBy: { generatedAt: 'desc' },
+          take: 1,
+        },
+      },
+    });
+    if (!match) throw new NotFoundException(`Match ${matchId} not found`);
+
+    const currentInn =
+      match.innings.find((i) => i.inningsNumber === match.currentInningsNumber) ??
+      match.innings[match.innings.length - 1] ??
+      null;
+
+    const liveWinProb = computeGatedLiveWinProbability({
+      isLive: match.isLive,
+      inningsNumber: currentInn?.inningsNumber ?? null,
+      battingTeamName: currentInn?.battingTeam.name ?? null,
+      bowlingTeamName: currentInn?.bowlingTeam.name ?? null,
+      currentRuns: currentInn?.totalRuns ?? 0,
+      wicketsLost: currentInn?.totalWickets ?? 0,
+      legalBalls: currentInn?.legalBalls ?? 0,
+      oversLimit: match.oversLimit,
+      targetRuns: match.targetRuns,
+      ballsPerOver: match.ballsPerOver,
+    });
+
+    const preMatch = match.predictions[0] ?? null;
+    return {
+      matchId,
+      isLive: match.isLive,
+      liveWinProbability: liveWinProb,
+      preMatchBaseline: preMatch
+        ? {
+            predictionId: preMatch.id,
+            modelVersion: preMatch.modelVersion,
+            team1WinProb: preMatch.teamAWinProbability,
+            team2WinProb: preMatch.teamBWinProbability,
+            confidenceLevel: preMatch.confidenceLevel,
+            generatedAt: preMatch.generatedAt,
+          }
+        : null,
+    };
+  }
+
+  async getProvidersOverview() {
+    return {
+      activeProvider: this.getActiveProviderStatus(),
+      availableProviders: this.getAvailableProviders(),
+      pollIntervalSeconds: this.pollIntervalSeconds,
+      staleAfterSeconds: this.staleAfterSeconds,
+      minSyncCooldownSeconds: this.minSyncCooldownSeconds,
+    };
+  }
+
+  async getProviderUsage() {
+    const startOfDay = new Date();
+    startOfDay.setHours(0, 0, 0, 0);
+
+    const [todayCount, recentLogs] = await Promise.all([
+      this.prisma.liveMatchSyncLog.count({
+        where: { fetchedAt: { gte: startOfDay } },
+      }),
+      this.prisma.liveMatchSyncLog.findMany({
+        orderBy: { fetchedAt: 'desc' },
+        take: 25,
+      }),
+    ]);
+
+    const active = this.getActiveProviderStatus();
+    return {
+      provider: active.provider,
+      displayName: active.displayName,
+      configured: active.configured,
+      hitsTodayLogged: todayCount,
+      hitsLimit: active.hitsLimit ?? 100,
+      remainingRequests: active.remainingRequests ?? null,
+      recentLogs,
+    };
+  }
+
+  async getProviderHealth() {
+    const active = this.getActiveProviderStatus();
+    const recentFailures = await this.prisma.liveMatchSyncLog.count({
+      where: {
+        requestStatus: { in: ['FAILED', 'UNCONFIGURED'] },
+        fetchedAt: { gte: new Date(Date.now() - 24 * 3600 * 1000) },
+      },
+    });
+    return {
+      provider: active.provider,
+      configured: active.configured,
+      authStatus: active.authStatus,
+      isSyncing: this.isSyncing,
+      lastSuccessfulUpdateAt: this.lastSuccessfulUpdateAt,
+      recentFailures24h: recentFailures,
+      freshnessDefault: classifyFreshness(this.lastSuccessfulUpdateAt, this.staleAfterSeconds, active.configured),
+      reason: active.reason ?? null,
+    };
+  }
+
+  async testProviderConnection() {
+    const active = this.getActiveProviderStatus();
+    if (!active.configured) {
+      return {
+        ok: false,
+        provider: active.provider,
+        authStatus: active.authStatus,
+        message: active.reason ?? `${active.displayName} API key is not configured in backend/.env.`,
+      };
+    }
+    return this.syncFromProvider();
+  }
+
+  private async runPythonLifecycleScript(scriptRelativePath: string) {
+    const execFileAsync = promisify(execFile);
+    const repoRoot = path.resolve(process.cwd(), '..');
+    const scriptPath = path.join(repoRoot, 'data-pipeline', 'live', scriptRelativePath);
+    try {
+      const { stdout, stderr } = await execFileAsync('python', [scriptPath], {
+        cwd: repoRoot,
+        timeout: 30_000,
+      });
+      return { ok: true, script: scriptRelativePath, output: stdout.trim(), stderr: stderr.trim() || null };
+    } catch (err: any) {
+      return {
+        ok: false,
+        script: scriptRelativePath,
+        error: err?.message ?? 'Python script execution failed',
+      };
+    }
+  }
+
+  async getDiscoveryStatus() {
+    const [latestRun, pendingReviewCount, providerMatchesCount] = await Promise.all([
+      this.prisma.pythonJobRun.findFirst({
+        where: { jobName: 'discover_live_matches' },
+        orderBy: { startedAt: 'desc' },
+      }),
+      this.prisma.liveFixtureState.count({ where: { pendingReview: true } }),
+      this.prisma.match.count({
+        where: { source: { code: { not: 'cricsheet' } } },
+      }),
+    ]);
+    return { latestRun, pendingReviewCount, providerMatchesCount };
+  }
+
+  async getSyncStatus() {
+    const [latestRun, activeLiveCount, staleCount] = await Promise.all([
+      this.prisma.pythonJobRun.findFirst({
+        where: { jobName: 'sync_live_scores' },
+        orderBy: { startedAt: 'desc' },
+      }),
+      this.prisma.match.count({ where: { isLive: true } }),
+      this.prisma.liveFixtureState.count({ where: { freshnessStatus: 'STALE' } }),
+    ]);
+    return { latestRun, activeLiveCount, staleCount };
+  }
+
+  async getFinalizationStatus() {
+    const [latestDetect, latestScorecard, latestRetry, latestReconcile, grouped] = await Promise.all([
+      this.prisma.pythonJobRun.findFirst({ where: { jobName: 'detect_completed_matches' }, orderBy: { startedAt: 'desc' } }),
+      this.prisma.pythonJobRun.findFirst({ where: { jobName: 'sync_final_scorecards' }, orderBy: { startedAt: 'desc' } }),
+      this.prisma.pythonJobRun.findFirst({ where: { jobName: 'retry_pending_finalizations' }, orderBy: { startedAt: 'desc' } }),
+      this.prisma.pythonJobRun.findFirst({ where: { jobName: 'reconcile_completed_matches' }, orderBy: { startedAt: 'desc' } }),
+      this.prisma.match.groupBy({
+        by: ['lifecycleStatus'],
+        _count: { _all: true },
+      }),
+    ]);
+    const counts = Object.fromEntries(grouped.map((g) => [g.lifecycleStatus, g._count._all]));
+    return {
+      jobs: { latestDetect, latestScorecard, latestRetry, latestReconcile },
+      lifecycleCounts: counts,
+    };
+  }
+
+  async getPythonJobs(limit = 30) {
+    return this.prisma.pythonJobRun.findMany({
+      orderBy: { startedAt: 'desc' },
+      take: limit,
+    });
+  }
+
+  runDiscoveryJob() {
+    return this.runPythonLifecycleScript('discover_live_matches.py');
+  }
+
+  runLiveSyncJob() {
+    return this.runPythonLifecycleScript('sync_live_scores.py');
+  }
+
+  async finalizeMatch(matchId: number) {
+    await this.prisma.match.update({
+      where: { id: matchId },
+      data: { lifecycleStatus: 'FINAL_SCORECARD_PENDING', finalizationStatus: 'RETRY_PENDING' },
+    });
+    return this.runPythonLifecycleScript('sync_final_scorecards.py');
+  }
+
+  retryFinalizationsJob() {
+    return this.runPythonLifecycleScript('retry_pending_finalizations.py');
+  }
+
+  runUpcomingDiscoveryJob() {
+    return this.runPythonLifecycleScript('discover_upcoming_matches.py');
+  }
+
+  runRecentCricsheetJob() {
+    return this.runPythonLifecycleScript('sync_recent_cricsheet.py');
   }
 
   private async upsertTeamFromSportmonks(sourceId: number, t: Record<string, unknown>, gender = 'male'): Promise<number> {
@@ -788,11 +1432,17 @@ export class LiveMatchesService implements OnModuleInit, OnModuleDestroy {
           },
         });
 
+        const latestInnings = fx.innings[fx.innings.length - 1] ?? null;
+        const targetRunsComputed =
+          fx.innings.length >= 2 && fx.format !== 'TEST' ? fx.innings[0].runs + 1 : undefined;
+
         const match = await this.prisma.match.upsert({
           where: { sourceId_externalMatchId: { sourceId: source.id, externalMatchId: fx.externalMatchId } },
           update: {
             isLive: true,
             matchStatus: fx.statusText,
+            currentInningsNumber: latestInnings?.inningsNumber ?? undefined,
+            targetRuns: targetRunsComputed,
             providerUpdatedAt: new Date(),
             liveNote: fx.statusText,
           },
@@ -807,6 +1457,8 @@ export class LiveMatchesService implements OnModuleInit, OnModuleDestroy {
             team2Id: t2.id,
             isLive: true,
             matchStatus: fx.statusText,
+            currentInningsNumber: latestInnings?.inningsNumber ?? 1,
+            targetRuns: targetRunsComputed ?? null,
             providerUpdatedAt: new Date(),
             liveNote: fx.statusText,
           },
@@ -815,12 +1467,14 @@ export class LiveMatchesService implements OnModuleInit, OnModuleDestroy {
         for (const inn of fx.innings) {
           const batTeamId = inn.battingTeamName === fx.team2.name ? t2.id : t1.id;
           const bowlTeamId = batTeamId === t1.id ? t2.id : t1.id;
+          const legalBalls = parseCricketOversToBalls(inn.overs, match.ballsPerOver);
           await this.prisma.matchInnings.upsert({
             where: { matchId_inningsNumber: { matchId: match.id, inningsNumber: inn.inningsNumber } },
             update: {
               totalRuns: inn.runs,
               totalWickets: inn.wickets,
               oversBowled: inn.overs,
+              legalBalls,
             },
             create: {
               matchId: match.id,
@@ -830,9 +1484,40 @@ export class LiveMatchesService implements OnModuleInit, OnModuleDestroy {
               totalRuns: inn.runs,
               totalWickets: inn.wickets,
               oversBowled: inn.overs,
+              legalBalls,
             },
           });
           inningsSynced += 1;
+        }
+
+        if (latestInnings) {
+          const snapLegalBalls = parseCricketOversToBalls(latestInnings.overs, match.ballsPerOver);
+          const snapCrr = computeCurrentRunRate(latestInnings.runs, snapLegalBalls, match.ballsPerOver);
+          const snapRrr =
+            latestInnings.inningsNumber === 2
+              ? computeRequiredRunRate(
+                  targetRunsComputed ?? match.targetRuns,
+                  latestInnings.runs,
+                  snapLegalBalls,
+                  match.oversLimit,
+                  match.ballsPerOver,
+                ).requiredRunRate
+              : null;
+
+          await this.prisma.liveMatchSnapshot.create({
+            data: {
+              matchId: match.id,
+              inningsNumber: latestInnings.inningsNumber,
+              score: latestInnings.runs,
+              wickets: latestInnings.wickets,
+              overs: latestInnings.overs,
+              legalBalls: snapLegalBalls,
+              runRate: snapCrr,
+              requiredRunRate: snapRrr,
+              target: targetRunsComputed ?? match.targetRuns,
+              providerTimestamp: new Date(),
+            },
+          });
         }
 
         await this.prisma.liveFixtureState.upsert({
@@ -841,6 +1526,7 @@ export class LiveMatchesService implements OnModuleInit, OnModuleDestroy {
             lastSuccessfulSyncAt: new Date(),
             lastAttemptedSyncAt: new Date(),
             lastError: null,
+            freshnessStatus: 'FRESH',
             staleAfterSeconds: this.staleAfterSeconds,
           },
           create: {
@@ -848,6 +1534,7 @@ export class LiveMatchesService implements OnModuleInit, OnModuleDestroy {
             sourceCode: code,
             lastSuccessfulSyncAt: new Date(),
             lastAttemptedSyncAt: new Date(),
+            freshnessStatus: 'FRESH',
             staleAfterSeconds: this.staleAfterSeconds,
           },
         });
