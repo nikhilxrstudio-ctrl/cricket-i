@@ -35,6 +35,39 @@ interface PredictionStatus {
   leakageSafeguards: string[];
 }
 
+interface IntelligenceSummary {
+  geminiStatus: {
+    mode: string;
+    geminiConfigured: boolean;
+    model: string;
+    usage?: {
+      requestsTotal: number;
+      requestsSucceeded: number;
+      cacheHits: number;
+      fallbacksToDeterministic: number;
+      totalTokens: number;
+      lastSuccessAt: string | null;
+      lastErrorCategory: string | null;
+    };
+    predictionAuthority: string;
+  };
+  evidence: {
+    totalRawEvidence: number;
+    lastCollectedAt: string | null;
+    sources: Array<{ sourceName: string; count: number }>;
+  };
+  facts: {
+    total: number;
+    byStatus: Record<string, number>;
+    pointInTimeVerified: number;
+  };
+  models: {
+    activePreMatchModel: string;
+    activeLiveT20Model: string;
+    geminiModifiesProbabilities: boolean;
+  };
+}
+
 interface PlayerSummary {
   id: number;
   name: string;
@@ -83,10 +116,12 @@ export function AiAssistantPage() {
   const [insights, setInsights] = useState<PlayerInsights | null>(null);
   const [insightsLoading, setInsightsLoading] = useState(false);
   const [upcomingPreds, setUpcomingPreds] = useState<any[]>([]);
+  const [intelSummary, setIntelSummary] = useState<IntelligenceSummary | null>(null);
 
   useEffect(() => {
     apiGet<AiStatus>('/ai/status').then(setStatus).catch(() => {});
     apiGet<PredictionStatus>('/ai/predictions/status').then(setPredStatus).catch(() => {});
+    apiGet<IntelligenceSummary>('/ai/intelligence-summary').then(setIntelSummary).catch(() => {});
     apiGet<{ data: any[] }>('/predictions/upcoming')
       .then((res) => setUpcomingPreds(res.data || []))
       .catch(() => {});
@@ -160,6 +195,68 @@ export function AiAssistantPage() {
           </div>
         )}
       </div>
+
+      {/* Verified Cricket Intelligence & Dual-AI Transparency Panel */}
+      {intelSummary && (
+        <section className="bg-white border border-slate-200 rounded-lg p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-800">Verified Cricket Intelligence Status</h2>
+              <p className="text-xs text-slate-500">
+                Gemini is a research &amp; extraction assistant only — it does not calculate or overwrite ML win probabilities.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2 text-[11px]">
+              <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200">
+                Pre-match: {intelSummary.models.activePreMatchModel}
+              </span>
+              <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
+                Live T20: {intelSummary.models.activeLiveT20Model}
+              </span>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs">
+            <div className="border border-slate-200 rounded p-2.5 bg-slate-50">
+              <div className="text-slate-500 text-[11px]">Gemini</div>
+              <div className="font-semibold text-slate-900">
+                {intelSummary.geminiStatus.geminiConfigured ? intelSummary.geminiStatus.mode : 'Not configured'}
+              </div>
+              <div className="text-[10px] text-slate-500 truncate">{intelSummary.geminiStatus.model}</div>
+            </div>
+            <div className="border border-slate-200 rounded p-2.5 bg-slate-50">
+              <div className="text-slate-500 text-[11px]">Raw Evidence</div>
+              <div className="font-semibold text-slate-900">{intelSummary.evidence.totalRawEvidence}</div>
+              <div className="text-[10px] text-slate-500">
+                {intelSummary.evidence.lastCollectedAt ? intelSummary.evidence.lastCollectedAt.slice(0, 10) : 'None'}
+              </div>
+            </div>
+            <div className="border border-slate-200 rounded p-2.5 bg-emerald-50/60">
+              <div className="text-emerald-700 text-[11px]">Verified Facts</div>
+              <div className="font-semibold text-emerald-900">{intelSummary.facts.byStatus.VERIFIED ?? 0}</div>
+              <div className="text-[10px] text-emerald-700">PIT: {intelSummary.facts.pointInTimeVerified}</div>
+            </div>
+            <div className="border border-slate-200 rounded p-2.5 bg-amber-50/60">
+              <div className="text-amber-700 text-[11px]">Pending Review</div>
+              <div className="font-semibold text-amber-900">{intelSummary.facts.byStatus.PENDING_REVIEW ?? 0}</div>
+              <div className="text-[10px] text-amber-700">Not used in ML</div>
+            </div>
+            <div className="border border-slate-200 rounded p-2.5 bg-rose-50/60">
+              <div className="text-rose-700 text-[11px]">Conflicted / Rejected</div>
+              <div className="font-semibold text-rose-900">
+                {(intelSummary.facts.byStatus.CONFLICTED ?? 0)} / {(intelSummary.facts.byStatus.REJECTED ?? 0)}
+              </div>
+              <div className="text-[10px] text-rose-700">Expired: {intelSummary.facts.byStatus.EXPIRED ?? 0}</div>
+            </div>
+            <div className="border border-slate-200 rounded p-2.5 bg-slate-50">
+              <div className="text-slate-500 text-[11px]">Sources</div>
+              <div className="font-semibold text-slate-900">{intelSummary.evidence.sources.length}</div>
+              <div className="text-[10px] text-slate-500 truncate">
+                {intelSummary.evidence.sources.map((s) => s.sourceName).slice(0, 2).join(', ') || 'None'}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Unified Upcoming Match AI Predictions (Single Source of Truth) */}
       {upcomingPreds.length > 0 && (

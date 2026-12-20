@@ -135,4 +135,24 @@ export class PredictionsController {
   refreshCricketNews() {
     return this.predictionsService.refreshCricketNews();
   }
+
+  @Post('prospective/evaluate')
+  evaluateProspective() {
+    return this.predictionsService.evaluateProspectivePredictions();
+  }
+
+  @Get('prospective/report')
+  getProspectiveReport() {
+    return this.predictionsService.getProspectiveValidationReport();
+  }
+
+  @Get('matches/:matchId/live-win-probability')
+  getLiveMatchWinProbability(@Param('matchId', ParseIntPipe) matchId: number) {
+    return this.predictionsService.getLiveMatchWinProbability(matchId);
+  }
+
+  @Get('gpt-intelligence/status')
+  getGptIntelligenceStatus() {
+    return this.predictionsService.getGptIntelligenceStatus();
+  }
 }

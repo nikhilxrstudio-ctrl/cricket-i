@@ -1,0 +1,172 @@
+{
+  "generatedAt": "2026-12-20T20:05:42.729994+00:00",
+  "artifactChecksums": {
+    "v18_champion": {
+      "path": "data\\models\\match_winner_model.pkl",
+      "exists": true,
+      "sha256": "d09cdd7967e752b89ee3f168edbf86c32f327cf938e454d29713ec051dd3610a"
+    },
+    "live_t20_champion": {
+      "path": "data\\models\\live_t20_chase_model.pkl",
+      "exists": true,
+      "sha256": "6b0044275c907f7d22638abba696c1f4f0de29e07545ba43994ae90062dda488"
+    },
+    "cand_task16_xgb_real_home": {
+      "path": "data\\models\\candidates\\cand_task16_xgb_real_home.pkl",
+      "exists": true,
+      "sha256": "82ee5c7a5f4a19eba440b9c50b3b60250b633293731736fbf7d3239530ecb506"
+    },
+    "cand_task17_prematch_ensemble_real_home": {
+      "path": "data\\models\\candidates\\cand_task17_prematch_ensemble_real_home.pkl",
+      "exists": true,
+      "sha256": "7ee5ba448c2015cb7ae731dd69ffae84ae5b4e2db2bcfdda0076abec40df701c"
+    },
+    "cand_task17_live_t20_v2_ensemble": {
+      "path": "data\\models\\candidates\\cand_task17_live_t20_v2_ensemble.pkl",
+      "exists": true,
+      "sha256": "0544a408dac2eb1ddd581b06493f56267b6550c2ffbb1f8f57a19a2275086f4c"
+    },
+    "cand_task17_live_odi_chase_v1": {
+      "path": "data\\models\\candidates\\cand_task17_live_odi_chase_v1.pkl",
+      "exists": true,
+      "sha256": "f2986bceb0d03e0a4026dfaec7b0e20f276b4f954d9f74bbadc7d400d3ee6e18"
+    }
+  },
+  "prematchConfidenceSymmetryAudit": [
+    {
+      "threshold": 0.5,
+      "matches": 6587,
+      "excluded": 0,
+      "coveragePct": 100.0,
+      "correct": 4459,
+      "incorrect": 2128,
+      "teamAPicks": 3063,
+      "teamBPicks": 3524,
+      "accuracyPct": 67.69
+    },
+    {
+      "threshold": 0.55,
+      "matches": 5278,
+      "excluded": 1309,
+      "coveragePct": 80.13,
+      "correct": 3771,
+      "incorrect": 1507,
+      "teamAPicks": 2401,
+      "teamBPicks": 2877,
+      "accuracyPct": 71.45
+    },
+    {
+      "threshold": 0.6,
+      "matches": 4074,
+      "excluded": 2513,
+      "coveragePct": 61.85,
+      "correct": 3066,
+      "incorrect": 1008,
+      "teamAPicks": 1773,
+      "teamBPicks": 2301,
+      "accuracyPct": 75.26
+    },
+    {
+      "threshold": 0.65,
+      "matches": 3005,
+      "excluded": 3582,
+      "coveragePct": 45.62,
+      "correct": 2367,
+      "incorrect": 638,
+      "teamAPicks": 1262,
+      "teamBPicks": 1743,
+      "accuracyPct": 78.77
+    },
+    {
+      "threshold": 0.7,
+      "matches": 2178,
+      "excluded": 4409,
+      "coveragePct": 33.07,
+      "correct": 1798,
+      "incorrect": 380,
+      "teamAPicks": 888,
+      "teamBPicks": 1290,
+      "accuracyPct": 82.55
+    },
+    {
+      "threshold": 0.75,
+      "matches": 1498,
+      "excluded": 5089,
+      "coveragePct": 22.74,
+      "correct": 1303,
+      "incorrect": 195,
+      "teamAPicks": 602,
+      "teamBPicks": 896,
+      "accuracyPct": 86.98
+    },
+    {
+      "threshold": 0.8,
+      "matches": 959,
+      "excluded": 5628,
+      "coveragePct": 14.56,
+      "correct": 880,
+      "incorrect": 79,
+      "teamAPicks": 375,
+      "teamBPicks": 584,
+      "accuracyPct": 91.76
+    }
+  ],
+  "liveT20MatchVsState": {
+    "uniqueMatches": 4537,
+    "totalStates": 33066,
+    "stateLevelAccuracy": 0.8498,
+    "matchLevelMeanAccuracy": 0.8626,
+    "matchLevelMedianAccuracy": 1.0,
+    "matchesAbove80Pct": 3445,
+    "matchesBelow80Pct": 1092,
+    "pctMatchesAbove80": 75.93,
+    "clusteredBootstrap": {
+      "iterations": 500,
+      "accuracyCI95": [
+        0.8413,
+        0.8568
+      ],
+      "logLossCI95": [
+        0.3133,
+        0.3394
+      ],
+      "brierCI95": [
+        0.0997,
+        0.1092
+      ]
+    }
+  },
+  "liveOdiMatchVsState": {
+    "uniqueMatches": 1146,
+    "totalStates": 7613,
+    "stateLevelAccuracy": 0.8095,
+    "matchLevelMeanAccuracy": 0.8329,
+    "matchLevelMedianAccuracy": 1.0,
+    "matchesAbove80Pct": 818,
+    "matchesBelow80Pct": 328,
+    "pctMatchesAbove80": 71.38,
+    "clusteredBootstrap": {
+      "iterations": 500,
+      "accuracyCI95": [
+        0.7915,
+        0.8276
+      ],
+      "logLossCI95": [
+        0.3774,
+        0.4365
+      ],
+      "brierCI95": [
+        0.1217,
+        0.1428
+      ]
+    }
+  },
+  "liveFeedDbAudit": {
+    "live_fixture_states": 0,
+    "live_match_snapshots": 5,
+    "live_match_sync_logs": 68,
+    "matchesCurrentlyLive": 0,
+    "matchesScheduled": 94,
+    "matchesPendingFinalization": 20
+  }
+}

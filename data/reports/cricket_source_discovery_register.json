@@ -1,0 +1,294 @@
+{
+  "generatedAt": "2026-12-20T17:22:00Z",
+  "sources": [
+    {
+      "name": "Cricsheet",
+      "officialUrl": "https://cricsheet.org/",
+      "datasetUrl": "https://cricsheet.org/downloads/all_json.zip",
+      "category": [
+        "Historical match data",
+        "Ball-by-ball data",
+        "Player statistics",
+        "Squad and lineup data"
+      ],
+      "formats": [
+        "JSON",
+        "CSV",
+        "YAML"
+      ],
+      "matchFormats": [
+        "Test",
+        "ODI",
+        "T20I",
+        "IPL",
+        "BBL",
+        "PSL",
+        "CPL",
+        "Women's",
+        "Domestic"
+      ],
+      "historicalCoverage": "2001-12-19 to 2026-12-17",
+      "freeOrPaid": "Free",
+      "apiKeyRequired": false,
+      "license": "ODC-By v1.0",
+      "commercialClassification": "COMMERCIAL_PERMITTED",
+      "attributionRequired": "Credit Cricsheet and state ODC-By v1.0 license",
+      "automatedIngestionAllowed": true,
+      "integrationStatus": "INTEGRATED",
+      "importedRecords": 23627,
+      "reliability": "High (Authoritative primary open ball-by-ball archive)"
+    },
+    {
+      "name": "Wikidata SPARQL (Cricketer Metadata)",
+      "officialUrl": "https://www.wikidata.org/",
+      "datasetUrl": "https://query.wikidata.org/sparql",
+      "category": [
+        "Player statistics"
+      ],
+      "formats": [
+        "JSON",
+        "SPARQL"
+      ],
+      "matchFormats": [
+        "All"
+      ],
+      "historicalCoverage": "Historical & Active International/Domestic Cricketers",
+      "freeOrPaid": "Free",
+      "apiKeyRequired": false,
+      "license": "CC0 1.0 Public Domain",
+      "commercialClassification": "COMMERCIAL_PERMITTED",
+      "attributionRequired": "None (CC0)",
+      "automatedIngestionAllowed": true,
+      "integrationStatus": "INTEGRATED",
+      "importedRecords": 303,
+      "reliability": "Moderate-High (Community-curated encyclopedic metadata; independent of Cricsheet)",
+      "lastCheckedAt": "2026-12-20T17:45:06.322083+00:00"
+    },
+    {
+      "name": "TheSportsDB Free Public v1 API",
+      "officialUrl": "https://www.thesportsdb.com/",
+      "datasetUrl": "https://www.thesportsdb.com/api/v1/json/3/",
+      "category": [
+        "Upcoming fixtures",
+        "Team metadata",
+        "Competition information"
+      ],
+      "formats": [
+        "JSON"
+      ],
+      "matchFormats": [
+        "T20",
+        "ODI",
+        "Test"
+      ],
+      "historicalCoverage": "Recent & +90 days upcoming schedule",
+      "freeOrPaid": "Free tier (Paid tier available for commercial)",
+      "apiKeyRequired": false,
+      "license": "TheSportsDB Free Public API Terms",
+      "commercialClassification": "NON_COMMERCIAL_ONLY",
+      "attributionRequired": "Required per terms",
+      "automatedIngestionAllowed": true,
+      "integrationStatus": "INTEGRATED",
+      "importedRecords": 119,
+      "reliability": "Moderate (Schedule coverage only; lacks ball-by-ball & full scorecards)"
+    },
+    {
+      "name": "Open-Meteo Weather & Archive API",
+      "officialUrl": "https://open-meteo.com/",
+      "datasetUrl": "https://api.open-meteo.com/v1/forecast",
+      "category": [
+        "Historical weather",
+        "Weather forecasts"
+      ],
+      "formats": [
+        "JSON"
+      ],
+      "matchFormats": [
+        "All (Venue coordinates)"
+      ],
+      "historicalCoverage": "1940-present reanalysis + 16-day forecast",
+      "freeOrPaid": "Free keyless tier (Non-commercial); Paid commercial plans available",
+      "apiKeyRequired": false,
+      "license": "CC-BY 4.0 (Data) / Non-commercial hosted API terms",
+      "commercialClassification": "NON_COMMERCIAL_ONLY",
+      "attributionRequired": "Weather data by Open-Meteo.com",
+      "automatedIngestionAllowed": true,
+      "integrationStatus": "INTEGRATED",
+      "importedRecords": 2622,
+      "reliability": "High (ECMWF/NOAA reanalysis & forecast; not stadium observations)"
+    },
+    {
+      "name": "CricketData.org (CricAPI)",
+      "officialUrl": "https://cricketdata.org/",
+      "datasetUrl": "https://api.cricapi.com/v1/",
+      "category": [
+        "Live match data",
+        "Upcoming fixtures",
+        "Scorecards"
+      ],
+      "formats": [
+        "JSON"
+      ],
+      "matchFormats": [
+        "T20",
+        "ODI",
+        "Test"
+      ],
+      "historicalCoverage": "Current & recent matches",
+      "freeOrPaid": "Free 100 hits/day; Paid plans for commercial volume",
+      "apiKeyRequired": true,
+      "license": "CricketData.org Terms of Use",
+      "commercialClassification": "COMMERCIAL_REQUIRES_PERMISSION",
+      "attributionRequired": "Per API terms",
+      "automatedIngestionAllowed": true,
+      "integrationStatus": "VERIFIED",
+      "importedRecords": 0,
+      "reliability": "Moderate-High (100/day free limit insufficient for continuous live polling)"
+    },
+    {
+      "name": "Google News RSS",
+      "officialUrl": "https://news.google.com/",
+      "datasetUrl": "https://news.google.com/rss/search",
+      "category": [
+        "Injuries and player availability",
+        "Match context"
+      ],
+      "formats": [
+        "RSS/XML"
+      ],
+      "matchFormats": [
+        "All"
+      ],
+      "historicalCoverage": "Rolling 5-day pre-match headlines",
+      "freeOrPaid": "Free",
+      "apiKeyRequired": false,
+      "license": "Google Terms (Headlines/links only; no full-article republication)",
+      "commercialClassification": "UNCLEAR_DO_NOT_REDISTRIBUTE",
+      "attributionRequired": "Original publisher link",
+      "automatedIngestionAllowed": true,
+      "integrationStatus": "INTEGRATED",
+      "importedRecords": 31,
+      "reliability": "Moderate (Headlines/links only; requires verification)"
+    },
+    {
+      "name": "Sportmonks Cricket API",
+      "officialUrl": "https://www.sportmonks.com/cricket-api/",
+      "datasetUrl": "https://cricket.sportmonks.com/api/v2.0/",
+      "category": [
+        "Live match data",
+        "Historical match data",
+        "Ball-by-ball data",
+        "Squad and lineup data",
+        "Venue data"
+      ],
+      "formats": [
+        "JSON"
+      ],
+      "matchFormats": [
+        "T20",
+        "ODI",
+        "Test",
+        "20-60+ Leagues"
+      ],
+      "historicalCoverage": "Multi-year global leagues & internationals",
+      "freeOrPaid": "Paid (\u20ac29-\u20ac75/mo; 14-day trial)",
+      "apiKeyRequired": true,
+      "license": "Sportmonks Commercial Subscription",
+      "commercialClassification": "PAID_APPROVAL_REQUIRED",
+      "attributionRequired": "Per subscription",
+      "automatedIngestionAllowed": true,
+      "integrationStatus": "PAID_APPROVAL_REQUIRED",
+      "importedRecords": 0,
+      "reliability": "High (Commercial SLA)"
+    },
+    {
+      "name": "EntitySport Cricket API",
+      "officialUrl": "https://www.entitysport.com/cricket-api/",
+      "datasetUrl": "https://rest.entitysport.com/v2/",
+      "category": [
+        "Live match data",
+        "Ball-by-ball data",
+        "Player statistics",
+        "Squad and lineup data"
+      ],
+      "formats": [
+        "JSON"
+      ],
+      "matchFormats": [
+        "T20",
+        "ODI",
+        "Test",
+        "First-Class",
+        "List A"
+      ],
+      "historicalCoverage": "Multi-year international & Indian domestic",
+      "freeOrPaid": "Paid ($150-$450/mo; free sandbox)",
+      "apiKeyRequired": true,
+      "license": "EntitySport Commercial Subscription",
+      "commercialClassification": "PAID_APPROVAL_REQUIRED",
+      "attributionRequired": "Per subscription",
+      "automatedIngestionAllowed": true,
+      "integrationStatus": "PAID_APPROVAL_REQUIRED",
+      "importedRecords": 0,
+      "reliability": "High (Commercial SLA)"
+    },
+    {
+      "name": "Roanuz Cricket API",
+      "officialUrl": "https://www.roanuz.com/cricket-api/",
+      "datasetUrl": "https://api.sports.roanuz.com/v5/",
+      "category": [
+        "Live match data",
+        "Ball-by-ball data",
+        "Squad and lineup data"
+      ],
+      "formats": [
+        "JSON"
+      ],
+      "matchFormats": [
+        "T20",
+        "ODI",
+        "Test"
+      ],
+      "historicalCoverage": "Current & multi-season tournaments",
+      "freeOrPaid": "Paid (\u20ac80-\u20ac190+/mo)",
+      "apiKeyRequired": true,
+      "license": "Roanuz Commercial Subscription",
+      "commercialClassification": "PAID_APPROVAL_REQUIRED",
+      "attributionRequired": "Per subscription",
+      "automatedIngestionAllowed": true,
+      "integrationStatus": "PAID_APPROVAL_REQUIRED",
+      "importedRecords": 0,
+      "reliability": "High (Commercial SLA)"
+    },
+    {
+      "name": "TIGZIG / Kaggle / GitHub Cricsheet Derivatives",
+      "officialUrl": "https://www.tigzig.com/downloads/",
+      "datasetUrl": "https://db-mcp.tigzig.com/docs",
+      "category": [
+        "Historical match data",
+        "Ball-by-ball data"
+      ],
+      "formats": [
+        "SQL",
+        "CSV",
+        "JSON"
+      ],
+      "matchFormats": [
+        "T20",
+        "ODI",
+        "Test",
+        "IPL"
+      ],
+      "historicalCoverage": "Derived from Cricsheet",
+      "freeOrPaid": "Free",
+      "apiKeyRequired": false,
+      "license": "Cricsheet ODC-By derivative",
+      "commercialClassification": "COMMERCIAL_PERMITTED",
+      "attributionRequired": "Cricsheet ODC-By",
+      "automatedIngestionAllowed": true,
+      "integrationStatus": "REJECTED_DUPLICATE_OF_CRICSHEET",
+      "importedRecords": 0,
+      "reliability": "Redundant (Same underlying Cricsheet records; excluded to prevent duplicates)"
+    }
+  ]
+}

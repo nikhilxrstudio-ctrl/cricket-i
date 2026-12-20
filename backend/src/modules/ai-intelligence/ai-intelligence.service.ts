@@ -1935,4 +1935,70 @@ export class AiIntelligenceService {
       ],
     };
   }
+
+  async getIntelligenceSummary() {
+    const providerStatus = await this.aiProvider.getStatus();
+    const [rawRows, factRows, pitRows, sourceRows, lastResearch] = await Promise.all([
+      this.prisma.$queryRaw<Array<{ cnt: bigint }>>`SELECT COUNT(*) AS cnt FROM ai_raw_evidence`,
+      this.prisma.$queryRaw<Array<{ status: string; cnt: bigint }>>`
+        SELECT verification_status AS status, COUNT(*) AS cnt
+        FROM ai_verified_facts
+        GROUP BY verification_status
+      `,
+      this.prisma.$queryRaw<Array<{ cnt: bigint }>>`
+        SELECT COUNT(*) AS cnt
+        FROM ai_verified_facts
+        WHERE point_in_time_verified = true
+      `,
+      this.prisma.$queryRaw<Array<{ source_name: string; cnt: bigint }>>`
+        SELECT source_name, COUNT(*) AS cnt
+        FROM ai_raw_evidence
+        GROUP BY source_name
+        ORDER BY cnt DESC
+      `,
+      this.prisma.$queryRaw<Array<{ last_at: Date | null }>>`
+        SELECT MAX(collected_at) AS last_at FROM ai_raw_evidence
+      `,
+    ]);
+
+    const byStatus: Record<string, number> = {
+      PENDING_REVIEW: 0,
+      VERIFIED: 0,
+      REJECTED: 0,
+      CONFLICTED: 0,
+      EXPIRED: 0,
+    };
+    let totalFacts = 0;
+    for (const r of factRows) {
+      const c = Number(r.cnt);
+      byStatus[r.status] = c;
+      totalFacts += c;
+    }
+
+    return {
+      geminiStatus: {
+        mode: providerStatus.mode,
+        geminiConfigured: providerStatus.geminiConfigured,
+        model: providerStatus.geminiModel,
+        usage: providerStatus.usage,
+        cacheEntries: providerStatus.cacheEntries,
+        predictionAuthority: providerStatus.predictionAuthority,
+      },
+      evidence: {
+        totalRawEvidence: Number(rawRows[0]?.cnt ?? 0),
+        lastCollectedAt: lastResearch[0]?.last_at ? lastResearch[0].last_at.toISOString() : null,
+        sources: sourceRows.map((s) => ({ sourceName: s.source_name, count: Number(s.cnt) })),
+      },
+      facts: {
+        total: totalFacts,
+        byStatus,
+        pointInTimeVerified: Number(pitRows[0]?.cnt ?? 0),
+      },
+      models: {
+        activePreMatchModel: 'v18.0-elo-player-ml',
+        activeLiveT20Model: 'live-t20-chase-v1',
+        geminiModifiesProbabilities: false,
+      },
+    };
+  }
 }

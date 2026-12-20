@@ -69,4 +69,9 @@ export class AiIntelligenceController {
   getUpcomingMatchPreview(@Param('id', ParseIntPipe) id: number) {
     return this.aiService.analyzeUpcomingMatch(id);
   }
+
+  @Get('intelligence-summary')
+  getIntelligenceSummary() {
+    return this.aiService.getIntelligenceSummary();
+  }
 }

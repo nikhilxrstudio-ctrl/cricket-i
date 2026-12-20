@@ -66,21 +66,27 @@ export class DataSourcesService {
     const statePath = this.resolveReportPath('live_agent_state.json');
     const searchStatePath = this.resolveReportPath('google_live_search_agent_state.json');
     const registryPath = this.resolveReportPath('discovered_sources_registry.json');
+    const discoveryRegPath = this.resolveReportPath('cricket_source_discovery_register.json');
+    const playerEnrichPath = this.resolveReportPath('player_profile_enrichment_report.json');
     const state = statePath ? JSON.parse(fs.readFileSync(statePath, 'utf-8')) : null;
     const searchAgentState = searchStatePath ? JSON.parse(fs.readFileSync(searchStatePath, 'utf-8')) : null;
     const registry = registryPath ? JSON.parse(fs.readFileSync(registryPath, 'utf-8')) : null;
+    const discoveryRegister = discoveryRegPath ? JSON.parse(fs.readFileSync(discoveryRegPath, 'utf-8')) : null;
+    const playerProfileEnrichment = playerEnrichPath ? JSON.parse(fs.readFileSync(playerEnrichPath, 'utf-8')) : null;
     const recentRuns = await this.prisma.pythonJobRun.findMany({
-      where: { jobName: { in: ['cricket_live_intelligence_agent', 'google_live_cricket_search_agent'] } },
+      where: { jobName: { in: ['cricket_live_intelligence_agent', 'google_live_cricket_search_agent', 'enrich_players_wikidata', 'enrich_all_players_identity'] } },
       orderBy: { startedAt: 'desc' },
-      take: 8,
+      take: 10,
     });
     const discoveredSources = registry?.sources ? Object.values(registry.sources) : [];
     return {
-      available: Boolean(state || searchAgentState),
+      available: Boolean(state || searchAgentState || discoveryRegister),
       state,
       searchAgentState,
       discoveredSourcesCount: discoveredSources.length,
       discoveredSources: discoveredSources.slice(0, 20),
+      sourceDiscoveryRegister: discoveryRegister?.sources ?? [],
+      playerProfileEnrichment,
       recentRuns,
     };
   }

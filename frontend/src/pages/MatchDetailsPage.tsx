@@ -377,8 +377,13 @@ export function MatchDetailsPage({ matchId, onBack, onSelectPlayer, onSelectVenu
                   </p>
                 </div>
                 {aiPreview?.predictionId && (
-                  <span className="text-xs bg-slate-100 border border-slate-200 rounded px-2.5 py-1 text-slate-700">
-                    Prediction #{aiPreview.predictionId} • Model: {aiPreview.modelVersion} • {aiPreview.predictionStage}
+                  <span className="text-xs bg-slate-100 border border-slate-200 rounded px-2.5 py-1 text-slate-700 inline-flex items-center gap-1.5">
+                    <span>Prediction #{aiPreview.predictionId} • Model: {aiPreview.modelVersion} • {aiPreview.predictionStage}</span>
+                    {aiPreview.isStale && (
+                      <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold border border-amber-300" title={aiPreview.staleReason || 'Cached prediction'}>
+                        STALE
+                      </span>
+                    )}
                   </span>
                 )}
               </div>

@@ -816,3 +816,77 @@ model ProviderEntityMap {
   @@index([sourceCode, entityType])
   @@map("provider_entity_maps")
 }
+
+model AiRawEvidence {
+  id               Int       @id @default(autoincrement())
+  contentHash      String    @unique @map("content_hash")
+  sourceName       String    @map("source_name")
+  sourceUrl        String?   @map("source_url")
+  sourceType       String    @map("source_type")
+  sourceLicence    String?   @map("source_licence")
+  providerModel    String?   @map("provider_model")
+  entityType       String    @map("entity_type")
+  entityId         Int?      @map("entity_id")
+  rawContent       String    @map("raw_content")
+  rawPayloadJson   Json?     @map("raw_payload_json")
+  extractionStatus String    @default("PENDING") @map("extraction_status")
+  publishedAt      DateTime? @map("published_at")
+  collectedAt      DateTime  @default(now()) @map("collected_at")
+  expiresAt        DateTime? @map("expires_at")
+
+  facts     AiVerifiedFact[]
+  auditLogs AiIntelligenceAuditLog[]
+
+  @@index([entityType, entityId])
+  @@index([extractionStatus])
+  @@index([publishedAt])
+  @@map("ai_raw_evidence")
+}
+
+model AiVerifiedFact {
+  id                  Int       @id @default(autoincrement())
+  rawEvidenceId       Int?      @map("raw_evidence_id")
+  factKey             String    @map("fact_key")
+  entityType          String    @map("entity_type")
+  entityId            Int?      @map("entity_id")
+  factCategory        String    @map("fact_category")
+  factValueJson       Json      @map("fact_value_json")
+  verificationStatus  String    @default("PENDING_REVIEW") @map("verification_status")
+  verificationLevel   String    @default("SINGLE_SOURCE") @map("verification_level")
+  verificationMethod  String?   @map("verification_method")
+  confidenceScore     Float?    @map("confidence_score")
+  sourceRefsJson      Json?     @map("source_refs_json")
+  firstPublishedAt    DateTime? @map("first_published_at")
+  collectedAt         DateTime  @default(now()) @map("collected_at")
+  validFrom           DateTime? @map("valid_from")
+  validUntil          DateTime? @map("valid_until")
+  pointInTimeAt       DateTime? @map("point_in_time_at")
+  pointInTimeVerified Boolean   @default(false) @map("point_in_time_verified")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+
+  rawEvidence AiRawEvidence?           @relation(fields: [rawEvidenceId], references: [id], onDelete: SetNull)
+  auditLogs   AiIntelligenceAuditLog[]
+
+  @@index([entityType, entityId])
+  @@index([verificationStatus, factCategory])
+  @@index([pointInTimeVerified, pointInTimeAt])
+  @@index([factKey])
+  @@map("ai_verified_facts")
+}
+
+model AiIntelligenceAuditLog {
+  id            Int      @id @default(autoincrement())
+  rawEvidenceId Int?     @map("raw_evidence_id")
+  factId        Int?     @map("fact_id")
+  action        String
+  actor         String
+  detailsJson   Json?    @map("details_json")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  rawEvidence AiRawEvidence?  @relation(fields: [rawEvidenceId], references: [id], onDelete: SetNull)
+  fact        AiVerifiedFact? @relation(fields: [factId], references: [id], onDelete: SetNull)
+
+  @@index([action, createdAt])
+  @@map("ai_intelligence_audit_logs")
+}

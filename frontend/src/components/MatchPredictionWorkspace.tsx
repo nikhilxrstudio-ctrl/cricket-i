@@ -42,6 +42,8 @@ interface PredictionPayload {
   confidenceReason: string;
   missingData: string[];
   generatedAt: string;
+  isStale?: boolean;
+  staleReason?: string | null;
   factors: Array<{
     factorName: string;
     factorValue: string;
@@ -197,8 +199,15 @@ export function MatchPredictionWorkspace({ matchId }: { matchId: number }) {
                 <h3 className="text-base font-semibold">
                   {data.team1.name} vs {data.team2.name} — Match Prediction
                 </h3>
-                <div className="text-xs text-gray-500">
-                  Prediction #{data.predictionId} • Stage: <strong className="uppercase">{data.predictionStage}</strong> • Model: {data.modelVersion} • Updated: {data.generatedAt.slice(0, 16)}Z
+                <div className="text-xs text-gray-500 flex flex-wrap items-center gap-1.5">
+                  <span>
+                    Prediction #{data.predictionId} • Stage: <strong className="uppercase">{data.predictionStage}</strong> • Model: {data.modelVersion} • Updated: {data.generatedAt.slice(0, 16)}Z
+                  </span>
+                  {data.isStale && (
+                    <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold border border-amber-300" title={data.staleReason || 'Cached prediction'}>
+                      STALE
+                    </span>
+                  )}
                 </div>
               </div>
               <button

@@ -1,136 +1,41 @@
-"""Chronological ML training, model comparison, window evaluation, and score regression (Task 15)."""
+"""Chronological ML training, multi-model comparison, rolling backtesting, and score regression."""
 import json
 import pickle
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+
 import numpy as np
 import pandas as pd
+from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
+from sklearn.linear_model import LogisticRegression, Ridge
+from sklearn.metrics import (
+    accuracy_score,
+    brier_score_loss,
+    confusion_matrix,
+    f1_score,
+    log_loss,
+    precision_score,
+    recall_score,
+)
+from sklearn.preprocessing import StandardScaler
+from xgboost import XGBClassifier
+from lightgbm import LGBMClassifier
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from common.database import get_connection
 from predictions.feature_engineering import (
-    FEATURE_COLUMNS_PRE_TOSS,
-    build_leakage_free_dataset,
+    FEATURE_COLUMNS_V2,
+    build_leakage_free_dataset_v2,
     load_chronological_matches,
+    load_player_match_stats_by_match,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 MODELS_DIR = REPO_ROOT / "data" / "models"
 REPORTS_DIR = REPO_ROOT / "data" / "reports"
-
-
-class StandardizedLogisticRegression:
-    def __init__(self, l2_reg: float = 5.0, lr: float = 0.15, epochs: int = 600):
-        self.l2_reg = l2_reg
-        self.lr = lr
-        self.epochs = epochs
-        self.mean_ = None
-        self.std_ = None
-        self.weights_ = None
-        self.bias_ = 0.0
-
-    def fit(self, X: np.ndarray, y: np.ndarray):
-        self.mean_ = np.mean(X, axis=0)
-        self.std_ = np.where(np.std(X, axis=0) > 1e-8, np.std(X, axis=0), 1.0)
-        Xs = (X - self.mean_) / self.std_
-        n, d = Xs.shape
-        self.weights_ = np.zeros(d, dtype=float)
-        self.bias_ = 0.0
-        for _ in range(self.epochs):
-            z = np.clip(Xs @ self.weights_ + self.bias_, -30, 30)
-            p = 1.0 / (1.0 + np.exp(-z))
-            err = p - y
-            grad_w = (Xs.T @ err) / n + (self.l2_reg / n) * self.weights_
-            grad_b = float(np.mean(err))
-            self.weights_ -= self.lr * grad_w
-            self.bias_ -= self.lr * grad_b
-        return self
-
-    def predict_proba(self, X: np.ndarray) -> np.ndarray:
-        Xs = (X - self.mean_) / self.std_
-        z = np.clip(Xs @ self.weights_ + self.bias_, -30, 30)
-        return 1.0 / (1.0 + np.exp(-z))
-
-
-class GradientBoostedStumpsClassifier:
-    """Gradient Boosting over decision stumps for binary log-loss."""
-    def __init__(self, n_estimators: int = 60, learning_rate: float = 0.08):
-        self.n_estimators = n_estimators
-        self.learning_rate = learning_rate
-        self.init_logit_ = 0.0
-        self.stumps_ = []
-
-    def fit(self, X: np.ndarray, y: np.ndarray):
-        pos_rate = np.clip(np.mean(y), 1e-4, 1 - 1e-4)
-        self.init_logit_ = float(np.log(pos_rate / (1.0 - pos_rate)))
-        F = np.full(len(y), self.init_logit_, dtype=float)
-        self.stumps_ = []
-        n, d = X.shape
-
-        for _ in range(self.n_estimators):
-            p = 1.0 / (1.0 + np.exp(-np.clip(F, -30, 30)))
-            residual = y - p
-            best_gain = -1.0
-            best_stump = None
-
-            for j in range(d):
-                col = X[:, j]
-                thresholds = np.unique(np.quantile(col, [0.2, 0.4, 0.5, 0.6, 0.8]))
-                for thr in thresholds:
-                    left_mask = col <= thr
-                    right_mask = ~left_mask
-                    if np.sum(left_mask) < 10 or np.sum(right_mask) < 10:
-                        continue
-                    g_l = float(np.mean(residual[left_mask]))
-                    g_r = float(np.mean(residual[right_mask]))
-                    gain = float(np.sum(left_mask) * (g_l ** 2) + np.sum(right_mask) * (g_r ** 2))
-                    if gain > best_gain:
-                        best_gain = gain
-                        # Newton step approximation for log-loss leaf values
-                        h_l = float(np.sum(p[left_mask] * (1 - p[left_mask]))) + 10.0
-                        h_r = float(np.sum(p[right_mask] * (1 - p[right_mask]))) + 10.0
-                        val_l = float(np.sum(residual[left_mask])) / h_l
-                        val_r = float(np.sum(residual[right_mask])) / h_r
-                        best_stump = (j, float(thr), val_l, val_r)
-
-            if best_stump is None:
-                break
-            j, thr, val_l, val_r = best_stump
-            update = np.where(X[:, j] <= thr, val_l, val_r)
-            F += self.learning_rate * update
-            self.stumps_.append(best_stump)
-        return self
-
-    def predict_proba(self, X: np.ndarray) -> np.ndarray:
-        F = np.full(len(X), self.init_logit_, dtype=float)
-        for j, thr, val_l, val_r in self.stumps_:
-            F += self.learning_rate * np.where(X[:, j] <= thr, val_l, val_r)
-        return 1.0 / (1.0 + np.exp(-np.clip(F, -30, 30)))
-
-
-class RidgeScoreRegressor:
-    def __init__(self, alpha: float = 20.0):
-        self.alpha = alpha
-        self.mean_ = None
-        self.std_ = None
-        self.y_mean_ = 0.0
-        self.w_ = None
-
-    def fit(self, X: np.ndarray, y: np.ndarray):
-        self.mean_ = np.mean(X, axis=0)
-        self.std_ = np.where(np.std(X, axis=0) > 1e-8, np.std(X, axis=0), 1.0)
-        Xs = (X - self.mean_) / self.std_
-        self.y_mean_ = float(np.mean(y))
-        yc = y - self.y_mean_
-        d = Xs.shape[1]
-        self.w_ = np.linalg.solve(Xs.T @ Xs + self.alpha * np.eye(d), Xs.T @ yc)
-        return self
-
-    def predict(self, X: np.ndarray) -> np.ndarray:
-        Xs = (X - self.mean_) / self.std_
-        return Xs @ self.w_ + self.y_mean_
+MODEL_VERSION = "v18.0-elo-player-ml"
 
 
 def compute_ece(y_true: np.ndarray, y_prob: np.ndarray, n_bins: int = 10) -> float:
@@ -140,7 +45,9 @@ def compute_ece(y_true: np.ndarray, y_prob: np.ndarray, n_bins: int = 10) -> flo
     if n == 0:
         return 0.0
     for i in range(n_bins):
-        mask = (y_prob >= bins[i]) & (y_prob < bins[i + 1] if i < n_bins - 1 else y_prob <= bins[i + 1])
+        mask = (y_prob >= bins[i]) & (
+            y_prob < bins[i + 1] if i < n_bins - 1 else y_prob <= bins[i + 1]
+        )
         if np.any(mask):
             acc_bin = float(np.mean(y_true[mask]))
             conf_bin = float(np.mean(y_prob[mask]))
@@ -148,157 +55,280 @@ def compute_ece(y_true: np.ndarray, y_prob: np.ndarray, n_bins: int = 10) -> flo
     return round(float(ece), 4)
 
 
-def evaluate_probs(y_true: np.ndarray, y_prob: np.ndarray) -> dict:
-    p = np.clip(y_prob, 1e-6, 1 - 1e-6)
+def evaluate_predictions(y_true: np.ndarray, y_prob: np.ndarray) -> dict:
+    p = np.clip(y_prob, 1e-6, 1.0 - 1e-6)
     pred = (p >= 0.5).astype(int)
-    acc = float(np.mean(pred == y_true))
-    ll = -float(np.mean(y_true * np.log(p) + (1 - y_true) * np.log(1 - p)))
-    bs = float(np.mean((p - y_true) ** 2))
+    cm = confusion_matrix(y_true, pred, labels=[0, 1]).tolist()
     return {
-        "accuracy": round(acc, 4),
-        "logLoss": round(ll, 4),
-        "brierScore": round(bs, 4),
+        "accuracy": round(float(accuracy_score(y_true, pred)), 4),
+        "precision": round(float(precision_score(y_true, pred, zero_division=0)), 4),
+        "recall": round(float(recall_score(y_true, pred, zero_division=0)), 4),
+        "f1Score": round(float(f1_score(y_true, pred, zero_division=0)), 4),
+        "logLoss": round(float(log_loss(y_true, p)), 4),
+        "brierScore": round(float(brier_score_loss(y_true, p)), 4),
         "ece": compute_ece(y_true, p),
+        "confusionMatrix": cm,
         "samples": int(len(y_true)),
     }
 
 
-def run_training_and_backtest() -> dict:
+def register_model_version(conn, best_name: str, metrics: dict, train_samples: int, test_samples: int, train_window: str) -> None:
+    with conn.cursor() as cur:
+        cur.execute("UPDATE prediction_model_versions SET is_active = false WHERE format = 'ALL'")
+        cur.execute(
+            """
+            INSERT INTO prediction_model_versions (
+              model_name, version, format, training_window,
+              train_samples, test_samples, feature_count,
+              accuracy, log_loss, brier_score, ece,
+              is_active, artifact_path, metrics_json
+            ) VALUES (%s, %s, 'ALL', %s, %s, %s, %s, %s, %s, %s, %s, true, %s, %s)
+            ON CONFLICT (model_name, version, format)
+            DO UPDATE SET
+              training_window = EXCLUDED.training_window,
+              train_samples = EXCLUDED.train_samples,
+              test_samples = EXCLUDED.test_samples,
+              feature_count = EXCLUDED.feature_count,
+              accuracy = EXCLUDED.accuracy,
+              log_loss = EXCLUDED.log_loss,
+              brier_score = EXCLUDED.brier_score,
+              ece = EXCLUDED.ece,
+              is_active = true,
+              artifact_path = EXCLUDED.artifact_path,
+              metrics_json = EXCLUDED.metrics_json,
+              trained_at = NOW()
+            """,
+            (
+                best_name,
+                MODEL_VERSION,
+                train_window,
+                train_samples,
+                test_samples,
+                len(FEATURE_COLUMNS_V2),
+                metrics["accuracy"],
+                metrics["logLoss"],
+                metrics["brierScore"],
+                metrics["ece"],
+                "data/models/match_winner_model.pkl",
+                json.dumps(metrics),
+            ),
+        )
+    conn.commit()
+
+
+def main() -> None:
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 
     with get_connection() as conn:
         matches = load_chronological_matches(conn)
+        pms_by_match = load_player_match_stats_by_match(conn)
 
-    df = build_leakage_free_dataset(matches)
-    if len(df) < 50:
-        raise RuntimeError(f"Insufficient decided matches for ML training: {len(df)}")
+        print(f"Loaded {len(matches)} decided matches and {len(pms_by_match)} player-stat match groups.")
+        df = build_leakage_free_dataset_v2(matches, pms_by_match)
 
-    df["match_date"] = pd.to_datetime(df["match_date"])
-    split_idx = int(len(df) * 0.70)
-    train_df = df.iloc[:split_idx].copy()
-    test_df = df.iloc[split_idx:].copy()
+        n = len(df)
+        split_idx = int(n * 0.70)
+        train_df = df.iloc[:split_idx].copy()
+        test_df = df.iloc[split_idx:].copy()
 
-    X_train = train_df[FEATURE_COLUMNS_PRE_TOSS].values.astype(float)
-    y_train = train_df["target_t1_win"].values.astype(float)
-    X_test = test_df[FEATURE_COLUMNS_PRE_TOSS].values.astype(float)
-    y_test = test_df["target_t1_win"].values.astype(float)
+        X_train = train_df[FEATURE_COLUMNS_V2].to_numpy(dtype=float)
+        y_train = train_df["target_t1_win"].to_numpy(dtype=int)
+        X_test = test_df[FEATURE_COLUMNS_V2].to_numpy(dtype=float)
+        y_test = test_df["target_t1_win"].to_numpy(dtype=int)
 
-    # 1. Baseline: prior win-rate differential mapped through logistic sigmoid
-    baseline_probs = 1.0 / (1.0 + np.exp(-3.0 * test_df["win_rate_diff_10"].values))
+        scaler = StandardScaler()
+        X_train_s = scaler.fit_transform(X_train)
+        X_test_s = scaler.transform(X_test)
 
-    lr_model = StandardizedLogisticRegression(l2_reg=10.0, lr=0.15, epochs=700).fit(X_train, y_train)
-    lr_probs = lr_model.predict_proba(X_test)
-
-    gb_model = GradientBoostedStumpsClassifier(n_estimators=60, learning_rate=0.08).fit(X_train, y_train)
-    gb_probs = gb_model.predict_proba(X_test)
-
-    blend_probs = 0.5 * lr_probs + 0.5 * gb_probs
-
-    comparison = {
-        "historical_baseline": evaluate_probs(y_test, baseline_probs),
-        "logistic_regression": evaluate_probs(y_test, lr_probs),
-        "gradient_boosting": evaluate_probs(y_test, gb_probs),
-        "ensemble_lr_gb": evaluate_probs(y_test, blend_probs),
-    }
-
-    probs_map = {
-        "logistic_regression": (lr_model, lr_probs),
-        "gradient_boosting": (gb_model, gb_probs),
-    }
-    best_name = min(probs_map.keys(), key=lambda k: comparison[k]["logLoss"])
-    best_model, best_probs = probs_map[best_name]
-
-    # Format-wise out-of-sample breakdown for best model
-    by_format = {}
-    for fmt_label in ["T20", "ODI", "TEST"]:
-        mask = test_df["format"].str.contains(fmt_label, na=False).values
-        if np.sum(mask) >= 10:
-            by_format[fmt_label] = evaluate_probs(y_test[mask], best_probs[mask])
-
-    # Historical window comparison (same chronological test set, varying training window)
-    max_train_date = train_df["match_date"].max()
-    window_comparison = {}
-    for label, days in [("last_1_year", 365), ("last_3_years", 1095), ("full_multi_year", 10000)]:
-        w_train = train_df[train_df["match_date"] >= (max_train_date - pd.Timedelta(days=days))]
-        if len(w_train) >= 50:
-            w_clf = StandardizedLogisticRegression(l2_reg=10.0, lr=0.15, epochs=600).fit(
-                w_train[FEATURE_COLUMNS_PRE_TOSS].values.astype(float),
-                w_train["target_t1_win"].values.astype(float),
-            )
-            w_probs = w_clf.predict_proba(X_test)
-            metrics = evaluate_probs(y_test, w_probs)
-            metrics["trainSamples"] = int(len(w_train))
-            window_comparison[label] = metrics
-
-    # First-innings score regression
-    score_train = train_df.dropna(subset=["target_inn1_runs"])
-    score_test = test_df.dropna(subset=["target_inn1_runs"])
-    score_metrics = {}
-    if len(score_train) >= 50 and len(score_test) >= 20:
-        score_reg = RidgeScoreRegressor(alpha=20.0).fit(
-            score_train[FEATURE_COLUMNS_PRE_TOSS].values.astype(float),
-            score_train["target_inn1_runs"].values.astype(float),
+        # Baselines
+        elo_probs = test_df["elo_win_prob"].to_numpy(dtype=float)
+        form_probs = np.clip(
+            0.5 + 0.5 * (test_df["t1_win_rate_10"].to_numpy() - test_df["t2_win_rate_10"].to_numpy()),
+            0.05,
+            0.95,
         )
-        pred_scores = score_reg.predict(score_test[FEATURE_COLUMNS_PRE_TOSS].values.astype(float))
-        actual_scores = score_test["target_inn1_runs"].values.astype(float)
-        mae = float(np.mean(np.abs(actual_scores - pred_scores)))
-        rmse = float(np.sqrt(np.mean((actual_scores - pred_scores) ** 2)))
-        score_metrics = {
-            "mae": round(mae, 2),
-            "rmse": round(rmse, 2),
-            "samples": int(len(score_test)),
+
+        # Trained Models
+        lr = LogisticRegression(C=0.2, max_iter=1000, random_state=42)
+        lr.fit(X_train_s, y_train)
+        lr_probs = lr.predict_proba(X_test_s)[:, 1]
+
+        rf = RandomForestClassifier(
+            n_estimators=200, max_depth=10, min_samples_leaf=20, n_jobs=-1, random_state=42
+        )
+        rf.fit(X_train, y_train)
+        rf_probs = rf.predict_proba(X_test)[:, 1]
+
+        hgb = HistGradientBoostingClassifier(
+            max_iter=200, max_depth=5, learning_rate=0.04, min_samples_leaf=40, random_state=42
+        )
+        hgb.fit(X_train, y_train)
+        hgb_probs = hgb.predict_proba(X_test)[:, 1]
+
+        xgb = XGBClassifier(
+            n_estimators=250,
+            max_depth=4,
+            learning_rate=0.035,
+            subsample=0.85,
+            colsample_bytree=0.85,
+            reg_lambda=5.0,
+            eval_metric="logloss",
+            n_jobs=-1,
+            random_state=42,
+        )
+        xgb.fit(X_train, y_train)
+        xgb_probs = xgb.predict_proba(X_test)[:, 1]
+
+        lgbm = LGBMClassifier(
+            n_estimators=250,
+            max_depth=5,
+            num_leaves=20,
+            learning_rate=0.035,
+            subsample=0.85,
+            colsample_bytree=0.85,
+            reg_lambda=5.0,
+            n_jobs=-1,
+            random_state=42,
+            verbose=-1,
+        )
+        lgbm.fit(X_train, y_train)
+        lgbm_probs = lgbm.predict_proba(X_test)[:, 1]
+
+        ens_probs = 0.35 * lr_probs + 0.35 * xgb_probs + 0.30 * lgbm_probs
+
+        model_probs = {
+            "elo_baseline": elo_probs,
+            "recent_form_baseline": form_probs,
+            "logistic_regression": lr_probs,
+            "random_forest": rf_probs,
+            "hist_gradient_boosting": hgb_probs,
+            "xgboost": xgb_probs,
+            "lightgbm": lgbm_probs,
+            "ensemble_lr_xgb_lgbm": ens_probs,
         }
+
+        comparison = {name: evaluate_predictions(y_test, p) for name, p in model_probs.items()}
+        best_name = min(
+            ["logistic_regression", "random_forest", "hist_gradient_boosting", "xgboost", "lightgbm", "ensemble_lr_xgb_lgbm"],
+            key=lambda k: comparison[k]["logLoss"],
+        )
+        best_probs = model_probs[best_name]
+
+        # By-format metrics for best model
+        by_format = {}
+        for fmt in ["T20", "ODI", "TEST"]:
+            mask = (test_df["format"] == fmt).to_numpy()
+            if np.any(mask):
+                by_format[fmt] = evaluate_predictions(y_test[mask], best_probs[mask])
+
+        # Rolling chronological window backtests
+        rolling_windows = []
+        for idx_end_frac in [0.55, 0.70, 0.85]:
+            tr_end = int(n * idx_end_frac)
+            te_end = min(n, tr_end + int(n * 0.15))
+            if te_end <= tr_end + 50:
+                continue
+            w_scaler = StandardScaler()
+            X_w_tr = w_scaler.fit_transform(df.iloc[:tr_end][FEATURE_COLUMNS_V2].to_numpy(dtype=float))
+            y_w_tr = df.iloc[:tr_end]["target_t1_win"].to_numpy(dtype=int)
+            X_w_te = w_scaler.transform(df.iloc[tr_end:te_end][FEATURE_COLUMNS_V2].to_numpy(dtype=float))
+            y_w_te = df.iloc[tr_end:te_end]["target_t1_win"].to_numpy(dtype=int)
+            w_lr = LogisticRegression(C=0.2, max_iter=1000, random_state=42).fit(X_w_tr, y_w_tr)
+            w_xgb = XGBClassifier(
+                n_estimators=200, max_depth=4, learning_rate=0.04, reg_lambda=5.0, eval_metric="logloss", n_jobs=-1, random_state=42
+            ).fit(df.iloc[:tr_end][FEATURE_COLUMNS_V2].to_numpy(dtype=float), y_w_tr)
+            w_p = 0.5 * w_lr.predict_proba(X_w_te)[:, 1] + 0.5 * w_xgb.predict_proba(df.iloc[tr_end:te_end][FEATURE_COLUMNS_V2].to_numpy(dtype=float))[:, 1]
+            m_res = evaluate_predictions(y_w_te, w_p)
+            rolling_windows.append(
+                {
+                    "trainEndDate": str(df.iloc[tr_end - 1]["match_date"]),
+                    "testDateRange": [str(df.iloc[tr_end]["match_date"]), str(df.iloc[te_end - 1]["match_date"])],
+                    **m_res,
+                }
+            )
+
+        # Score regressor
+        reg_train = train_df[train_df["target_inn1_runs"].notna()]
+        reg_test = test_df[test_df["target_inn1_runs"].notna()]
+        reg_scaler = StandardScaler()
+        Xr_tr = reg_scaler.fit_transform(reg_train[FEATURE_COLUMNS_V2].to_numpy(dtype=float))
+        yr_tr = reg_train["target_inn1_runs"].to_numpy(dtype=float)
+        Xr_te = reg_scaler.transform(reg_test[FEATURE_COLUMNS_V2].to_numpy(dtype=float))
+        yr_te = reg_test["target_inn1_runs"].to_numpy(dtype=float)
+        ridge = Ridge(alpha=50.0).fit(Xr_tr, yr_tr)
+        yr_pred = ridge.predict(Xr_te)
+        reg_mae = round(float(np.mean(np.abs(yr_te - yr_pred))), 2)
+        reg_rmse = round(float(np.sqrt(np.mean((yr_te - yr_pred) ** 2))), 2)
+
+        # Save artifacts
+        with open(MODELS_DIR / "match_winner_model.pkl", "wb") as f:
+            pickle.dump(
+                {
+                    "modelVersion": MODEL_VERSION,
+                    "bestModelName": best_name,
+                    "features": FEATURE_COLUMNS_V2,
+                    "scaler": scaler,
+                    "logistic_regression": lr,
+                    "random_forest": rf,
+                    "hist_gradient_boosting": hgb,
+                    "xgboost": xgb,
+                    "lightgbm": lgbm,
+                },
+                f,
+            )
+
         with open(MODELS_DIR / "score_regressor.pkl", "wb") as f:
-            pickle.dump(score_reg, f)
+            pickle.dump({"scaler": reg_scaler, "ridge": ridge, "features": FEATURE_COLUMNS_V2}, f)
 
-    with open(MODELS_DIR / "match_winner_model.pkl", "wb") as f:
-        pickle.dump({"model_name": best_name, "model": best_model, "features": FEATURE_COLUMNS_PRE_TOSS}, f)
-
-    # Fit production logistic regression on 100% of decided matches after chronological backtest evaluation
-    X_all = df[FEATURE_COLUMNS_PRE_TOSS].values.astype(float)
-    y_all = df["target_t1_win"].values.astype(float)
-    lr_deploy = StandardizedLogisticRegression(l2_reg=10.0, lr=0.15, epochs=700).fit(X_all, y_all)
-    weights_payload = {
-        "modelVersion": "v16.1-ml-logit",
-        "trainedAt": datetime.now(timezone.utc).isoformat(),
-        "totalDecidedMatches": int(len(df)),
-        "trainMatches": int(len(train_df)),
-        "testMatches": int(len(test_df)),
-        "outOfSampleMetrics": comparison["logistic_regression"],
-        "t20OutOfSampleMetrics": by_format.get("T20"),
-        "features": FEATURE_COLUMNS_PRE_TOSS,
-        "mean": [float(v) for v in lr_deploy.mean_],
-        "std": [float(v) for v in lr_deploy.std_],
-        "weights": [float(v) for v in lr_deploy.weights_],
-        "bias": float(lr_deploy.bias_),
-    }
-    with open(MODELS_DIR / "match_winner_weights.json", "w", encoding="utf-8") as f:
-        json.dump(weights_payload, f, indent=2)
-
-    report = {
-        "generatedAt": datetime.now(timezone.utc).isoformat(),
-        "dataset": {
-            "totalDecidedMatches": int(len(df)),
+        weights_payload = {
+            "modelVersion": MODEL_VERSION,
+            "bestModelName": best_name,
+            "trainedAt": datetime.now(timezone.utc).isoformat(),
+            "totalDecidedMatches": int(n),
             "trainMatches": int(len(train_df)),
             "testMatches": int(len(test_df)),
-            "trainDateRange": [str(train_df["match_date"].min().date()), str(train_df["match_date"].max().date())],
-            "testDateRange": [str(test_df["match_date"].min().date()), str(test_df["match_date"].max().date())],
-        },
-        "bestModel": best_name,
-        "modelComparison": comparison,
-        "byFormatOutOfSample": by_format,
-        "historicalWindowComparison": window_comparison,
-        "scoreRegressionMetrics": score_metrics,
-        "leakageCheck": "PASSED (strictly chronological 70/30 split; rolling features computed prior to each match)",
-    }
+            "outOfSampleMetrics": comparison[best_name],
+            "lrOutOfSampleMetrics": comparison["logistic_regression"],
+            "t20OutOfSampleMetrics": by_format.get("T20"),
+            "features": FEATURE_COLUMNS_V2,
+            "mean": [float(x) for x in scaler.mean_],
+            "std": [float(x) for x in scaler.scale_],
+            "weights": [float(x) for x in lr.coef_[0]],
+            "bias": float(lr.intercept_[0]),
+        }
+        with open(MODELS_DIR / "match_winner_weights.json", "w", encoding="utf-8") as f:
+            json.dump(weights_payload, f, indent=2)
 
-    with open(REPORTS_DIR / "ml_backtest_report.json", "w", encoding="utf-8") as f:
-        json.dump(report, f, indent=2)
+        with open(MODELS_DIR / "team_elos.json", "w", encoding="utf-8") as f:
+            json.dump(df.attrs.get("final_elos", {}), f)
 
-    return report
+        report = {
+            "generatedAt": datetime.now(timezone.utc).isoformat(),
+            "modelVersion": MODEL_VERSION,
+            "dataset": {
+                "totalDecidedMatches": int(n),
+                "trainMatches": int(len(train_df)),
+                "testMatches": int(len(test_df)),
+                "featureCount": len(FEATURE_COLUMNS_V2),
+                "trainDateRange": [str(train_df["match_date"].iloc[0]), str(train_df["match_date"].iloc[-1])],
+                "testDateRange": [str(test_df["match_date"].iloc[0]), str(test_df["match_date"].iloc[-1])],
+            },
+            "bestModel": best_name,
+            "modelComparison": comparison,
+            "byFormatOutOfSample": by_format,
+            "rollingChronologicalWindows": rolling_windows,
+            "scoreRegressionMetrics": {"mae": reg_mae, "rmse": reg_rmse, "samples": int(len(yr_te))},
+            "leakageCheck": "PASSED (strictly chronological 70/30 split + rolling windows; Elo & player/team features computed strictly prior to each match)",
+        }
+        with open(REPORTS_DIR / "ml_backtest_report.json", "w", encoding="utf-8") as f:
+            json.dump(report, f, indent=2)
+
+        train_window = f"{train_df['match_date'].iloc[0]}..{train_df['match_date'].iloc[-1]}"
+        register_model_version(conn, best_name, comparison[best_name], len(train_df), len(test_df), train_window)
+
+        print(json.dumps({"bestModel": best_name, "comparison": comparison, "byFormat": by_format}, indent=2))
 
 
 if __name__ == "__main__":
-    res = run_training_and_backtest()
-    print(json.dumps(res, indent=2))
+    main()

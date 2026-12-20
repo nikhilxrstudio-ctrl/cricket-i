@@ -1,5 +1,5 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { execFile } from 'child_process';
+import { Injectable, Logger, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { execFile, spawn } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 import { promisify } from 'util';
@@ -38,7 +38,9 @@ interface MlWeightsArtifact {
 export class PredictionsService {
   private readonly logger = new Logger(PredictionsService.name);
   private readonly prevWeatherCache = new Map<string, PreviousDayWeather[]>();
+  private readonly inFlightPredictions = new Map<number, Promise<any>>();
   private mlWeightsCache: MlWeightsArtifact | null | undefined = undefined;
+  private teamElosCache: Record<string, number> | null | undefined = undefined;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -70,12 +72,35 @@ export class PredictionsService {
     return null;
   }
 
+  private loadTeamElos(): Record<string, number> {
+    if (this.teamElosCache !== undefined && this.teamElosCache !== null) return this.teamElosCache;
+    const candidates = [
+      path.resolve(process.cwd(), 'data/models/team_elos.json'),
+      path.resolve(process.cwd(), '../data/models/team_elos.json'),
+      path.resolve(__dirname, '../../../../data/models/team_elos.json'),
+    ];
+    for (const p of candidates) {
+      try {
+        if (fs.existsSync(p)) {
+          this.teamElosCache = JSON.parse(fs.readFileSync(p, 'utf-8')) as Record<string, number>;
+          return this.teamElosCache;
+        }
+      } catch (err) {
+        this.logger.warn(`Failed reading team Elos at ${p}: ${(err as Error).message}`);
+      }
+    }
+    this.teamElosCache = {};
+    return this.teamElosCache;
+  }
+
   private predictWithTrainedMl(featureMap: Record<string, number>): {
     p1: number;
     p2: number;
+    modelName: string;
     modelVersion: string;
     totalDecidedMatches: number;
     t20AccuracyPct: number | null;
+    breakdown: Record<string, number> | null;
   } | null {
     const artifact = this.loadMlWeights();
     if (!artifact) return null;
@@ -94,9 +119,186 @@ export class PredictionsService {
     return {
       p1,
       p2,
+      modelName: 'logistic_regression',
       modelVersion: artifact.modelVersion,
       totalDecidedMatches: artifact.totalDecidedMatches,
       t20AccuracyPct: t20Acc !== null ? Number((t20Acc * 100).toFixed(1)) : null,
+      breakdown: null as Record<string, number> | null,
+    };
+  }
+
+  private async predictWithPythonPkl(featureMap: Record<string, number>) {
+    const weightsMeta = this.loadMlWeights();
+    const scriptCandidates = [
+      path.resolve(process.cwd(), 'data-pipeline/predictions/predict_match_v2.py'),
+      path.resolve(process.cwd(), '../data-pipeline/predictions/predict_match_v2.py'),
+    ];
+    const scriptPath = scriptCandidates.find((p) => fs.existsSync(p));
+    if (!scriptPath) {
+      this.logger.error('Active XGBoost scorer script predict_match_v2.py not found.');
+      return null;
+    }
+
+    try {
+      const result = await new Promise<{
+        modelVersion: string;
+        modelName: string;
+        p1: number;
+        p2: number;
+        breakdown?: Record<string, number>;
+      } | null>((resolve) => {
+        const child = spawn('python', [scriptPath], { stdio: ['pipe', 'pipe', 'pipe'] });
+        let out = '';
+        let errOut = '';
+        const timer = setTimeout(() => {
+          child.kill();
+          this.logger.error('Active XGBoost scorer timed out after 12000ms.');
+          resolve(null);
+        }, 12000);
+        child.stdout.on('data', (d) => {
+          out += d.toString();
+        });
+        child.stderr.on('data', (d) => {
+          errOut += d.toString();
+        });
+        child.on('error', (err) => {
+          clearTimeout(timer);
+          this.logger.error(`Active XGBoost scorer spawn error: ${err.message}`);
+          resolve(null);
+        });
+        child.on('close', (code) => {
+          clearTimeout(timer);
+          if (code !== 0 || !out.trim()) {
+            this.logger.error(`Active XGBoost scorer exited with code ${code}: ${errOut.trim()}`);
+            return resolve(null);
+          }
+          try {
+            resolve(JSON.parse(out.trim()));
+          } catch (e) {
+            this.logger.error(`Active XGBoost scorer invalid JSON output: ${(e as Error).message}`);
+            resolve(null);
+          }
+        });
+        child.stdin.write(JSON.stringify({ features: featureMap }));
+        child.stdin.end();
+      });
+
+      if (result && typeof result.p1 === 'number') {
+        const t20Acc = weightsMeta?.t20OutOfSampleMetrics?.accuracy ?? weightsMeta?.outOfSampleMetrics?.accuracy ?? null;
+        return {
+          p1: result.p1,
+          p2: result.p2,
+          modelName: result.modelName,
+          modelVersion: result.modelVersion,
+          totalDecidedMatches: weightsMeta?.totalDecidedMatches ?? 21878,
+          t20AccuracyPct: t20Acc !== null ? Number((t20Acc * 100).toFixed(1)) : 69.3,
+          breakdown: result.breakdown ?? null,
+        };
+      }
+    } catch (err) {
+      this.logger.error(`Active XGBoost scorer failed: ${(err as Error).message}`);
+    }
+    return null;
+  }
+
+  private async computeMlTeamFormatStats(teamId: number, fmtBucket: string, asOfDate: Date, defaultPar: number) {
+    const fmtMatches = await this.prisma.match.findMany({
+      where: {
+        matchDate: { lt: asOfDate },
+        winnerId: { not: null },
+        isLive: false,
+        format: { contains: fmtBucket, mode: 'insensitive' },
+        OR: [{ team1Id: teamId }, { team2Id: teamId }],
+      },
+      include: {
+        innings: {
+          select: { inningsNumber: true, battingTeamId: true, totalRuns: true },
+        },
+      },
+      orderBy: [{ matchDate: 'desc' }, { id: 'desc' }],
+      take: 100,
+    });
+
+    const recent30 = fmtMatches.slice(0, 30);
+    const results = recent30.map((m) => (m.winnerId === teamId ? 1 : 0));
+    const avgSlice = (arr: number[], k: number, def: number) =>
+      arr.length > 0 ? arr.slice(0, k).reduce((a, b) => a + b, 0) / Math.min(arr.length, k) : def;
+
+    const runsFor: number[] = [];
+    const runsAgainst: number[] = [];
+    let bfWins = 0;
+    let bfTot = 0;
+    let chWins = 0;
+    let chTot = 0;
+
+    for (const m of fmtMatches) {
+      const inn1 = m.innings.find((i) => i.inningsNumber === 1);
+      const inn2 = m.innings.find((i) => i.inningsNumber === 2);
+      if (inn1?.battingTeamId === teamId) {
+        runsFor.push(inn1.totalRuns);
+        bfTot += 1;
+        if (m.winnerId === teamId) bfWins += 1;
+      } else if (inn1) {
+        runsAgainst.push(inn1.totalRuns);
+        chTot += 1;
+        if (m.winnerId === teamId) chWins += 1;
+      }
+      if (inn2?.battingTeamId === teamId) {
+        runsFor.push(inn2.totalRuns);
+      } else if (inn2) {
+        runsAgainst.push(inn2.totalRuns);
+      }
+    }
+
+    return {
+      wr3: avgSlice(results, 3, 0.5),
+      wr5: avgSlice(results, 5, 0.5),
+      wr10: avgSlice(results, 10, 0.5),
+      avgRuns10: avgSlice(runsFor, 10, defaultPar),
+      avgConc10: avgSlice(runsAgainst, 10, defaultPar),
+      bfWr: (bfWins + 1) / (bfTot + 2),
+      chWr: (chWins + 1) / (chTot + 2),
+      recentCount: recent30.length,
+      lastMatchDate: fmtMatches[0]?.matchDate ?? null,
+    };
+  }
+
+  private async computeFormatVenueStats(venueId: number | null, fmtBucket: string, asOfDate: Date, defaultPar: number) {
+    if (!venueId) {
+      return { batFirstWinRate: 0.5, avgFirstInn: defaultPar, samples: 0 };
+    }
+    const vMatches = await this.prisma.match.findMany({
+      where: {
+        venueId,
+        matchDate: { lt: asOfDate },
+        winnerId: { not: null },
+        isLive: false,
+        format: { contains: fmtBucket, mode: 'insensitive' },
+      },
+      include: {
+        innings: {
+          where: { inningsNumber: 1 },
+          select: { battingTeamId: true, totalRuns: true },
+        },
+      },
+      orderBy: [{ matchDate: 'desc' }, { id: 'desc' }],
+      take: 100,
+    });
+    const scores: number[] = [];
+    let bfWins = 0;
+    let bfTot = 0;
+    for (const m of vMatches) {
+      const inn1 = m.innings[0];
+      if (!inn1) continue;
+      scores.push(inn1.totalRuns);
+      bfTot += 1;
+      if (m.winnerId === inn1.battingTeamId) bfWins += 1;
+    }
+    const last25 = scores.slice(0, 25);
+    return {
+      batFirstWinRate: (bfWins + 1) / (bfTot + 2),
+      avgFirstInn: last25.length > 0 ? last25.reduce((a, b) => a + b, 0) / last25.length : defaultPar,
+      samples: scores.length,
     };
   }
 
@@ -211,10 +413,12 @@ export class PredictionsService {
     return {
       effectiveFormat: usingFormatFallback ? 'All Formats (fallback)' : format,
       usingFormatFallback,
+      lastMatchDate: pool[0]?.matchDate ?? null,
       dateRange: {
         from: twelveMonthsAgo.toISOString().slice(0, 10),
         to: asOfDate.toISOString().slice(0, 10),
       },
+      last3: summarize(pool.slice(0, 3)),
       last5: summarize(pool.slice(0, 5)),
       last10: summarize(pool.slice(0, 10)),
       last12Months: summarize(pool),
@@ -227,7 +431,8 @@ export class PredictionsService {
       include: { player: { select: { id: true, name: true, fullName: true } } },
     });
 
-    const lineupStatus = confirmedLineups.length >= 6 ? 'Confirmed XI' : 'Provisional Squad (Recent Players)';
+    const officialXiCount = confirmedLineups.filter((l) => !l.isSquadOnly).length;
+    const lineupStatus = officialXiCount >= 6 ? 'Confirmed XI' : 'Provisional Squad (Recent Players)';
     let candidatePlayerIds: number[] = confirmedLineups.map((l) => l.playerId);
 
     if (candidatePlayerIds.length < 6) {
@@ -244,12 +449,28 @@ export class PredictionsService {
       candidatePlayerIds = recentPlayers.map((r) => r.playerId);
     }
 
+    const availabilityStatus =
+      officialXiCount >= 6
+        ? 'OFFICIAL_CONFIRMED'
+        : confirmedLineups.length >= 6 || candidatePlayerIds.length >= 6
+          ? 'PROBABLE'
+          : candidatePlayerIds.length > 0
+            ? 'UNCONFIRMED'
+            : 'UNKNOWN';
+
     if (candidatePlayerIds.length === 0) {
       return {
         lineupStatus: 'Unknown Availability',
+        availabilityStatus: 'UNKNOWN' as const,
+        playerIds: [] as number[],
         playerCount: 0,
         battingStrengthScore: null as number | null,
         bowlingStrengthScore: null as number | null,
+        squadBatPerMatch: null as number | null,
+        squadBowlPerMatch: null as number | null,
+        top3Bat: null as number | null,
+        top3Econ: null as number | null,
+        squadExp: null as number | null,
         keyBatters: [] as Array<Record<string, unknown>>,
         keyBowlers: [] as Array<Record<string, unknown>>,
       };
@@ -338,16 +559,212 @@ export class PredictionsService {
       };
     });
 
+    const pmsSummary = await this.prisma.$queryRaw<
+      Array<{
+        avgRunsPerMatch: number | null;
+        avgWktsPerMatch: number | null;
+        top3Bat: number | null;
+        top3Econ: number | null;
+        squadExp: number | null;
+      }>
+    >(Prisma.sql`
+      WITH recent_pms AS (
+        SELECT
+          pms.player_id,
+          COALESCE(pms.runs_scored, 0)::float AS runs_scored,
+          COALESCE(pms.wickets_taken, 0)::float AS wickets_taken,
+          COALESCE(pms.runs_conceded, 0)::float AS runs_conceded,
+          COALESCE(pms.balls_bowled, 0)::float AS balls_bowled,
+          ROW_NUMBER() OVER (PARTITION BY pms.player_id ORDER BY m.match_date DESC, m.id DESC) AS rn
+        FROM player_match_statistics pms
+        JOIN matches m ON m.id = pms.match_id
+        WHERE pms.player_id IN (${Prisma.join(candidatePlayerIds)})
+          AND m.match_date < ${asOfDate}
+      ),
+      per_player AS (
+        SELECT
+          player_id,
+          AVG(runs_scored) AS avg_runs,
+          AVG(wickets_taken) AS avg_wkts,
+          CASE WHEN SUM(balls_bowled) >= 24 THEN SUM(runs_conceded) / (SUM(balls_bowled) / 6.0) ELSE NULL END AS bowl_econ,
+          LEAST(COUNT(*), 50)::float AS exp_matches
+        FROM recent_pms
+        WHERE rn <= 15
+        GROUP BY player_id
+      ),
+      top_bat AS (
+        SELECT AVG(avg_runs) AS val FROM (SELECT avg_runs FROM per_player ORDER BY avg_runs DESC LIMIT 3) tb
+      ),
+      top_econ AS (
+        SELECT AVG(bowl_econ) AS val FROM (SELECT bowl_econ FROM per_player WHERE bowl_econ IS NOT NULL ORDER BY bowl_econ ASC LIMIT 3) te
+      )
+      SELECT
+        AVG(per_player.avg_runs) AS "avgRunsPerMatch",
+        AVG(per_player.avg_wkts) AS "avgWktsPerMatch",
+        (SELECT val FROM top_bat) AS "top3Bat",
+        (SELECT val FROM top_econ) AS "top3Econ",
+        AVG(per_player.exp_matches) AS "squadExp"
+      FROM per_player
+    `);
+
     const avgBat = keyBatters.filter((b) => b.average !== null).map((b) => b.average as number);
     const avgEcon = keyBowlers.filter((b) => b.economy !== null).map((b) => b.economy as number);
 
     return {
       lineupStatus,
+      availabilityStatus,
+      playerIds: candidatePlayerIds,
       playerCount: candidatePlayerIds.length,
       battingStrengthScore: avgBat.length > 0 ? Number((avgBat.reduce((a, b) => a + b, 0) / avgBat.length).toFixed(2)) : null,
       bowlingStrengthScore: avgEcon.length > 0 ? Number((avgEcon.reduce((a, b) => a + b, 0) / avgEcon.length).toFixed(2)) : null,
+      squadBatPerMatch: pmsSummary[0]?.avgRunsPerMatch != null ? Number(Number(pmsSummary[0].avgRunsPerMatch).toFixed(2)) : null,
+      squadBowlPerMatch: pmsSummary[0]?.avgWktsPerMatch != null ? Number(Number(pmsSummary[0].avgWktsPerMatch).toFixed(3)) : null,
+      top3Bat: pmsSummary[0]?.top3Bat != null ? Number(Number(pmsSummary[0].top3Bat).toFixed(2)) : null,
+      top3Econ: pmsSummary[0]?.top3Econ != null ? Number(Number(pmsSummary[0].top3Econ).toFixed(2)) : null,
+      squadExp: pmsSummary[0]?.squadExp != null ? Number(Number(pmsSummary[0].squadExp).toFixed(2)) : null,
       keyBatters,
       keyBowlers,
+    };
+  }
+
+  private async computePlayerMatchups(
+    t1PlayerIds: number[],
+    t2PlayerIds: number[],
+    team1Id: number,
+    team2Id: number,
+    asOfDate: Date,
+  ) {
+    if (t1PlayerIds.length === 0 || t2PlayerIds.length === 0) {
+      return {
+        batterVsBowler: [],
+        team1PlayersVsTeam2: [],
+        team2PlayersVsTeam1: [],
+        note: 'Insufficient candidate squad data to compute player matchups.',
+      };
+    }
+
+    const [pvpDeliveries, t1VsT2Bat, t2VsT1Bat] = await Promise.all([
+      this.prisma.$queryRaw<
+        Array<{
+          batterId: number;
+          batterName: string;
+          bowlerId: number;
+          bowlerName: string;
+          balls: bigint;
+          runs: bigint;
+          dismissals: bigint;
+          dots: bigint;
+          boundaries: bigint;
+        }>
+      >(Prisma.sql`
+        SELECT
+          d.batter_id AS "batterId",
+          COALESCE(pb.full_name, pb.name) AS "batterName",
+          d.bowler_id AS "bowlerId",
+          COALESCE(pw.full_name, pw.name) AS "bowlerName",
+          COUNT(*) FILTER (WHERE d.is_legal_delivery = true) AS balls,
+          COALESCE(SUM(d.runs_batter), 0) AS runs,
+          COUNT(*) FILTER (WHERE d.is_wicket = true) AS dismissals,
+          COUNT(*) FILTER (WHERE d.is_legal_delivery = true AND d.runs_total = 0) AS dots,
+          COUNT(*) FILTER (WHERE d.runs_batter IN (4, 6)) AS boundaries
+        FROM match_deliveries d
+        JOIN matches m ON m.id = d.match_id
+        JOIN players pb ON pb.id = d.batter_id
+        JOIN players pw ON pw.id = d.bowler_id
+        WHERE m.match_date < ${asOfDate}
+          AND (
+            (d.batter_id IN (${Prisma.join(t1PlayerIds)}) AND d.bowler_id IN (${Prisma.join(t2PlayerIds)}))
+            OR
+            (d.batter_id IN (${Prisma.join(t2PlayerIds)}) AND d.bowler_id IN (${Prisma.join(t1PlayerIds)}))
+          )
+        GROUP BY d.batter_id, pb.name, pb.full_name, d.bowler_id, pw.name, pw.full_name
+        HAVING COUNT(*) FILTER (WHERE d.is_legal_delivery = true) >= 12
+        ORDER BY balls DESC
+        LIMIT 12
+      `),
+      this.prisma.$queryRaw<
+        Array<{ playerId: number; name: string; innings: bigint; runs: bigint; balls: bigint; dismissals: bigint }>
+      >(Prisma.sql`
+        SELECT
+          p.id AS "playerId",
+          COALESCE(p.full_name, p.name) AS name,
+          COUNT(*) AS innings,
+          COALESCE(SUM(bc.runs), 0) AS runs,
+          COALESCE(SUM(bc.balls_faced), 0) AS balls,
+          COUNT(*) FILTER (WHERE bc.is_out = true) AS dismissals
+        FROM batting_scorecards bc
+        JOIN matches m ON m.id = bc.match_id
+        JOIN players p ON p.id = bc.player_id
+        WHERE bc.player_id IN (${Prisma.join(t1PlayerIds)})
+          AND (m.team1_id = ${team2Id} OR m.team2_id = ${team2Id})
+          AND m.match_date < ${asOfDate}
+        GROUP BY p.id, p.name, p.full_name
+        HAVING COUNT(*) >= 2
+        ORDER BY runs DESC
+        LIMIT 5
+      `),
+      this.prisma.$queryRaw<
+        Array<{ playerId: number; name: string; innings: bigint; runs: bigint; balls: bigint; dismissals: bigint }>
+      >(Prisma.sql`
+        SELECT
+          p.id AS "playerId",
+          COALESCE(p.full_name, p.name) AS name,
+          COUNT(*) AS innings,
+          COALESCE(SUM(bc.runs), 0) AS runs,
+          COALESCE(SUM(bc.balls_faced), 0) AS balls,
+          COUNT(*) FILTER (WHERE bc.is_out = true) AS dismissals
+        FROM batting_scorecards bc
+        JOIN matches m ON m.id = bc.match_id
+        JOIN players p ON p.id = bc.player_id
+        WHERE bc.player_id IN (${Prisma.join(t2PlayerIds)})
+          AND (m.team1_id = ${team1Id} OR m.team2_id = ${team1Id})
+          AND m.match_date < ${asOfDate}
+        GROUP BY p.id, p.name, p.full_name
+        HAVING COUNT(*) >= 2
+        ORDER BY runs DESC
+        LIMIT 5
+      `),
+    ]);
+
+    return {
+      batterVsBowler: pvpDeliveries.map((r) => {
+        const balls = Number(r.balls);
+        const runs = Number(r.runs);
+        const dismissals = Number(r.dismissals);
+        return {
+          batterId: r.batterId,
+          batterName: r.batterName,
+          bowlerId: r.bowlerId,
+          bowlerName: r.bowlerName,
+          balls,
+          runs,
+          dismissals,
+          strikeRate: balls > 0 ? Number(((runs / balls) * 100).toFixed(1)) : 0,
+          dotPct: balls > 0 ? Number(((Number(r.dots) / balls) * 100).toFixed(1)) : 0,
+          boundaries: Number(r.boundaries),
+          sampleReliability: balls >= 30 ? 'High' : 'Moderate (12-29 balls)',
+        };
+      }),
+      team1PlayersVsTeam2: t1VsT2Bat.map((r) => ({
+        playerId: r.playerId,
+        name: r.name,
+        innings: Number(r.innings),
+        runs: Number(r.runs),
+        average: Number(r.dismissals) > 0 ? Number((Number(r.runs) / Number(r.dismissals)).toFixed(2)) : null,
+        strikeRate: Number(r.balls) > 0 ? Number(((Number(r.runs) / Number(r.balls)) * 100).toFixed(1)) : null,
+      })),
+      team2PlayersVsTeam1: t2VsT1Bat.map((r) => ({
+        playerId: r.playerId,
+        name: r.name,
+        innings: Number(r.innings),
+        runs: Number(r.runs),
+        average: Number(r.dismissals) > 0 ? Number((Number(r.runs) / Number(r.dismissals)).toFixed(2)) : null,
+        strikeRate: Number(r.balls) > 0 ? Number(((Number(r.runs) / Number(r.balls)) * 100).toFixed(1)) : null,
+      })),
+      note:
+        pvpDeliveries.length === 0
+          ? 'Insufficient head-to-head delivery sample (>=12 balls) between expected players.'
+          : 'Computed from historical ball-by-ball deliveries (minimum 12-ball sample guard).',
     };
   }
 
@@ -581,6 +998,20 @@ export class PredictionsService {
   }
 
   async generatePrediction(matchId: number, force = false) {
+    if (!force) {
+      const existing = this.inFlightPredictions.get(matchId);
+      if (existing) return existing;
+    }
+    const task = this.executeGeneratePrediction(matchId, force).finally(() => {
+      if (this.inFlightPredictions.get(matchId) === task) {
+        this.inFlightPredictions.delete(matchId);
+      }
+    });
+    if (!force) this.inFlightPredictions.set(matchId, task);
+    return task;
+  }
+
+  private async executeGeneratePrediction(matchId: number, force = false) {
     const match = await this.prisma.match.findUnique({
       where: { id: matchId },
       include: {
@@ -604,6 +1035,14 @@ export class PredictionsService {
       this.weatherService.getMatchWeather(match.id),
       this.getPrevious3DaysWeather(match.venue, match.matchDate),
     ]);
+
+    const pvpMatchups = await this.computePlayerMatchups(
+      t1Squad.playerIds,
+      t2Squad.playerIds,
+      match.team1Id,
+      match.team2Id,
+      now,
+    );
 
     const stage = match.tossWinnerId
       ? 'toss_completed'
@@ -640,51 +1079,114 @@ export class PredictionsService {
     });
 
     const fmtUpper = match.format.toUpperCase();
-    const t1WinRate5 = (t1Form.last5.winPct ?? 50) / 100;
-    const t1WinRate10 = (t1Form.last10.winPct ?? 50) / 100;
-    const t2WinRate5 = (t2Form.last5.winPct ?? 50) / 100;
-    const t2WinRate10 = (t2Form.last10.winPct ?? 50) / 100;
-    const t1AvgRuns10 = t1Form.last10.avgRunsScored ?? 150;
-    const t2AvgRuns10 = t2Form.last10.avgRunsScored ?? 150;
-    const mlPrediction = this.predictWithTrainedMl({
-      t1_win_rate_5: t1WinRate5,
-      t1_win_rate_10: t1WinRate10,
-      t2_win_rate_5: t2WinRate5,
-      t2_win_rate_10: t2WinRate10,
-      win_rate_diff_10: t1WinRate10 - t2WinRate10,
-      t1_avg_runs_10: t1AvgRuns10,
-      t2_avg_runs_10: t2AvgRuns10,
-      avg_runs_diff_10: t1AvgRuns10 - t2AvgRuns10,
-      t1_avg_conceded_10: t1Form.last10.avgRunsConceded ?? 150,
-      t2_avg_conceded_10: t2Form.last10.avgRunsConceded ?? 150,
-      h2h_t1_rate_shrunk: (h2h.overall.team1Wins + 1.0) / (h2h.overall.total + 2.0),
-      h2h_samples: Math.min(h2h.overall.total, 20),
-      venue_bat_first_win_rate: (pitchInfo.historicalVenueTendencies?.battingFirstWinPct ?? 50) / 100,
-      venue_avg_first_inn: pitchInfo.historicalVenueTendencies?.avgFirstInningsScore ?? 160,
-      venue_samples: Math.min(pitchInfo.historicalVenueTendencies?.completedMatchesWithWinner ?? 0, 50),
-      t1_recent_matches: Math.min(t1Form.last12Months.played, 10),
-      t2_recent_matches: Math.min(t2Form.last12Months.played, 10),
-      is_t20: fmtUpper.includes('T20') ? 1 : 0,
-      is_odi: fmtUpper.includes('ODI') ? 1 : 0,
-      is_test: fmtUpper.includes('TEST') ? 1 : 0,
+    const fmtBucket = fmtUpper.includes('T20') ? 'T20' : fmtUpper.includes('ODI') ? 'ODI' : 'TEST';
+    const defaultPar = fmtBucket === 'T20' ? 160 : fmtBucket === 'ODI' ? 255 : 320;
+    const defaultBatStrength = fmtBucket === 'T20' ? 18 : fmtBucket === 'ODI' ? 26 : 32;
+    const defaultBowlStrength = fmtBucket === 'T20' ? 0.75 : fmtBucket === 'ODI' ? 0.85 : 1.15;
+
+    const [mlT1, mlT2, mlVenue] = await Promise.all([
+      this.computeMlTeamFormatStats(match.team1Id, fmtBucket, match.matchDate, defaultPar),
+      this.computeMlTeamFormatStats(match.team2Id, fmtBucket, match.matchDate, defaultPar),
+      this.computeFormatVenueStats(match.venueId, fmtBucket, match.matchDate, defaultPar),
+    ]);
+
+    const elos = this.loadTeamElos();
+    const t1Elo = elos[`${match.team1Id}:${fmtBucket}`] ?? 1500;
+    const t2Elo = elos[`${match.team2Id}:${fmtBucket}`] ?? 1500;
+    const eloDiff = t1Elo - t2Elo;
+    const eloWinProb = 1 / (1 + Math.pow(10, -eloDiff / 400));
+
+    const h2hPool = h2h.sameFormat;
+    const venueCountry = (match.venue?.country ?? '').trim().toLowerCase();
+    const t1Home = venueCountry && (match.team1.country ?? '').trim().toLowerCase() === venueCountry ? 1 : 0;
+    const t2Home = venueCountry && (match.team2.country ?? '').trim().toLowerCase() === venueCountry ? 1 : 0;
+
+    const t1SqBat = t1Squad.squadBatPerMatch ?? defaultBatStrength;
+    const t2SqBat = t2Squad.squadBatPerMatch ?? defaultBatStrength;
+    const t1SqBowl = t1Squad.squadBowlPerMatch ?? defaultBowlStrength;
+    const t2SqBowl = t2Squad.squadBowlPerMatch ?? defaultBowlStrength;
+
+    const restDays = (d: Date | null) =>
+      d ? clamp(Math.round((match.matchDate.getTime() - d.getTime()) / (1000 * 60 * 60 * 24)), 0, 30) : 14;
+
+    const mlPrediction = await this.predictWithPythonPkl({
+      t1_elo: t1Elo,
+      t2_elo: t2Elo,
+      elo_diff: eloDiff,
+      elo_win_prob: eloWinProb,
+      t1_win_rate_3: mlT1.wr3,
+      t1_win_rate_5: mlT1.wr5,
+      t1_win_rate_10: mlT1.wr10,
+      t2_win_rate_3: mlT2.wr3,
+      t2_win_rate_5: mlT2.wr5,
+      t2_win_rate_10: mlT2.wr10,
+      win_rate_diff_10: mlT1.wr10 - mlT2.wr10,
+      t1_avg_runs_10: mlT1.avgRuns10,
+      t2_avg_runs_10: mlT2.avgRuns10,
+      avg_runs_diff_10: mlT1.avgRuns10 - mlT2.avgRuns10,
+      t1_avg_conceded_10: mlT1.avgConc10,
+      t2_avg_conceded_10: mlT2.avgConc10,
+      t1_net_runs_10: mlT1.avgRuns10 - mlT1.avgConc10,
+      t2_net_runs_10: mlT2.avgRuns10 - mlT2.avgConc10,
+      t1_bat_first_wr: mlT1.bfWr,
+      t1_chase_wr: mlT1.chWr,
+      t2_bat_first_wr: mlT2.bfWr,
+      t2_chase_wr: mlT2.chWr,
+      h2h_t1_rate_shrunk: (h2hPool.team1Wins + 1.0) / (h2hPool.total + 2.0),
+      h2h_samples: h2hPool.total,
+      venue_bat_first_win_rate: mlVenue.batFirstWinRate,
+      venue_avg_first_inn: mlVenue.avgFirstInn,
+      venue_samples: mlVenue.samples,
+      t1_is_home: t1Home,
+      t2_is_home: t2Home,
+      t1_squad_bat_strength: t1SqBat,
+      t2_squad_bat_strength: t2SqBat,
+      t1_squad_bowl_strength: t1SqBowl,
+      t2_squad_bowl_strength: t2SqBowl,
+      squad_strength_diff: t1SqBat - t2SqBat + 20 * (t1SqBowl - t2SqBowl),
+      t1_top3_bat: t1Squad.top3Bat ?? defaultBatStrength,
+      t2_top3_bat: t2Squad.top3Bat ?? defaultBatStrength,
+      t1_top3_econ: t1Squad.top3Econ ?? 8.0,
+      t2_top3_econ: t2Squad.top3Econ ?? 8.0,
+      t1_squad_exp: t1Squad.squadExp ?? 5.0,
+      t2_squad_exp: t2Squad.squadExp ?? 5.0,
+      t1_recent_matches: mlT1.recentCount,
+      t2_recent_matches: mlT2.recentCount,
+      t1_rest_days: restDays(mlT1.lastMatchDate),
+      t2_rest_days: restDays(mlT2.lastMatchDate),
+      is_t20: fmtBucket === 'T20' ? 1 : 0,
+      is_odi: fmtBucket === 'ODI' ? 1 : 0,
+      is_test: fmtBucket === 'TEST' ? 1 : 0,
     });
 
-    const p1 = mlPrediction ? Number((mlPrediction.p1 * 0.8 + heuristic.p1 * 0.2).toFixed(1)) : heuristic.p1;
+    if (!mlPrediction) {
+      throw new ServiceUnavailableException(
+        'Active XGBoost prediction scorer failed or is unavailable; refusing to generate fallback probabilities.',
+      );
+    }
+
+    const p1 = Number((match.tossWinnerId ? mlPrediction.p1 * 0.9 + heuristic.p1 * 0.1 : mlPrediction.p1).toFixed(1));
     const p2 = Number((100 - p1).toFixed(1));
-    const modelVersion = mlPrediction ? mlPrediction.modelVersion : 'v1.0-calibrated-logit';
-    const factors = mlPrediction
-      ? [
-          {
-            factorName: `Trained ML Model (${mlPrediction.modelVersion})`,
-            factorValue: `${mlPrediction.p1.toFixed(1)}% vs ${mlPrediction.p2.toFixed(1)}%`,
-            factorWeight: 0.8,
-            factorContribution: Number((((mlPrediction.p1 - 50) / 50) * 0.8).toFixed(4)),
-            sourceReferences: `data/models/match_winner_weights.json (${mlPrediction.totalDecidedMatches.toLocaleString()} matches${mlPrediction.t20AccuracyPct ? `, ${mlPrediction.t20AccuracyPct}% T20 OOS acc` : ''})`,
-            explanation: `Standardized logistic regression trained chronologically on ${mlPrediction.totalDecidedMatches.toLocaleString()} historical matches using 20 leakage-safe form, H2H, scoring, and venue features.`,
-          },
-          ...heuristic.factors,
-        ]
-      : heuristic.factors;
+    const modelVersion = mlPrediction.modelVersion;
+    const factors = [
+      {
+        factorName: `Trained ML Model (${mlPrediction.modelName} • ${mlPrediction.modelVersion})`,
+        factorValue: `${mlPrediction.p1.toFixed(1)}% vs ${mlPrediction.p2.toFixed(1)}% | Elo ${Math.round(t1Elo)} vs ${Math.round(t2Elo)}`,
+        factorWeight: 0.9,
+        factorContribution: Number((((mlPrediction.p1 - 50) / 50) * 0.9).toFixed(4)),
+        sourceReferences: `data/models/match_winner_model.pkl (${mlPrediction.totalDecidedMatches.toLocaleString()} matches${mlPrediction.t20AccuracyPct ? `, ${mlPrediction.t20AccuracyPct}% T20 OOS acc` : ''})`,
+        explanation: `47-feature chronological ${mlPrediction.modelName} model combining format Elo (${Math.round(t1Elo)} vs ${Math.round(t2Elo)}), top-3 batting/bowling strength, squad experience, batting-first/chasing splits, same-format H2H, home advantage, rest days, and venue history.`,
+      },
+      {
+        factorName: 'Player vs Opponent & Batter-vs-Bowler Matchups',
+        factorValue: `${pvpMatchups.batterVsBowler.length} PvP pairs (>=12 balls)`,
+        factorWeight: 0.1,
+        factorContribution: 0,
+        sourceReferences: 'match_deliveries + batting_scorecards',
+        explanation: pvpMatchups.note,
+      },
+      ...heuristic.factors,
+    ];
 
     const confidenceLevel = insufficientData
       ? 'Insufficient Data'
@@ -719,6 +1221,8 @@ export class PredictionsService {
       team1Squad: t1Squad,
       team2Squad: t2Squad,
       headToHead: h2h,
+      pvpMatchups,
+      eloRatings: { team1: t1Elo, team2: t2Elo, format: fmtBucket },
       venueAndPitch: pitchInfo,
       previous3DaysWeather: prev3Days,
       matchDayWeather: matchWeather,
@@ -862,13 +1366,22 @@ export class PredictionsService {
       include: { factors: true },
     });
     const mlWeights = this.loadMlWeights();
+    let isStale = false;
+    let staleReason: string | null = null;
     if (!latest || (mlWeights && latest.modelVersion !== mlWeights.modelVersion)) {
-      const created = await this.generatePrediction(matchId, false);
-      const [newsIntelligence, activeModel] = await Promise.all([
-        this.getMatchNewsIntelligence(matchId),
-        this.prisma.predictionModelVersion.findFirst({ where: { isActive: true }, orderBy: { trainedAt: 'desc' } }),
-      ]);
-      return { ...created, newsIntelligence, activeRegistryModel: activeModel };
+      try {
+        const created = await this.generatePrediction(matchId, false);
+        const [newsIntelligence, activeModel] = await Promise.all([
+          this.getMatchNewsIntelligence(matchId),
+          this.prisma.predictionModelVersion.findFirst({ where: { isActive: true }, orderBy: { trainedAt: 'desc' } }),
+        ]);
+        return { ...created, isStale: false, staleReason: null, newsIntelligence, activeRegistryModel: activeModel };
+      } catch (err) {
+        if (!latest) throw err;
+        isStale = true;
+        staleReason = (err as Error).message;
+        this.logger.warn(`Serving stale prediction #${latest.id} for match ${matchId}: ${staleReason}`);
+      }
     }
     const [match, newsIntelligence, activeModel] = await Promise.all([
       this.prisma.match.findUnique({
@@ -893,6 +1406,8 @@ export class PredictionsService {
         latest.featureDataSnapshot as Record<string, unknown>,
         (latest.missingData as string[]) || [],
       ),
+      isStale,
+      staleReason,
       newsIntelligence,
       activeRegistryModel: activeModel,
     };
@@ -901,12 +1416,17 @@ export class PredictionsService {
   async getUpcomingPredictions() {
     const todayUtc = new Date();
     todayUtc.setUTCHours(0, 0, 0, 0);
+    const fiveDaysAgoUtc = new Date(todayUtc);
+    fiveDaysAgoUtc.setUTCDate(fiveDaysAgoUtc.getUTCDate() - 5);
     const upcoming = await this.prisma.match.findMany({
       where: {
         lifecycleStatus: 'SCHEDULED',
         winnerId: null,
         resultType: null,
-        matchDate: { gte: todayUtc },
+        OR: [
+          { matchDate: { gte: todayUtc } },
+          { format: { contains: 'Test', mode: 'insensitive' }, matchDate: { gte: fiveDaysAgoUtc } },
+        ],
       },
       include: {
         team1: { select: { id: true, name: true, logoUrl: true } },
@@ -918,7 +1438,7 @@ export class PredictionsService {
         predictions: { orderBy: { generatedAt: 'desc' }, take: 1 },
       },
       orderBy: [{ startDatetime: 'asc' }, { matchDate: 'asc' }],
-      take: 50,
+      take: 150,
     });
 
     const mlWeights = this.loadMlWeights();
@@ -1279,5 +1799,395 @@ export class PredictionsService {
     const scriptPath = path.join(repoRoot, 'data-pipeline', 'predictions', 'fetch_cricket_news.py');
     const { stdout } = await execFileAsync('python', [scriptPath], { cwd: repoRoot, timeout: 30_000 });
     return { ok: true, result: stdout.trim() };
+  }
+
+  async evaluateProspectivePredictions() {
+    const preds = await this.prisma.matchPrediction.findMany({
+      where: {
+        modelVersion: { not: 'v1.0-backtest-pre-match' },
+      },
+      include: {
+        match: {
+          include: {
+            team1: { select: { id: true, name: true } },
+            team2: { select: { id: true, name: true } },
+            winner: { select: { id: true, name: true } },
+          },
+        },
+        evaluations: true,
+      },
+      orderBy: [{ matchId: 'asc' }, { generatedAt: 'asc' }],
+    });
+
+    const earliestByMatch = new Map<number, (typeof preds)[number]>();
+    for (const p of preds) {
+      const cutoff = p.match.startDatetime ?? new Date(p.match.matchDate.getTime() + 24 * 60 * 60 * 1000);
+      if (p.generatedAt >= cutoff) continue;
+      if (!earliestByMatch.has(p.matchId)) {
+        earliestByMatch.set(p.matchId, p);
+      }
+    }
+
+    let newlyEvaluated = 0;
+    for (const orig of earliestByMatch.values()) {
+      if (orig.evaluations.length > 0) continue;
+      const m = orig.match;
+      const rt = (m.resultType ?? '').toLowerCase();
+      const isExcluded = ['no result', 'abandoned', 'tie', 'draw'].some((k) => rt.includes(k)) && !m.winnerId;
+      if (!m.winnerId && !isExcluded) continue;
+
+      if (isExcluded) {
+        await this.prisma.predictionEvaluation.create({
+          data: {
+            predictionId: orig.id,
+            matchId: m.id,
+            format: m.format,
+            predictionStage: 'prospective_original',
+            actualWinnerId: null,
+            actualResult: m.resultType ?? 'No result',
+            correctOutcome: false,
+            logLoss: 0,
+            brierScore: 0,
+            evaluationStatus: 'excluded_no_result',
+          },
+        });
+        newlyEvaluated += 1;
+        continue;
+      }
+
+      const actualT1Win = m.winnerId === m.team1Id ? 1 : 0;
+      const p1 = clamp(orig.teamAWinProbability / 100, 1e-4, 1 - 1e-4);
+      const predictedCorrect = orig.predictedTeamId === m.winnerId;
+      const ll = -(actualT1Win * Math.log(p1) + (1 - actualT1Win) * Math.log(1 - p1));
+      const brier = (p1 - actualT1Win) ** 2;
+
+      await this.prisma.predictionEvaluation.create({
+        data: {
+          predictionId: orig.id,
+          matchId: m.id,
+          format: m.format,
+          predictionStage: 'prospective_original',
+          actualWinnerId: m.winnerId,
+          actualResult: m.winner?.name ? `${m.winner.name} won` : m.resultType ?? 'Completed',
+          correctOutcome: predictedCorrect,
+          logLoss: Number(ll.toFixed(4)),
+          brierScore: Number(brier.toFixed(4)),
+          evaluationStatus: 'evaluated',
+        },
+      });
+      newlyEvaluated += 1;
+    }
+
+    const report = await this.getProspectiveValidationReport();
+    return { newlyEvaluated, ...report };
+  }
+
+  async getProspectiveValidationReport() {
+    const preds = await this.prisma.matchPrediction.findMany({
+      where: { modelVersion: { not: 'v1.0-backtest-pre-match' } },
+      include: {
+        match: {
+          include: {
+            team1: { select: { id: true, name: true } },
+            team2: { select: { id: true, name: true } },
+            winner: { select: { id: true, name: true } },
+          },
+        },
+        evaluations: true,
+      },
+      orderBy: [{ matchId: 'asc' }, { generatedAt: 'asc' }],
+    });
+
+    const grouped = new Map<number, (typeof preds)>();
+    for (const p of preds) {
+      const cutoff = p.match.startDatetime ?? new Date(p.match.matchDate.getTime() + 24 * 60 * 60 * 1000);
+      if (p.generatedAt >= cutoff) continue;
+      const list = grouped.get(p.matchId) ?? [];
+      list.push(p);
+      grouped.set(p.matchId, list);
+    }
+
+    let pendingMatches = 0;
+    let resolvedMatches = 0;
+    let excludedMatches = 0;
+    let correctPredictions = 0;
+    let incorrectPredictions = 0;
+    const logLosses: number[] = [];
+    const briers: number[] = [];
+    const byFormatMap = new Map<string, { resolved: number; correct: number; logLosses: number[] }>();
+    const records: Array<Record<string, unknown>> = [];
+
+    for (const [matchId, list] of grouped.entries()) {
+      const orig = list[0];
+      const latest = list[list.length - 1];
+      const m = orig.match;
+      const evalRow = orig.evaluations[0];
+
+      let status = 'PENDING';
+      if (evalRow) {
+        if (evalRow.evaluationStatus === 'excluded_no_result') {
+          status = 'EXCLUDED_NO_RESULT';
+          excludedMatches += 1;
+        } else {
+          status = evalRow.correctOutcome ? 'CORRECT' : 'INCORRECT';
+          resolvedMatches += 1;
+          if (evalRow.correctOutcome) correctPredictions += 1;
+          else incorrectPredictions += 1;
+          logLosses.push(evalRow.logLoss);
+          briers.push(evalRow.brierScore);
+
+          const fb = m.format.toUpperCase().includes('T20') ? 'T20' : m.format.toUpperCase().includes('ODI') ? 'ODI' : 'TEST';
+          const bucket = byFormatMap.get(fb) ?? { resolved: 0, correct: 0, logLosses: [] };
+          bucket.resolved += 1;
+          if (evalRow.correctOutcome) bucket.correct += 1;
+          bucket.logLosses.push(evalRow.logLoss);
+          byFormatMap.set(fb, bucket);
+        }
+      } else {
+        pendingMatches += 1;
+      }
+
+      records.push({
+        matchId,
+        teams: `${m.team1.name} vs ${m.team2.name}`,
+        format: m.format,
+        scheduledDate: m.matchDate.toISOString().slice(0, 10),
+        originalPredictionId: orig.id,
+        originalModelVersion: orig.modelVersion,
+        originalGeneratedAt: orig.generatedAt,
+        originalProbabilities: [orig.teamAWinProbability, orig.teamBWinProbability],
+        latestPredictionId: latest.id,
+        latestProbabilities: [latest.teamAWinProbability, latest.teamBWinProbability],
+        status,
+        actualWinner: m.winner?.name ?? null,
+      });
+    }
+
+    const avg = (arr: number[]) => (arr.length > 0 ? Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(4)) : null);
+    const byFormat: Record<string, unknown> = {};
+    for (const [fmt, b] of byFormatMap.entries()) {
+      byFormat[fmt] = {
+        resolved: b.resolved,
+        correct: b.correct,
+        accuracyPct: b.resolved > 0 ? Number(((b.correct / b.resolved) * 100).toFixed(2)) : null,
+        logLoss: avg(b.logLosses),
+      };
+    }
+
+    return {
+      targetSampleCount: 100,
+      totalProspectiveMatches: grouped.size,
+      pendingMatches,
+      resolvedMatches,
+      excludedMatches,
+      correctPredictions,
+      incorrectPredictions,
+      accuracyPct: resolvedMatches > 0 ? Number(((correctPredictions / resolvedMatches) * 100).toFixed(2)) : null,
+      logLoss: avg(logLosses),
+      brierScore: avg(briers),
+      byFormat,
+      records: records.slice(0, 100),
+    };
+  }
+
+  async getLiveMatchWinProbability(matchId: number) {
+    const match = await this.prisma.match.findUnique({
+      where: { id: matchId },
+      include: {
+        team1: { select: { id: true, name: true } },
+        team2: { select: { id: true, name: true } },
+        innings: { orderBy: { inningsNumber: 'asc' } },
+      },
+    });
+    if (!match) throw new NotFoundException(`Match ${matchId} not found`);
+
+    const resultTypeUpper = (match.resultType ?? '').toUpperCase();
+    if (resultTypeUpper.includes('ABANDON') || resultTypeUpper.includes('NO RESULT')) {
+      return {
+        matchId,
+        isLiveModel: false,
+        status: 'ABANDONED',
+        reason: `Match result recorded as ${match.resultType}.`,
+      };
+    }
+
+    if (match.winnerId != null || match.lifecycleStatus === 'FINALIZED') {
+      return {
+        matchId,
+        isLiveModel: false,
+        status: 'COMPLETED',
+        reason: 'Match is already completed/finalized. Live in-play win probability applies only to active chases.',
+      };
+    }
+
+    const fmtUpper = (match.format ?? '').toUpperCase();
+    if (!fmtUpper.includes('T20')) {
+      return {
+        matchId,
+        isLiveModel: false,
+        status: 'FORMAT_NOT_SUPPORTED',
+        reason: `Dedicated live chasing model currently supports T20 only (match format: ${match.format}).`,
+      };
+    }
+
+    const inn1 = match.innings.find((i) => i.inningsNumber === 1);
+    const inn2 = match.innings.find((i) => i.inningsNumber === 2);
+    if (!inn1 || !inn2) {
+      if (!inn1 && match.lifecycleStatus === 'SCHEDULED' && !match.isLive) {
+        return {
+          matchId,
+          isLiveModel: false,
+          status: 'MATCH_NOT_STARTED',
+          reason: 'Match has not started yet; pre-match model applies.',
+        };
+      }
+      return {
+        matchId,
+        isLiveModel: false,
+        status: 'LIVE_DATA_UNAVAILABLE',
+        reason: !inn1
+          ? 'No live innings records stored for this match yet.'
+          : '2nd-innings chase has not started yet; pre-match model applies.',
+      };
+    }
+
+    const target = match.targetRuns ?? inn1.totalRuns + 1;
+    if (
+      target <= 0 ||
+      inn2.legalBalls < 0 ||
+      inn2.legalBalls > 120 ||
+      inn2.totalWickets < 0 ||
+      inn2.totalWickets > 10 ||
+      inn2.totalRuns < 0
+    ) {
+      return {
+        matchId,
+        isLiveModel: false,
+        status: 'INVALID_MATCH_STATE',
+        reason: 'Innings state is out of valid T20 bounds (overs 0..20, wickets 0..10, target > 0).',
+      };
+    }
+
+    const staleThresholdMs = 5 * 60 * 1000;
+    const isStaleLive =
+      match.isLive &&
+      match.providerUpdatedAt != null &&
+      Date.now() - match.providerUpdatedAt.getTime() > staleThresholdMs;
+    const battingTeam = inn2.battingTeamId === match.team1Id ? match.team1 : match.team2;
+    const bowlingTeam = inn2.battingTeamId === match.team1Id ? match.team2 : match.team1;
+
+    const scriptCandidates = [
+      path.resolve(process.cwd(), 'data-pipeline/predictions/predict_live_t20.py'),
+      path.resolve(process.cwd(), '../data-pipeline/predictions/predict_live_t20.py'),
+    ];
+    const scriptPath = scriptCandidates.find((p) => fs.existsSync(p));
+    if (!scriptPath) {
+      throw new ServiceUnavailableException('Live T20 scorer script predict_live_t20.py not found.');
+    }
+
+    const result = await new Promise<Record<string, unknown> | null>((resolve) => {
+      const child = spawn('python', [scriptPath], { stdio: ['pipe', 'pipe', 'pipe'] });
+      let out = '';
+      const timer = setTimeout(() => {
+        child.kill();
+        resolve(null);
+      }, 12000);
+      child.stdout.on('data', (d) => {
+        out += d.toString();
+      });
+      child.on('error', () => {
+        clearTimeout(timer);
+        resolve(null);
+      });
+      child.on('close', (code) => {
+        clearTimeout(timer);
+        if (code !== 0 || !out.trim()) return resolve(null);
+        try {
+          resolve(JSON.parse(out.trim()) as Record<string, unknown>);
+        } catch {
+          resolve(null);
+        }
+      });
+      child.stdin.write(
+        JSON.stringify({
+          target,
+          runs: inn2.totalRuns,
+          wickets: inn2.totalWickets,
+          legalBalls: inn2.legalBalls,
+        }),
+      );
+      child.stdin.end();
+    });
+
+    if (!result) {
+      throw new ServiceUnavailableException('Live T20 win-probability scorer failed or timed out.');
+    }
+
+    return {
+      matchId,
+      predictionType: isStaleLive ? 'STALE_LIVE_DATA' : 'LIVE_IN_PLAY',
+      status: isStaleLive ? 'STALE_LIVE_DATA' : 'LIVE_IN_PLAY',
+      isStale: isStaleLive,
+      chasingTeam: battingTeam,
+      defendingTeam: bowlingTeam,
+      scoreSummary: `${battingTeam.name} ${inn2.totalRuns}/${inn2.totalWickets} (${Math.floor(inn2.legalBalls / 6)}.${inn2.legalBalls % 6} ov) chasing ${target}`,
+      ...result,
+    };
+  }
+
+  getGptIntelligenceStatus() {
+    const rawEnabled = (process.env.OPENAI_FEATURE_ENABLED || 'false').trim().toLowerCase();
+    const featureEnabled = ['1', 'true', 'yes', 'on'].includes(rawEnabled);
+    const apiKeyConfigured = Boolean((process.env.OPENAI_API_KEY || '').trim());
+    const model = (process.env.OPENAI_MODEL || 'gpt-6.2-sol').trim() || 'gpt-6.2-sol';
+    const maxDailyBudgetUsd = Number(process.env.OPENAI_MAX_DAILY_BUDGET || '2.0');
+    const mode = !featureEnabled
+      ? 'disabled_by_flag'
+      : !apiKeyConfigured
+        ? 'disabled_no_key'
+        : 'live';
+
+    const repoRoot = path.resolve(process.cwd(), '..');
+    const readJsonSafe = (relPath: string): Record<string, unknown> | null => {
+      const fullPath = path.join(repoRoot, relPath);
+      if (!fs.existsSync(fullPath)) return null;
+      try {
+        return JSON.parse(fs.readFileSync(fullPath, 'utf-8')) as Record<string, unknown>;
+      } catch {
+        return null;
+      }
+    };
+
+    const ledger = readJsonSafe('data/reports/gpt_usage_ledger.json');
+    const enrichment = readJsonSafe('data/reports/task11_enrichment_registry.json');
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const days = (ledger?.days as Record<string, unknown>) || {};
+    const todayUsage = (days[todayKey] as Record<string, unknown>) || {
+      calls: 0,
+      cacheHits: 0,
+      errors: 0,
+      inputTokens: 0,
+      outputTokens: 0,
+      estimatedUsd: 0,
+    };
+
+    return {
+      provider: 'openai-responses-api',
+      mode,
+      featureEnabled,
+      apiKeyConfigured,
+      model,
+      supportedModels: ['gpt-6.3-astra', 'gpt-6.2-sol', 'gpt-6-luna'],
+      maxDailyBudgetUsd: Number.isFinite(maxDailyBudgetUsd) ? maxDailyBudgetUsd : 2.0,
+      todayUsage,
+      probabilityAuthority: 'ml-models-only (v18.0-elo-player-ml & live-t20-chase-v1)',
+      enrichmentBuckets: (enrichment?.enrichmentBuckets as Record<string, unknown>) || null,
+      reason:
+        mode === 'disabled_by_flag'
+          ? 'OPENAI_FEATURE_ENABLED is false (feature-flagged off). Existing ML models run normally.'
+          : mode === 'disabled_no_key'
+            ? 'Not configured (OPENAI_API_KEY missing). Existing ML models run normally.'
+            : `OpenAI Responses API enabled (${model}).`,
+    };
   }
 }

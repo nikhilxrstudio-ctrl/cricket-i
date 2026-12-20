@@ -1,102 +1,326 @@
 {
-  "generatedAt": "2026-12-19T06:28:13.871789+00:00",
+  "generatedAt": "2026-12-19T19:37:46.987701+00:00",
+  "modelVersion": "v18.0-elo-player-ml",
   "dataset": {
-    "totalDecidedMatches": 21874,
-    "trainMatches": 15311,
-    "testMatches": 6563,
+    "totalDecidedMatches": 21878,
+    "trainMatches": 15314,
+    "testMatches": 6564,
+    "featureCount": 47,
     "trainDateRange": [
       "2002-06-27",
       "2024-04-25"
     ],
     "testDateRange": [
       "2024-04-25",
-      "2026-12-17"
+      "2026-12-19"
     ]
   },
-  "bestModel": "logistic_regression",
+  "bestModel": "xgboost",
   "modelComparison": {
-    "historical_baseline": {
-      "accuracy": 0.6017,
-      "logLoss": 0.6716,
-      "brierScore": 0.238,
-      "ece": 0.0617,
-      "samples": 6563
+    "elo_baseline": {
+      "accuracy": 0.6237,
+      "precision": 0.6039,
+      "recall": 0.6155,
+      "f1Score": 0.6097,
+      "logLoss": 0.645,
+      "brierScore": 0.2272,
+      "ece": 0.0233,
+      "confusionMatrix": [
+        [
+          2165,
+          1265
+        ],
+        [
+          1205,
+          1929
+        ]
+      ],
+      "samples": 6564
+    },
+    "recent_form_baseline": {
+      "accuracy": 0.6016,
+      "precision": 0.5703,
+      "recall": 0.6713,
+      "f1Score": 0.6167,
+      "logLoss": 0.6603,
+      "brierScore": 0.2338,
+      "ece": 0.0268,
+      "confusionMatrix": [
+        [
+          1845,
+          1585
+        ],
+        [
+          1030,
+          2104
+        ]
+      ],
+      "samples": 6564
     },
     "logistic_regression": {
-      "accuracy": 0.6393,
-      "logLoss": 0.6336,
-      "brierScore": 0.2218,
-      "ece": 0.0239,
-      "samples": 6563
+      "accuracy": 0.6621,
+      "precision": 0.6493,
+      "recall": 0.6356,
+      "f1Score": 0.6424,
+      "logLoss": 0.6012,
+      "brierScore": 0.2081,
+      "ece": 0.0159,
+      "confusionMatrix": [
+        [
+          2354,
+          1076
+        ],
+        [
+          1142,
+          1992
+        ]
+      ],
+      "samples": 6564
     },
-    "gradient_boosting": {
-      "accuracy": 0.6371,
-      "logLoss": 0.6484,
-      "brierScore": 0.2281,
-      "ece": 0.0548,
-      "samples": 6563
-    },
-    "ensemble_lr_gb": {
-      "accuracy": 0.6392,
-      "logLoss": 0.6378,
-      "brierScore": 0.2234,
+    "random_forest": {
+      "accuracy": 0.6632,
+      "precision": 0.6482,
+      "recall": 0.6439,
+      "f1Score": 0.6461,
+      "logLoss": 0.6083,
+      "brierScore": 0.2109,
       "ece": 0.0418,
-      "samples": 6563
+      "confusionMatrix": [
+        [
+          2335,
+          1095
+        ],
+        [
+          1116,
+          2018
+        ]
+      ],
+      "samples": 6564
+    },
+    "hist_gradient_boosting": {
+      "accuracy": 0.6676,
+      "precision": 0.6548,
+      "recall": 0.6423,
+      "f1Score": 0.6485,
+      "logLoss": 0.592,
+      "brierScore": 0.2048,
+      "ece": 0.0142,
+      "confusionMatrix": [
+        [
+          2369,
+          1061
+        ],
+        [
+          1121,
+          2013
+        ]
+      ],
+      "samples": 6564
+    },
+    "xgboost": {
+      "accuracy": 0.6763,
+      "precision": 0.6616,
+      "recall": 0.6589,
+      "f1Score": 0.6603,
+      "logLoss": 0.5888,
+      "brierScore": 0.2032,
+      "ece": 0.0195,
+      "confusionMatrix": [
+        [
+          2374,
+          1056
+        ],
+        [
+          1069,
+          2065
+        ]
+      ],
+      "samples": 6564
+    },
+    "lightgbm": {
+      "accuracy": 0.6728,
+      "precision": 0.6571,
+      "recall": 0.6579,
+      "f1Score": 0.6575,
+      "logLoss": 0.5898,
+      "brierScore": 0.2038,
+      "ece": 0.0137,
+      "confusionMatrix": [
+        [
+          2354,
+          1076
+        ],
+        [
+          1072,
+          2062
+        ]
+      ],
+      "samples": 6564
+    },
+    "ensemble_lr_xgb_lgbm": {
+      "accuracy": 0.6744,
+      "precision": 0.6602,
+      "recall": 0.6554,
+      "f1Score": 0.6578,
+      "logLoss": 0.5894,
+      "brierScore": 0.2032,
+      "ece": 0.0205,
+      "confusionMatrix": [
+        [
+          2373,
+          1057
+        ],
+        [
+          1080,
+          2054
+        ]
+      ],
+      "samples": 6564
     }
   },
   "byFormatOutOfSample": {
     "T20": {
-      "accuracy": 0.6576,
-      "logLoss": 0.6213,
-      "brierScore": 0.2162,
-      "ece": 0.0381,
+      "accuracy": 0.6932,
+      "precision": 0.6836,
+      "recall": 0.6702,
+      "f1Score": 0.6768,
+      "logLoss": 0.5698,
+      "brierScore": 0.1952,
+      "ece": 0.0314,
+      "confusionMatrix": [
+        [
+          1824,
+          729
+        ],
+        [
+          775,
+          1575
+        ]
+      ],
       "samples": 4903
     },
     "ODI": {
-      "accuracy": 0.6058,
-      "logLoss": 0.664,
-      "brierScore": 0.2357,
-      "ece": 0.0496,
-      "samples": 1200
+      "accuracy": 0.627,
+      "precision": 0.5877,
+      "recall": 0.6511,
+      "f1Score": 0.6177,
+      "logLoss": 0.6389,
+      "brierScore": 0.2241,
+      "ece": 0.0406,
+      "confusionMatrix": [
+        [
+          391,
+          254
+        ],
+        [
+          194,
+          362
+        ]
+      ],
+      "samples": 1201
     },
     "TEST": {
-      "accuracy": 0.5326,
-      "logLoss": 0.6862,
-      "brierScore": 0.2464,
-      "ece": 0.0864,
+      "accuracy": 0.6239,
+      "precision": 0.6368,
+      "recall": 0.5614,
+      "f1Score": 0.5967,
+      "logLoss": 0.6606,
+      "brierScore": 0.234,
+      "ece": 0.0672,
+      "confusionMatrix": [
+        [
+          159,
+          73
+        ],
+        [
+          100,
+          128
+        ]
+      ],
       "samples": 460
     }
   },
-  "historicalWindowComparison": {
-    "last_1_year": {
-      "accuracy": 0.6348,
-      "logLoss": 0.6356,
-      "brierScore": 0.2227,
-      "ece": 0.0119,
-      "samples": 6563,
-      "trainSamples": 1950
+  "rollingChronologicalWindows": [
+    {
+      "trainEndDate": "2022-08-02",
+      "testDateRange": [
+        "2022-08-02",
+        "2024-04-25"
+      ],
+      "accuracy": 0.662,
+      "precision": 0.6437,
+      "recall": 0.6556,
+      "f1Score": 0.6496,
+      "logLoss": 0.6104,
+      "brierScore": 0.2116,
+      "ece": 0.0225,
+      "confusionMatrix": [
+        [
+          1144,
+          569
+        ],
+        [
+          540,
+          1028
+        ]
+      ],
+      "samples": 3281
     },
-    "last_3_years": {
-      "accuracy": 0.6451,
-      "logLoss": 0.6303,
-      "brierScore": 0.2204,
-      "ece": 0.018,
-      "samples": 6563,
-      "trainSamples": 5495
+    {
+      "trainEndDate": "2024-04-25",
+      "testDateRange": [
+        "2024-04-25",
+        "2025-08-23"
+      ],
+      "accuracy": 0.6748,
+      "precision": 0.6649,
+      "recall": 0.6502,
+      "f1Score": 0.6575,
+      "logLoss": 0.5918,
+      "brierScore": 0.2039,
+      "ece": 0.0268,
+      "confusionMatrix": [
+        [
+          1190,
+          516
+        ],
+        [
+          551,
+          1024
+        ]
+      ],
+      "samples": 3281
     },
-    "full_multi_year": {
-      "accuracy": 0.6396,
-      "logLoss": 0.6336,
-      "brierScore": 0.2218,
-      "ece": 0.024,
-      "samples": 6563,
-      "trainSamples": 15311
+    {
+      "trainEndDate": "2025-08-23",
+      "testDateRange": [
+        "2025-08-24",
+        "2026-12-18"
+      ],
+      "accuracy": 0.6754,
+      "precision": 0.6567,
+      "recall": 0.6622,
+      "f1Score": 0.6594,
+      "logLoss": 0.5891,
+      "brierScore": 0.2034,
+      "ece": 0.0275,
+      "confusionMatrix": [
+        [
+          1185,
+          539
+        ],
+        [
+          526,
+          1031
+        ]
+      ],
+      "samples": 3281
     }
-  },
+  ],
   "scoreRegressionMetrics": {
-    "mae": 38.16,
-    "rmse": 53.18,
-    "samples": 6558
+    "mae": 37.09,
+    "rmse": 51.89,
+    "samples": 6556
   },
-  "leakageCheck": "PASSED (strictly chronological 70/30 split; rolling features computed prior to each match)"
+  "leakageCheck": "PASSED (strictly chronological 70/30 split + rolling windows; Elo & player/team features computed strictly prior to each match)"
 }
