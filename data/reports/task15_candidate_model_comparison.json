@@ -1,0 +1,474 @@
+{
+  "generatedAt": "2026-12-20T19:36:58.055831+00:00",
+  "savedV18ChampionBaseline": {
+    "accuracy": 0.6759,
+    "precision": 0.6616,
+    "recall": 0.6584,
+    "f1Score": 0.66,
+    "logLoss": 0.589,
+    "brierScore": 0.2033,
+    "ece": 0.0192,
+    "confusionMatrix": [
+      [
+        2380,
+        1060
+      ],
+      [
+        1075,
+        2072
+      ]
+    ],
+    "samples": 6587
+  },
+  "testSamples": 6587,
+  "trainSamples": 15310,
+  "cutoff": "2024-04-25",
+  "candidates": {
+    "cand_v18_repro_xgb": {
+      "metrics": {
+        "accuracy": 0.6744,
+        "precision": 0.6618,
+        "recall": 0.6511,
+        "f1Score": 0.6564,
+        "logLoss": 0.59,
+        "brierScore": 0.2037,
+        "ece": 0.0145,
+        "confusionMatrix": [
+          [
+            2393,
+            1047
+          ],
+          [
+            1098,
+            2049
+          ]
+        ],
+        "samples": 6587
+      },
+      "pairedBootstrapVsSavedV18": {
+        "n": 6587,
+        "iterations": 400,
+        "accDiffMean": -0.0015,
+        "accDiffCI95": [
+          -0.0055,
+          0.0029
+        ],
+        "logLossDiffMean": 0.0009,
+        "logLossDiffCI95": [
+          -0.0,
+          0.0019
+        ],
+        "pCandAccBeatsBase": 0.245,
+        "pCandLogLossBetter": 0.0275
+      },
+      "artifactSha256": "b377080c48c6c42e23a76929dbc9fe193a02088c4c4679f65bed503be68f1f33",
+      "promotionGatePassed": false,
+      "meta": {
+        "algo": "xgboost",
+        "features": 47,
+        "n_estimators": 250,
+        "lr": 0.035
+      }
+    },
+    "cand_xgb_corrected_home": {
+      "metrics": {
+        "accuracy": 0.6736,
+        "precision": 0.6613,
+        "recall": 0.6495,
+        "f1Score": 0.6553,
+        "logLoss": 0.5901,
+        "brierScore": 0.2038,
+        "ece": 0.0165,
+        "confusionMatrix": [
+          [
+            2393,
+            1047
+          ],
+          [
+            1103,
+            2044
+          ]
+        ],
+        "samples": 6587
+      },
+      "pairedBootstrapVsSavedV18": {
+        "n": 6587,
+        "iterations": 400,
+        "accDiffMean": -0.0022,
+        "accDiffCI95": [
+          -0.0068,
+          0.0026
+        ],
+        "logLossDiffMean": 0.001,
+        "logLossDiffCI95": [
+          -0.0001,
+          0.0022
+        ],
+        "pCandAccBeatsBase": 0.19,
+        "pCandLogLossBetter": 0.0375
+      },
+      "artifactSha256": "4945dcdbc8f9da377ee6f17ee6eb1f1ca2d213f4cd4b78fef24d4a2e9a2989f6",
+      "promotionGatePassed": false,
+      "meta": {
+        "algo": "xgboost",
+        "features": 48,
+        "homeFeature": "national_team_country_corrected"
+      }
+    },
+    "cand_lgbm": {
+      "metrics": {
+        "accuracy": 0.6734,
+        "precision": 0.6592,
+        "recall": 0.6552,
+        "f1Score": 0.6572,
+        "logLoss": 0.5907,
+        "brierScore": 0.2042,
+        "ece": 0.0102,
+        "confusionMatrix": [
+          [
+            2374,
+            1066
+          ],
+          [
+            1085,
+            2062
+          ]
+        ],
+        "samples": 6587
+      },
+      "pairedBootstrapVsSavedV18": {
+        "n": 6587,
+        "iterations": 400,
+        "accDiffMean": -0.0023,
+        "accDiffCI95": [
+          -0.0078,
+          0.0035
+        ],
+        "logLossDiffMean": 0.0016,
+        "logLossDiffCI95": [
+          -0.0,
+          0.0033
+        ],
+        "pCandAccBeatsBase": 0.235,
+        "pCandLogLossBetter": 0.03
+      },
+      "artifactSha256": "0cdaa1d5494d5d13f75e89a6f37a40f00adbf0f812a73d38ec774a9f0c43936b",
+      "promotionGatePassed": false,
+      "meta": {
+        "algo": "lightgbm",
+        "features": 47
+      }
+    },
+    "cand_hist_gb": {
+      "metrics": {
+        "accuracy": 0.6697,
+        "precision": 0.6549,
+        "recall": 0.6524,
+        "f1Score": 0.6536,
+        "logLoss": 0.5942,
+        "brierScore": 0.2055,
+        "ece": 0.0145,
+        "confusionMatrix": [
+          [
+            2358,
+            1082
+          ],
+          [
+            1094,
+            2053
+          ]
+        ],
+        "samples": 6587
+      },
+      "pairedBootstrapVsSavedV18": {
+        "n": 6587,
+        "iterations": 400,
+        "accDiffMean": -0.0061,
+        "accDiffCI95": [
+          -0.0126,
+          0.0006
+        ],
+        "logLossDiffMean": 0.0051,
+        "logLossDiffCI95": [
+          0.0032,
+          0.0072
+        ],
+        "pCandAccBeatsBase": 0.035,
+        "pCandLogLossBetter": 0.0
+      },
+      "artifactSha256": "2c0f6b14f01acd410dbc429ff5fcbc6ef55f75ff73c5c9e4b228b6ee69bd60a7",
+      "promotionGatePassed": false,
+      "meta": {
+        "algo": "hist_gradient_boosting",
+        "features": 47
+      }
+    },
+    "cand_logreg": {
+      "metrics": {
+        "accuracy": 0.6607,
+        "precision": 0.648,
+        "recall": 0.6346,
+        "f1Score": 0.6412,
+        "logLoss": 0.6015,
+        "brierScore": 0.2083,
+        "ece": 0.0162,
+        "confusionMatrix": [
+          [
+            2355,
+            1085
+          ],
+          [
+            1150,
+            1997
+          ]
+        ],
+        "samples": 6587
+      },
+      "pairedBootstrapVsSavedV18": {
+        "n": 6587,
+        "iterations": 400,
+        "accDiffMean": -0.0153,
+        "accDiffCI95": [
+          -0.0237,
+          -0.0074
+        ],
+        "logLossDiffMean": 0.0125,
+        "logLossDiffCI95": [
+          0.0089,
+          0.0171
+        ],
+        "pCandAccBeatsBase": 0.0,
+        "pCandLogLossBetter": 0.0
+      },
+      "artifactSha256": "9332c9b6d184c3c86f09f833b1fc1e2eba72114073edf077c9a7fd161bcabc98",
+      "promotionGatePassed": false,
+      "meta": {
+        "algo": "logistic_regression",
+        "features": 47
+      }
+    },
+    "cand_rf": {
+      "metrics": {
+        "accuracy": 0.6663,
+        "precision": 0.6534,
+        "recall": 0.6422,
+        "f1Score": 0.6478,
+        "logLoss": 0.6067,
+        "brierScore": 0.2103,
+        "ece": 0.0442,
+        "confusionMatrix": [
+          [
+            2368,
+            1072
+          ],
+          [
+            1126,
+            2021
+          ]
+        ],
+        "samples": 6587
+      },
+      "pairedBootstrapVsSavedV18": {
+        "n": 6587,
+        "iterations": 400,
+        "accDiffMean": -0.0095,
+        "accDiffCI95": [
+          -0.0178,
+          -0.0012
+        ],
+        "logLossDiffMean": 0.0176,
+        "logLossDiffCI95": [
+          0.0131,
+          0.0216
+        ],
+        "pCandAccBeatsBase": 0.015,
+        "pCandLogLossBetter": 0.0
+      },
+      "artifactSha256": "5cff3e90a9998b61107362c4fe84aea547373569fc130227721a7c887023d3e2",
+      "promotionGatePassed": false,
+      "meta": {
+        "algo": "random_forest",
+        "features": 47
+      }
+    },
+    "cand_extra_trees": {
+      "metrics": {
+        "accuracy": 0.6612,
+        "precision": 0.6438,
+        "recall": 0.6508,
+        "f1Score": 0.6473,
+        "logLoss": 0.6221,
+        "brierScore": 0.2165,
+        "ece": 0.0649,
+        "confusionMatrix": [
+          [
+            2307,
+            1133
+          ],
+          [
+            1099,
+            2048
+          ]
+        ],
+        "samples": 6587
+      },
+      "pairedBootstrapVsSavedV18": {
+        "n": 6587,
+        "iterations": 400,
+        "accDiffMean": -0.0148,
+        "accDiffCI95": [
+          -0.0235,
+          -0.0041
+        ],
+        "logLossDiffMean": 0.033,
+        "logLossDiffCI95": [
+          0.0274,
+          0.0379
+        ],
+        "pCandAccBeatsBase": 0.0025,
+        "pCandLogLossBetter": 0.0
+      },
+      "artifactSha256": "b1569387a354a7b5fea6f592e8e4b2dcc8822c79dcc24d899f4c7e32abadd465",
+      "promotionGatePassed": false,
+      "meta": {
+        "algo": "extra_trees",
+        "features": 47
+      }
+    },
+    "cand_calibrated_platt": {
+      "metrics": {
+        "accuracy": 0.6756,
+        "precision": 0.6809,
+        "recall": 0.6041,
+        "f1Score": 0.6402,
+        "logLoss": 0.5943,
+        "brierScore": 0.2047,
+        "ece": 0.0265,
+        "confusionMatrix": [
+          [
+            2549,
+            891
+          ],
+          [
+            1246,
+            1901
+          ]
+        ],
+        "samples": 6587
+      },
+      "pairedBootstrapVsSavedV18": {
+        "n": 6587,
+        "iterations": 400,
+        "accDiffMean": -0.0002,
+        "accDiffCI95": [
+          -0.0058,
+          0.005
+        ],
+        "logLossDiffMean": 0.0052,
+        "logLossDiffCI95": [
+          0.0035,
+          0.0068
+        ],
+        "pCandAccBeatsBase": 0.4525,
+        "pCandLogLossBetter": 0.0
+      },
+      "artifactSha256": "960fbd13c2c0a63f0a17131fe9a3f9e461fae975b9411125d77a07b95da86dc3",
+      "promotionGatePassed": false,
+      "meta": {
+        "algo": "xgboost+platt_on_val",
+        "valCutoff": "2023-01-01"
+      }
+    },
+    "cand_calibrated_isotonic": {
+      "metrics": {
+        "accuracy": 0.6757,
+        "precision": 0.6876,
+        "recall": 0.5888,
+        "f1Score": 0.6344,
+        "logLoss": 0.592,
+        "brierScore": 0.2043,
+        "ece": 0.0173,
+        "confusionMatrix": [
+          [
+            2598,
+            842
+          ],
+          [
+            1294,
+            1853
+          ]
+        ],
+        "samples": 6587
+      },
+      "pairedBootstrapVsSavedV18": {
+        "n": 6587,
+        "iterations": 400,
+        "accDiffMean": -0.0,
+        "accDiffCI95": [
+          -0.0062,
+          0.007
+        ],
+        "logLossDiffMean": 0.0028,
+        "logLossDiffCI95": [
+          -0.0002,
+          0.0073
+        ],
+        "pCandAccBeatsBase": 0.49,
+        "pCandLogLossBetter": 0.0425
+      },
+      "artifactSha256": "c83a176c4642e9ecc4530a392414e83fb91b30695786a574afcfcb80685074b7",
+      "promotionGatePassed": false,
+      "meta": {
+        "algo": "xgboost+isotonic_on_val",
+        "valCutoff": "2023-01-01"
+      }
+    },
+    "cand_calibrated_ensemble": {
+      "metrics": {
+        "accuracy": 0.6751,
+        "precision": 0.6616,
+        "recall": 0.6549,
+        "f1Score": 0.6583,
+        "logLoss": 0.5893,
+        "brierScore": 0.2034,
+        "ece": 0.0174,
+        "confusionMatrix": [
+          [
+            2386,
+            1054
+          ],
+          [
+            1086,
+            2061
+          ]
+        ],
+        "samples": 6587
+      },
+      "pairedBootstrapVsSavedV18": {
+        "n": 6587,
+        "iterations": 400,
+        "accDiffMean": -0.0006,
+        "accDiffCI95": [
+          -0.0052,
+          0.0038
+        ],
+        "logLossDiffMean": 0.0003,
+        "logLossDiffCI95": [
+          -0.0007,
+          0.0013
+        ],
+        "pCandAccBeatsBase": 0.38,
+        "pCandLogLossBetter": 0.3075
+      },
+      "artifactSha256": null,
+      "promotionGatePassed": false,
+      "meta": {
+        "algo": "blend_xgb45_lgbm40_lr15",
+        "features": 47
+      }
+    }
+  },
+  "geminiFeatureCandidateStatus": "BLOCKED_INSUFFICIENT_DATA",
+  "anyCandidatePassedPromotionGate": false,
+  "decision": "RETAIN v18.0-elo-player-ml as champion (no candidate cleared the predefined no-regression gate)."
+}

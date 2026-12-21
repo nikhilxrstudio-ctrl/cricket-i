@@ -1,0 +1,280 @@
+{
+  "generatedAt": "2026-12-20T19:57:42.294665+00:00",
+  "cutoff": "2024-04-25",
+  "testSamples": 6587,
+  "target80PctReachedOverall": false,
+  "savedV18": {
+    "accuracy": 0.6759,
+    "precision": 0.6616,
+    "recall": 0.6584,
+    "f1Score": 0.66,
+    "logLoss": 0.589,
+    "brierScore": 0.2033,
+    "ece": 0.0192,
+    "confusionMatrix": [
+      [
+        2380,
+        1060
+      ],
+      [
+        1075,
+        2072
+      ]
+    ],
+    "samples": 6587
+  },
+  "task16RealHomeXgb": {
+    "accuracy": 0.6772,
+    "precision": 0.6662,
+    "recall": 0.6501,
+    "f1Score": 0.6581,
+    "logLoss": 0.5883,
+    "brierScore": 0.203,
+    "ece": 0.0192,
+    "confusionMatrix": [
+      [
+        2415,
+        1025
+      ],
+      [
+        1101,
+        2046
+      ]
+    ],
+    "samples": 6587
+  },
+  "task17LgbmRealHome": {
+    "accuracy": 0.6766,
+    "precision": 0.6648,
+    "recall": 0.6517,
+    "f1Score": 0.6582,
+    "logLoss": 0.5893,
+    "brierScore": 0.2036,
+    "ece": 0.0135,
+    "confusionMatrix": [
+      [
+        2406,
+        1034
+      ],
+      [
+        1096,
+        2051
+      ]
+    ],
+    "samples": 6587
+  },
+  "task17EnsembleRealHome": {
+    "metrics": {
+      "accuracy": 0.6769,
+      "precision": 0.6663,
+      "recall": 0.6486,
+      "f1Score": 0.6573,
+      "logLoss": 0.5878,
+      "brierScore": 0.2028,
+      "ece": 0.0178,
+      "confusionMatrix": [
+        [
+          2418,
+          1022
+        ],
+        [
+          1106,
+          2041
+        ]
+      ],
+      "samples": 6587
+    },
+    "pairedBootstrapVsV18": {
+      "n": 6587,
+      "iterations": 500,
+      "accDiffMean": 0.0009,
+      "accDiffCI95": [
+        -0.0048,
+        0.0067
+      ],
+      "logLossDiffMean": -0.0012,
+      "logLossDiffCI95": [
+        -0.0029,
+        0.0005
+      ],
+      "pBBeatsAAcc": 0.634,
+      "pBBetterLL": 0.894
+    },
+    "artifactSha256": "7ee5ba448c2015cb7ae731dd69ffae84ae5b4e2db2bcfdda0076abec40df701c"
+  },
+  "confidenceRangeSlices": [
+    {
+      "minConfidence": 0.5,
+      "matches": 6587,
+      "coveragePct": 100.0,
+      "accuracyPct": 67.69
+    },
+    {
+      "minConfidence": 0.55,
+      "matches": 5278,
+      "coveragePct": 80.13,
+      "accuracyPct": 71.45
+    },
+    {
+      "minConfidence": 0.6,
+      "matches": 4074,
+      "coveragePct": 61.85,
+      "accuracyPct": 75.26
+    },
+    {
+      "minConfidence": 0.65,
+      "matches": 3005,
+      "coveragePct": 45.62,
+      "accuracyPct": 78.77
+    },
+    {
+      "minConfidence": 0.7,
+      "matches": 2178,
+      "coveragePct": 33.07,
+      "accuracyPct": 82.55
+    },
+    {
+      "minConfidence": 0.75,
+      "matches": 1498,
+      "coveragePct": 22.74,
+      "accuracyPct": 86.98
+    },
+    {
+      "minConfidence": 0.8,
+      "matches": 959,
+      "coveragePct": 14.56,
+      "accuracyPct": 91.76
+    }
+  ],
+  "byFormat": {
+    "T20": {
+      "samples": 4919,
+      "savedV18": {
+        "accuracy": 0.6928,
+        "precision": 0.6838,
+        "recall": 0.6696,
+        "f1Score": 0.6767,
+        "logLoss": 0.5701,
+        "brierScore": 0.1954,
+        "ece": 0.0313,
+        "confusionMatrix": [
+          [
+            1827,
+            731
+          ],
+          [
+            780,
+            1581
+          ]
+        ],
+        "samples": 4919
+      },
+      "ensemble": {
+        "accuracy": 0.693,
+        "precision": 0.6862,
+        "recall": 0.6641,
+        "f1Score": 0.675,
+        "logLoss": 0.5704,
+        "brierScore": 0.1954,
+        "ece": 0.0272,
+        "confusionMatrix": [
+          [
+            1841,
+            717
+          ],
+          [
+            793,
+            1568
+          ]
+        ],
+        "samples": 4919
+      }
+    },
+    "ODI": {
+      "samples": 1206,
+      "savedV18": {
+        "accuracy": 0.6269,
+        "precision": 0.5874,
+        "recall": 0.6505,
+        "f1Score": 0.6173,
+        "logLoss": 0.6387,
+        "brierScore": 0.224,
+        "ece": 0.0404,
+        "confusionMatrix": [
+          [
+            393,
+            255
+          ],
+          [
+            195,
+            363
+          ]
+        ],
+        "samples": 1206
+      },
+      "ensemble": {
+        "accuracy": 0.6393,
+        "precision": 0.6059,
+        "recall": 0.6308,
+        "f1Score": 0.6181,
+        "logLoss": 0.6291,
+        "brierScore": 0.22,
+        "ece": 0.0313,
+        "confusionMatrix": [
+          [
+            419,
+            229
+          ],
+          [
+            206,
+            352
+          ]
+        ],
+        "samples": 1206
+      }
+    },
+    "Test": {
+      "samples": 462,
+      "savedV18": {
+        "accuracy": 0.6234,
+        "precision": 0.6337,
+        "recall": 0.5614,
+        "f1Score": 0.5953,
+        "logLoss": 0.661,
+        "brierScore": 0.2341,
+        "ece": 0.0673,
+        "confusionMatrix": [
+          [
+            160,
+            74
+          ],
+          [
+            100,
+            128
+          ]
+        ],
+        "samples": 462
+      },
+      "ensemble": {
+        "accuracy": 0.6039,
+        "precision": 0.6142,
+        "recall": 0.5307,
+        "f1Score": 0.5694,
+        "logLoss": 0.6655,
+        "brierScore": 0.2363,
+        "ece": 0.0617,
+        "confusionMatrix": [
+          [
+            158,
+            76
+          ],
+          [
+            107,
+            121
+          ]
+        ],
+        "samples": 462
+      }
+    }
+  }
+}

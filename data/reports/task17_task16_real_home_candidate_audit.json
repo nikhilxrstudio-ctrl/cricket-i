@@ -1,0 +1,153 @@
+{
+  "generatedAt": "2026-12-20T19:57:39.693674+00:00",
+  "savedV18Sha256": "d09cdd7967e752b89ee3f168edbf86c32f327cf938e454d29713ec051dd3610a",
+  "realHomeCandidateSha256": "82ee5c7a5f4a19eba440b9c50b3b60250b633293731736fbf7d3239530ecb506",
+  "testSamples": 6587,
+  "savedV18Metrics": {
+    "accuracy": 0.6759,
+    "precision": 0.6616,
+    "recall": 0.6584,
+    "f1Score": 0.66,
+    "logLoss": 0.589,
+    "brierScore": 0.2033,
+    "ece": 0.0192,
+    "confusionMatrix": [
+      [
+        2380,
+        1060
+      ],
+      [
+        1075,
+        2072
+      ]
+    ],
+    "samples": 6587
+  },
+  "realHomeCandidateMetrics": {
+    "accuracy": 0.6772,
+    "precision": 0.6662,
+    "recall": 0.6501,
+    "f1Score": 0.6581,
+    "logLoss": 0.5883,
+    "brierScore": 0.203,
+    "ece": 0.0192,
+    "confusionMatrix": [
+      [
+        2415,
+        1025
+      ],
+      [
+        1101,
+        2046
+      ]
+    ],
+    "samples": 6587
+  },
+  "pairedBootstrapRealHomeVsV18": {
+    "n": 6587,
+    "iterations": 500,
+    "accDiffMean": 0.0013,
+    "accDiffCI95": [
+      -0.0036,
+      0.0068
+    ],
+    "logLossDiffMean": -0.0007,
+    "logLossDiffCI95": [
+      -0.0022,
+      0.0008
+    ],
+    "pBBeatsAAcc": 0.682,
+    "pBBetterLL": 0.798
+  },
+  "predictionAgreementPct": 95.5518,
+  "changedClassifications": 293,
+  "geographicSlices": {
+    "homeKnownMatches": {
+      "count": 1714,
+      "savedV18": {
+        "accuracy": 0.6517,
+        "precision": 0.625,
+        "recall": 0.6687,
+        "f1Score": 0.6461,
+        "logLoss": 0.6143,
+        "brierScore": 0.214,
+        "ece": 0.0245,
+        "confusionMatrix": [
+          [
+            572,
+            327
+          ],
+          [
+            270,
+            545
+          ]
+        ],
+        "samples": 1714
+      },
+      "realHomeCand": {
+        "accuracy": 0.6564,
+        "precision": 0.6342,
+        "recall": 0.6552,
+        "f1Score": 0.6445,
+        "logLoss": 0.6088,
+        "brierScore": 0.2117,
+        "ece": 0.0235,
+        "confusionMatrix": [
+          [
+            591,
+            308
+          ],
+          [
+            281,
+            534
+          ]
+        ],
+        "samples": 1714
+      }
+    },
+    "homeUnknownOrNeutralMatches": {
+      "count": 4873,
+      "savedV18": {
+        "accuracy": 0.6844,
+        "precision": 0.6757,
+        "recall": 0.6548,
+        "f1Score": 0.6651,
+        "logLoss": 0.5801,
+        "brierScore": 0.1996,
+        "ece": 0.0208,
+        "confusionMatrix": [
+          [
+            1808,
+            733
+          ],
+          [
+            805,
+            1527
+          ]
+        ],
+        "samples": 4873
+      },
+      "realHomeCand": {
+        "accuracy": 0.6846,
+        "precision": 0.6783,
+        "recall": 0.6484,
+        "f1Score": 0.663,
+        "logLoss": 0.5811,
+        "brierScore": 0.2,
+        "ece": 0.0193,
+        "confusionMatrix": [
+          [
+            1824,
+            717
+          ],
+          [
+            820,
+            1512
+          ]
+        ],
+        "samples": 4873
+      }
+    }
+  },
+  "promotionVerdict": "INCONCLUSIVE_RETAIN_V18"
+}

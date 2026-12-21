@@ -1,0 +1,17 @@
+{
+  "generatedAt": "2026-12-20T18:44:00.326909+00:00",
+  "modelVersionAudited": "v18.0-elo-player-ml",
+  "gptMode": "disabled_by_flag",
+  "gptModel": "gpt-6.2-sol",
+  "gptReason": "OPENAI_FEATURE_ENABLED is false (feature-flagged off). Existing ML models run normally.",
+  "resolvedSummary": {
+    "hasEvaluationCorrectCol": true,
+    "resolvedV18Predictions": 0,
+    "correctV18Predictions": 0,
+    "incorrectV18Predictions": 0,
+    "accuracyPct": null,
+    "topConfidentErrors": []
+  },
+  "gptAnalyses": [],
+  "note": "Verified facts come directly from PostgreSQL. No GPT hypotheses were fabricated when GPT is disabled or unconfigured."
+}

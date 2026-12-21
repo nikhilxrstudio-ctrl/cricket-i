@@ -1,0 +1,79 @@
+{
+  "generatedAt": "2026-12-20T19:36:52.587720+00:00",
+  "libraryVersions": {
+    "xgboost": "3.4.1",
+    "lightgbm": "4.7.0",
+    "sklearn": "1.10.0"
+  },
+  "reproducibilityHashes": {
+    "trainMatchIdsSha256": "b4f186a5145aea0652fe98520a35f07151945c6f0ca13bab2cd080fbd4bc5595",
+    "testMatchIdsSha256": "5c184c3939452104e996b77e0a51f1647a23fa570b9f8451d48a57fe68ef021e",
+    "testLabelsSha256": "e5d3b920844df69541b632919c625eab8f72ab6f25b67637eddc81d4a0378dba",
+    "featureSchemaSha256": "9578966eac653a34a1275735bc5d6b47948e7aa83caf89c1e28966d8c7ab11a0"
+  },
+  "split": {
+    "cutoff": "2024-04-25",
+    "trainSamples": 15310,
+    "testSamples": 6587
+  },
+  "evaluations": {
+    "task10_reported_v18": {
+      "accuracy": 0.6744,
+      "logLoss": 0.59,
+      "brierScore": 0.2037,
+      "ece": 0.0145
+    },
+    "saved_v18_artifact_rescored": {
+      "accuracy": 0.6759,
+      "precision": 0.6616,
+      "recall": 0.6584,
+      "f1Score": 0.66,
+      "logLoss": 0.589,
+      "brierScore": 0.2033,
+      "ece": 0.0192,
+      "confusionMatrix": [
+        [
+          2380,
+          1060
+        ],
+        [
+          1075,
+          2072
+        ]
+      ],
+      "samples": 6587
+    },
+    "reproduced_xgb_250_0035": {
+      "accuracy": 0.6744,
+      "precision": 0.6618,
+      "recall": 0.6511,
+      "f1Score": 0.6564,
+      "logLoss": 0.59,
+      "brierScore": 0.2037,
+      "ece": 0.0145,
+      "confusionMatrix": [
+        [
+          2393,
+          1047
+        ],
+        [
+          1098,
+          2049
+        ]
+      ],
+      "samples": 6587
+    },
+    "task13_candidate_a_260_004": {
+      "accuracy": 0.6706,
+      "logLoss": 0.5891,
+      "brierScore": 0.2035,
+      "ece": 0.0141
+    }
+  },
+  "savedVsReproAgreementPct": 96.5994,
+  "explanation": {
+    "saved_vs_task10": "Saved v18 artifact was trained on 15,314 matches (250 trees, lr=0.035) and scores 67.59% on today's 6,587 test set; Task 10 trained a fresh model on 15,310 matches reporting 67.44% (small 4-match split boundary shift from newly finalized matches).",
+    "saved_vs_task13": "Task 13 refit used n_estimators=260, learning_rate=0.04 instead of 250 / 0.035, causing 255 changed classifications (96.13% agreement, 67.06% vs 67.59%).",
+    "status": "RECONCILED"
+  }
+}

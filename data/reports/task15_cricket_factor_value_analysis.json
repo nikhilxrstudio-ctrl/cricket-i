@@ -1,0 +1,476 @@
+{
+  "generatedAt": "2026-12-20T19:36:52.671074+00:00",
+  "totalFeatures": 47,
+  "factors": [
+    {
+      "feature": "elo_win_prob",
+      "index": 3,
+      "missingPct": 0.0,
+      "mean": 0.5003,
+      "std": 0.1393,
+      "isConstant": false,
+      "targetPearsonCorr": 0.2677,
+      "xgbGainImportance": 61.376
+    },
+    {
+      "feature": "squad_strength_diff",
+      "index": 33,
+      "missingPct": 0.0,
+      "mean": -0.0421,
+      "std": 6.2045,
+      "isConstant": false,
+      "targetPearsonCorr": 0.2427,
+      "xgbGainImportance": 46.8552
+    },
+    {
+      "feature": "elo_diff",
+      "index": 2,
+      "missingPct": 0.0,
+      "mean": 0.2682,
+      "std": 108.4296,
+      "isConstant": false,
+      "targetPearsonCorr": 0.2671,
+      "xgbGainImportance": 44.4416
+    },
+    {
+      "feature": "h2h_t1_rate_shrunk",
+      "index": 22,
+      "missingPct": 0.0,
+      "mean": 0.5022,
+      "std": 0.1662,
+      "isConstant": false,
+      "targetPearsonCorr": 0.2248,
+      "xgbGainImportance": 19.5171
+    },
+    {
+      "feature": "t2_squad_exp",
+      "index": 39,
+      "missingPct": 0.0,
+      "mean": 26.1843,
+      "std": 13.764,
+      "isConstant": false,
+      "targetPearsonCorr": -0.0867,
+      "xgbGainImportance": 16.3583
+    },
+    {
+      "feature": "t1_squad_exp",
+      "index": 38,
+      "missingPct": 0.0,
+      "mean": 26.2016,
+      "std": 13.7288,
+      "isConstant": false,
+      "targetPearsonCorr": 0.089,
+      "xgbGainImportance": 14.8528
+    },
+    {
+      "feature": "t2_squad_bowl_strength",
+      "index": 32,
+      "missingPct": 0.0,
+      "mean": 0.6877,
+      "std": 0.3141,
+      "isConstant": false,
+      "targetPearsonCorr": -0.0831,
+      "xgbGainImportance": 14.4148
+    },
+    {
+      "feature": "t1_avg_runs_10",
+      "index": 11,
+      "missingPct": 0.0,
+      "mean": 174.0513,
+      "std": 62.2077,
+      "isConstant": false,
+      "targetPearsonCorr": 0.0705,
+      "xgbGainImportance": 12.9718
+    },
+    {
+      "feature": "t1_recent_matches",
+      "index": 40,
+      "missingPct": 0.0,
+      "mean": 23.4602,
+      "std": 9.8258,
+      "isConstant": false,
+      "targetPearsonCorr": 0.0812,
+      "xgbGainImportance": 12.2476
+    },
+    {
+      "feature": "t1_squad_bowl_strength",
+      "index": 31,
+      "missingPct": 0.0,
+      "mean": 0.6793,
+      "std": 0.3165,
+      "isConstant": false,
+      "targetPearsonCorr": 0.0807,
+      "xgbGainImportance": 11.7871
+    },
+    {
+      "feature": "t2_recent_matches",
+      "index": 41,
+      "missingPct": 0.0,
+      "mean": 23.3882,
+      "std": 9.8939,
+      "isConstant": false,
+      "targetPearsonCorr": -0.0227,
+      "xgbGainImportance": 11.4163
+    },
+    {
+      "feature": "t1_elo",
+      "index": 0,
+      "missingPct": 0.0,
+      "mean": 1521.9174,
+      "std": 89.8813,
+      "isConstant": false,
+      "targetPearsonCorr": 0.1786,
+      "xgbGainImportance": 11.4152
+    },
+    {
+      "feature": "t2_squad_bat_strength",
+      "index": 30,
+      "missingPct": 0.0,
+      "mean": 17.2171,
+      "std": 9.3192,
+      "isConstant": false,
+      "targetPearsonCorr": 0.0033,
+      "xgbGainImportance": 10.9449
+    },
+    {
+      "feature": "avg_runs_diff_10",
+      "index": 13,
+      "missingPct": 0.0,
+      "mean": 0.5032,
+      "std": 34.2839,
+      "isConstant": false,
+      "targetPearsonCorr": 0.1641,
+      "xgbGainImportance": 9.8072
+    },
+    {
+      "feature": "t2_rest_days",
+      "index": 43,
+      "missingPct": 0.0,
+      "mean": 8.8522,
+      "std": 10.6545,
+      "isConstant": false,
+      "targetPearsonCorr": 0.0086,
+      "xgbGainImportance": 9.373
+    },
+    {
+      "feature": "t2_win_rate_3",
+      "index": 7,
+      "missingPct": 0.0,
+      "mean": 0.4974,
+      "std": 0.3193,
+      "isConstant": false,
+      "targetPearsonCorr": -0.1413,
+      "xgbGainImportance": 8.8932
+    },
+    {
+      "feature": "t1_top3_econ",
+      "index": 36,
+      "missingPct": 0.0,
+      "mean": 5.7491,
+      "std": 1.6444,
+      "isConstant": false,
+      "targetPearsonCorr": -0.0603,
+      "xgbGainImportance": 8.7222
+    },
+    {
+      "feature": "t2_top3_bat",
+      "index": 35,
+      "missingPct": 0.0,
+      "mean": 31.9929,
+      "std": 15.2598,
+      "isConstant": false,
+      "targetPearsonCorr": 0.0013,
+      "xgbGainImportance": 8.6955
+    },
+    {
+      "feature": "t1_avg_conceded_10",
+      "index": 14,
+      "missingPct": 0.0,
+      "mean": 174.0,
+      "std": 61.7383,
+      "isConstant": false,
+      "targetPearsonCorr": 0.0026,
+      "xgbGainImportance": 8.4611
+    },
+    {
+      "feature": "t2_avg_runs_10",
+      "index": 12,
+      "missingPct": 0.0,
+      "mean": 173.5481,
+      "std": 62.1134,
+      "isConstant": false,
+      "targetPearsonCorr": -0.02,
+      "xgbGainImportance": 8.2131
+    },
+    {
+      "feature": "t2_avg_conceded_10",
+      "index": 15,
+      "missingPct": 0.0,
+      "mean": 173.7072,
+      "std": 61.1767,
+      "isConstant": false,
+      "targetPearsonCorr": 0.0401,
+      "xgbGainImportance": 8.1751
+    },
+    {
+      "feature": "t1_win_rate_3",
+      "index": 4,
+      "missingPct": 0.0,
+      "mean": 0.5059,
+      "std": 0.3227,
+      "isConstant": false,
+      "targetPearsonCorr": 0.1452,
+      "xgbGainImportance": 8.1727
+    },
+    {
+      "feature": "t1_win_rate_10",
+      "index": 6,
+      "missingPct": 0.0,
+      "mean": 0.5005,
+      "std": 0.2229,
+      "isConstant": false,
+      "targetPearsonCorr": 0.1558,
+      "xgbGainImportance": 7.8798
+    },
+    {
+      "feature": "t2_net_runs_10",
+      "index": 17,
+      "missingPct": 0.0,
+      "mean": -0.1592,
+      "std": 33.0321,
+      "isConstant": false,
+      "targetPearsonCorr": -0.1119,
+      "xgbGainImportance": 7.7069
+    },
+    {
+      "feature": "t1_top3_bat",
+      "index": 34,
+      "missingPct": 0.0,
+      "mean": 32.2533,
+      "std": 15.0868,
+      "isConstant": false,
+      "targetPearsonCorr": 0.0643,
+      "xgbGainImportance": 7.6074
+    },
+    {
+      "feature": "t2_chase_wr",
+      "index": 21,
+      "missingPct": 0.0,
+      "mean": 0.5197,
+      "std": 0.1478,
+      "isConstant": false,
+      "targetPearsonCorr": -0.1501,
+      "xgbGainImportance": 7.5035
+    },
+    {
+      "feature": "t2_top3_econ",
+      "index": 37,
+      "missingPct": 0.0,
+      "mean": 5.7477,
+      "std": 1.6387,
+      "isConstant": false,
+      "targetPearsonCorr": -0.0062,
+      "xgbGainImportance": 7.4005
+    },
+    {
+      "feature": "t1_chase_wr",
+      "index": 19,
+      "missingPct": 0.0,
+      "mean": 0.5146,
+      "std": 0.1493,
+      "isConstant": false,
+      "targetPearsonCorr": 0.1477,
+      "xgbGainImportance": 7.3255
+    },
+    {
+      "feature": "t1_net_runs_10",
+      "index": 16,
+      "missingPct": 0.0,
+      "mean": 0.0513,
+      "std": 33.8334,
+      "isConstant": false,
+      "targetPearsonCorr": 0.1249,
+      "xgbGainImportance": 7.3005
+    },
+    {
+      "feature": "win_rate_diff_10",
+      "index": 10,
+      "missingPct": 0.0,
+      "mean": -0.0001,
+      "std": 0.3142,
+      "isConstant": false,
+      "targetPearsonCorr": 0.2177,
+      "xgbGainImportance": 7.2888
+    },
+    {
+      "feature": "t1_bat_first_wr",
+      "index": 18,
+      "missingPct": 0.0,
+      "mean": 0.4821,
+      "std": 0.1469,
+      "isConstant": false,
+      "targetPearsonCorr": 0.1515,
+      "xgbGainImportance": 7.2716
+    },
+    {
+      "feature": "t1_rest_days",
+      "index": 42,
+      "missingPct": 0.0,
+      "mean": 8.7967,
+      "std": 10.6251,
+      "isConstant": false,
+      "targetPearsonCorr": 0.0011,
+      "xgbGainImportance": 7.0301
+    },
+    {
+      "feature": "t1_squad_bat_strength",
+      "index": 29,
+      "missingPct": 0.0,
+      "mean": 17.343,
+      "std": 9.2868,
+      "isConstant": false,
+      "targetPearsonCorr": 0.0542,
+      "xgbGainImportance": 7.0198
+    },
+    {
+      "feature": "t2_win_rate_5",
+      "index": 8,
+      "missingPct": 0.0,
+      "mean": 0.5005,
+      "std": 0.268,
+      "isConstant": false,
+      "targetPearsonCorr": -0.1504,
+      "xgbGainImportance": 6.9423
+    },
+    {
+      "feature": "venue_samples",
+      "index": 26,
+      "missingPct": 0.0,
+      "mean": 32.5604,
+      "std": 39.7542,
+      "isConstant": false,
+      "targetPearsonCorr": -0.0155,
+      "xgbGainImportance": 6.8266
+    },
+    {
+      "feature": "t2_win_rate_10",
+      "index": 9,
+      "missingPct": 0.0,
+      "mean": 0.5006,
+      "std": 0.2215,
+      "isConstant": false,
+      "targetPearsonCorr": -0.152,
+      "xgbGainImportance": 6.5532
+    },
+    {
+      "feature": "venue_bat_first_win_rate",
+      "index": 24,
+      "missingPct": 0.0,
+      "mean": 0.4851,
+      "std": 0.1158,
+      "isConstant": false,
+      "targetPearsonCorr": 0.0195,
+      "xgbGainImportance": 6.3448
+    },
+    {
+      "feature": "h2h_samples",
+      "index": 23,
+      "missingPct": 0.0,
+      "mean": 7.1186,
+      "std": 9.6545,
+      "isConstant": false,
+      "targetPearsonCorr": 0.0269,
+      "xgbGainImportance": 6.0856
+    },
+    {
+      "feature": "t2_bat_first_wr",
+      "index": 20,
+      "missingPct": 0.0,
+      "mean": 0.4801,
+      "std": 0.1434,
+      "isConstant": false,
+      "targetPearsonCorr": -0.1283,
+      "xgbGainImportance": 6.066
+    },
+    {
+      "feature": "t2_elo",
+      "index": 1,
+      "missingPct": 0.0,
+      "mean": 1521.6492,
+      "std": 88.567,
+      "isConstant": false,
+      "targetPearsonCorr": -0.1457,
+      "xgbGainImportance": 5.8385
+    },
+    {
+      "feature": "t1_win_rate_5",
+      "index": 5,
+      "missingPct": 0.0,
+      "mean": 0.5021,
+      "std": 0.2713,
+      "isConstant": false,
+      "targetPearsonCorr": 0.1446,
+      "xgbGainImportance": 5.5451
+    },
+    {
+      "feature": "venue_avg_first_inn",
+      "index": 25,
+      "missingPct": 0.0,
+      "mean": 184.8927,
+      "std": 62.294,
+      "isConstant": false,
+      "targetPearsonCorr": 0.0288,
+      "xgbGainImportance": 5.5242
+    },
+    {
+      "feature": "is_odi",
+      "index": 45,
+      "missingPct": 0.0,
+      "mean": 0.2339,
+      "std": 0.4233,
+      "isConstant": false,
+      "targetPearsonCorr": 0.019,
+      "xgbGainImportance": 3.7423
+    },
+    {
+      "feature": "t1_is_home",
+      "index": 27,
+      "missingPct": 0.0,
+      "mean": 0.0,
+      "std": 0.0,
+      "isConstant": true,
+      "targetPearsonCorr": 0.0,
+      "xgbGainImportance": 0.0
+    },
+    {
+      "feature": "t2_is_home",
+      "index": 28,
+      "missingPct": 0.0,
+      "mean": 0.0,
+      "std": 0.0,
+      "isConstant": true,
+      "targetPearsonCorr": 0.0,
+      "xgbGainImportance": 0.0
+    },
+    {
+      "feature": "is_t20",
+      "index": 44,
+      "missingPct": 0.0,
+      "mean": 0.6682,
+      "std": 0.4709,
+      "isConstant": false,
+      "targetPearsonCorr": -0.0267,
+      "xgbGainImportance": 0.0
+    },
+    {
+      "feature": "is_test",
+      "index": 46,
+      "missingPct": 0.0,
+      "mean": 0.098,
+      "std": 0.2973,
+      "isConstant": false,
+      "targetPearsonCorr": 0.0152,
+      "xgbGainImportance": 0.0
+    }
+  ]
+}

@@ -1,0 +1,427 @@
+{
+  "1_v17_baseline_41": {
+    "featureCount": 41,
+    "overall": {
+      "accuracy": 0.6658,
+      "precision": 0.6505,
+      "recall": 0.6481,
+      "f1Score": 0.6493,
+      "logLoss": 0.6,
+      "brierScore": 0.2081,
+      "ece": 0.0214,
+      "confusionMatrix": [
+        [
+          2339,
+          1091
+        ],
+        [
+          1103,
+          2031
+        ]
+      ],
+      "samples": 6564
+    },
+    "byFormat": {
+      "T20": {
+        "accuracy": 0.6804,
+        "precision": 0.6691,
+        "recall": 0.6591,
+        "f1Score": 0.6641,
+        "logLoss": 0.5818,
+        "brierScore": 0.2003,
+        "ece": 0.0252,
+        "confusionMatrix": [
+          [
+            1787,
+            766
+          ],
+          [
+            801,
+            1549
+          ]
+        ],
+        "samples": 4903
+      },
+      "ODI": {
+        "accuracy": 0.6286,
+        "precision": 0.5905,
+        "recall": 0.6457,
+        "f1Score": 0.6168,
+        "logLoss": 0.6435,
+        "brierScore": 0.2268,
+        "ece": 0.0388,
+        "confusionMatrix": [
+          [
+            396,
+            249
+          ],
+          [
+            197,
+            359
+          ]
+        ],
+        "samples": 1201
+      },
+      "TEST": {
+        "accuracy": 0.6065,
+        "precision": 0.6181,
+        "recall": 0.5395,
+        "f1Score": 0.5761,
+        "logLoss": 0.6799,
+        "brierScore": 0.2425,
+        "ece": 0.0734,
+        "confusionMatrix": [
+          [
+            156,
+            76
+          ],
+          [
+            105,
+            123
+          ]
+        ],
+        "samples": 460
+      }
+    }
+  },
+  "2_baseline_plus_team_adv": {
+    "featureCount": 49,
+    "overall": {
+      "accuracy": 0.6622,
+      "precision": 0.6461,
+      "recall": 0.6471,
+      "f1Score": 0.6466,
+      "logLoss": 0.6004,
+      "brierScore": 0.2083,
+      "ece": 0.0149,
+      "confusionMatrix": [
+        [
+          2319,
+          1111
+        ],
+        [
+          1106,
+          2028
+        ]
+      ],
+      "samples": 6564
+    },
+    "byFormat": {
+      "T20": {
+        "accuracy": 0.6784,
+        "precision": 0.6636,
+        "recall": 0.6672,
+        "f1Score": 0.6654,
+        "logLoss": 0.5828,
+        "brierScore": 0.2007,
+        "ece": 0.0246,
+        "confusionMatrix": [
+          [
+            1758,
+            795
+          ],
+          [
+            782,
+            1568
+          ]
+        ],
+        "samples": 4903
+      },
+      "ODI": {
+        "accuracy": 0.6211,
+        "precision": 0.586,
+        "recall": 0.6187,
+        "f1Score": 0.6019,
+        "logLoss": 0.6429,
+        "brierScore": 0.2265,
+        "ece": 0.0409,
+        "confusionMatrix": [
+          [
+            402,
+            243
+          ],
+          [
+            212,
+            344
+          ]
+        ],
+        "samples": 1201
+      },
+      "TEST": {
+        "accuracy": 0.5978,
+        "precision": 0.6138,
+        "recall": 0.5088,
+        "f1Score": 0.5564,
+        "logLoss": 0.6772,
+        "brierScore": 0.2419,
+        "ece": 0.0617,
+        "confusionMatrix": [
+          [
+            159,
+            73
+          ],
+          [
+            112,
+            116
+          ]
+        ],
+        "samples": 460
+      }
+    }
+  },
+  "3_baseline_plus_player_adv": {
+    "featureCount": 47,
+    "overall": {
+      "accuracy": 0.6743,
+      "precision": 0.6601,
+      "recall": 0.6551,
+      "f1Score": 0.6576,
+      "logLoss": 0.5895,
+      "brierScore": 0.2035,
+      "ece": 0.0158,
+      "confusionMatrix": [
+        [
+          2373,
+          1057
+        ],
+        [
+          1081,
+          2053
+        ]
+      ],
+      "samples": 6564
+    },
+    "byFormat": {
+      "T20": {
+        "accuracy": 0.6914,
+        "precision": 0.683,
+        "recall": 0.6647,
+        "f1Score": 0.6737,
+        "logLoss": 0.5704,
+        "brierScore": 0.1954,
+        "ece": 0.0244,
+        "confusionMatrix": [
+          [
+            1828,
+            725
+          ],
+          [
+            788,
+            1562
+          ]
+        ],
+        "samples": 4903
+      },
+      "ODI": {
+        "accuracy": 0.6278,
+        "precision": 0.5883,
+        "recall": 0.6529,
+        "f1Score": 0.6189,
+        "logLoss": 0.6393,
+        "brierScore": 0.2244,
+        "ece": 0.0403,
+        "confusionMatrix": [
+          [
+            391,
+            254
+          ],
+          [
+            193,
+            363
+          ]
+        ],
+        "samples": 1201
+      },
+      "TEST": {
+        "accuracy": 0.613,
+        "precision": 0.6214,
+        "recall": 0.5614,
+        "f1Score": 0.5899,
+        "logLoss": 0.6623,
+        "brierScore": 0.2348,
+        "ece": 0.0569,
+        "confusionMatrix": [
+          [
+            154,
+            78
+          ],
+          [
+            100,
+            128
+          ]
+        ],
+        "samples": 460
+      }
+    }
+  },
+  "4_baseline_plus_venue_weather": {
+    "featureCount": 46,
+    "overall": {
+      "accuracy": 0.6635,
+      "precision": 0.6482,
+      "recall": 0.6455,
+      "f1Score": 0.6468,
+      "logLoss": 0.6005,
+      "brierScore": 0.2084,
+      "ece": 0.017,
+      "confusionMatrix": [
+        [
+          2332,
+          1098
+        ],
+        [
+          1111,
+          2023
+        ]
+      ],
+      "samples": 6564
+    },
+    "byFormat": {
+      "T20": {
+        "accuracy": 0.6798,
+        "precision": 0.6674,
+        "recall": 0.6617,
+        "f1Score": 0.6645,
+        "logLoss": 0.5826,
+        "brierScore": 0.2007,
+        "ece": 0.0236,
+        "confusionMatrix": [
+          [
+            1778,
+            775
+          ],
+          [
+            795,
+            1555
+          ]
+        ],
+        "samples": 4903
+      },
+      "ODI": {
+        "accuracy": 0.6261,
+        "precision": 0.5887,
+        "recall": 0.6385,
+        "f1Score": 0.6126,
+        "logLoss": 0.6428,
+        "brierScore": 0.2264,
+        "ece": 0.0333,
+        "confusionMatrix": [
+          [
+            397,
+            248
+          ],
+          [
+            201,
+            355
+          ]
+        ],
+        "samples": 1201
+      },
+      "TEST": {
+        "accuracy": 0.587,
+        "precision": 0.6011,
+        "recall": 0.4956,
+        "f1Score": 0.5433,
+        "logLoss": 0.6809,
+        "brierScore": 0.2433,
+        "ece": 0.0727,
+        "confusionMatrix": [
+          [
+            157,
+            75
+          ],
+          [
+            115,
+            113
+          ]
+        ],
+        "samples": 460
+      }
+    }
+  },
+  "5_combined_all": {
+    "featureCount": 60,
+    "overall": {
+      "accuracy": 0.6726,
+      "precision": 0.6581,
+      "recall": 0.6541,
+      "f1Score": 0.6561,
+      "logLoss": 0.5896,
+      "brierScore": 0.2036,
+      "ece": 0.0156,
+      "confusionMatrix": [
+        [
+          2365,
+          1065
+        ],
+        [
+          1084,
+          2050
+        ]
+      ],
+      "samples": 6564
+    },
+    "byFormat": {
+      "T20": {
+        "accuracy": 0.6894,
+        "precision": 0.68,
+        "recall": 0.6647,
+        "f1Score": 0.6723,
+        "logLoss": 0.5705,
+        "brierScore": 0.1956,
+        "ece": 0.0249,
+        "confusionMatrix": [
+          [
+            1818,
+            735
+          ],
+          [
+            788,
+            1562
+          ]
+        ],
+        "samples": 4903
+      },
+      "ODI": {
+        "accuracy": 0.6295,
+        "precision": 0.5897,
+        "recall": 0.6565,
+        "f1Score": 0.6213,
+        "logLoss": 0.6395,
+        "brierScore": 0.2245,
+        "ece": 0.0382,
+        "confusionMatrix": [
+          [
+            391,
+            254
+          ],
+          [
+            191,
+            365
+          ]
+        ],
+        "samples": 1201
+      },
+      "TEST": {
+        "accuracy": 0.6065,
+        "precision": 0.6181,
+        "recall": 0.5395,
+        "f1Score": 0.5761,
+        "logLoss": 0.6626,
+        "brierScore": 0.2349,
+        "ece": 0.057,
+        "confusionMatrix": [
+          [
+            156,
+            76
+          ],
+          [
+            105,
+            123
+          ]
+        ],
+        "samples": 460
+      }
+    }
+  }
+}

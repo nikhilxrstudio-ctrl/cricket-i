@@ -1,0 +1,61 @@
+{
+  "generatedAt": "2026-12-20T19:46:01.855834+00:00",
+  "model": "gemini-3-flash-preview",
+  "registryPromptCount": 15,
+  "promptsRegistered": {
+    "team_strength_form": "v1.0",
+    "player_form_performance": "v1.0",
+    "squad_confirmed_xi": "v1.0",
+    "player_availability_injury": "v1.1",
+    "batter_vs_bowler_matchup": "v1.0",
+    "batting_bowling_depth": "v1.0",
+    "venue_stadium_history": "v1.0",
+    "pitch_report_conditions": "v1.0",
+    "weather_rain_interruption": "v1.0",
+    "toss_match_conditions": "v1.0",
+    "tournament_context": "v1.0",
+    "rest_travel_workload": "v1.0",
+    "conflicting_source_resolution": "v1.0",
+    "prematch_intelligence_summary": "v2.0",
+    "cricket_factor_relevance": "v1.0"
+  },
+  "testsExecuted": 3,
+  "validJsonRatePct": 100.0,
+  "schemaComplianceRatePct": 100.0,
+  "totalTokens": 1636,
+  "results": [
+    {
+      "testId": "tc_1_injury_strict",
+      "promptKey": "player_availability_injury",
+      "version": "v1.1",
+      "httpStatus": 200,
+      "latencyMs": 2727,
+      "validJson": true,
+      "schemaCompliant": true,
+      "missingKeys": [],
+      "totalTokens": 524
+    },
+    {
+      "testId": "tc_2_weather_grounded",
+      "promptKey": "weather_rain_interruption",
+      "version": "v1.0",
+      "httpStatus": 200,
+      "latencyMs": 4661,
+      "validJson": true,
+      "schemaCompliant": true,
+      "missingKeys": [],
+      "totalTokens": 576
+    },
+    {
+      "testId": "tc_3_conflict_detection",
+      "promptKey": "conflicting_source_resolution",
+      "version": "v1.0",
+      "httpStatus": 200,
+      "latencyMs": 2874,
+      "validJson": true,
+      "schemaCompliant": true,
+      "missingKeys": [],
+      "totalTokens": 536
+    }
+  ]
+}

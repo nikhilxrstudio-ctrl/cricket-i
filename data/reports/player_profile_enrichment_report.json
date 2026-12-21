@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-12-20T18:01:37.064914+00:00",
+  "totalPlayersProcessed": 14138,
+  "cricsheetPeopleCsvMatched": 14138,
+  "cricinfoIdsFound": 14117,
+  "wikidataQidsResolved": 0,
+  "playersUpdated": 14138,
+  "beforeCounts": {
+    "total": 14138,
+    "country": 138,
+    "role": 2,
+    "batting_style": 0,
+    "bowling_style": 9,
+    "date_of_birth": 300
+  },
+  "afterCounts": {
+    "total": 14138,
+    "full_name": 14138,
+    "country": 138,
+    "role": 2,
+    "batting_style": 0,
+    "bowling_style": 9,
+    "date_of_birth": 300
+  },
+  "durationSeconds": 12.73
+}

@@ -1,0 +1,279 @@
+{
+  "generatedAt": "2026-12-21T14:15:18Z",
+  "totals": {
+    "totalIssued": 364,
+    "preMatchEligible": 281,
+    "postMatchOrBacktest": 83,
+    "completed": 102,
+    "pending": 262,
+    "correct": 57,
+    "incorrect": 45
+  },
+  "overallResolvedMetrics": {
+    "accuracy": 0.55882,
+    "logLoss": 0.67053,
+    "brier": 0.23746
+  },
+  "byModelVersion": {
+    "v18.0-elo-player-ml": {
+      "issued": 132,
+      "completed": 4,
+      "correct": 1,
+      "incorrect": 3,
+      "accuracy": 0.25,
+      "logLoss": 0.98907,
+      "brier": 0.37913
+    },
+    "v17.0-elo-squad-ml": {
+      "issued": 94,
+      "completed": 4,
+      "correct": 2,
+      "incorrect": 2,
+      "accuracy": 0.5,
+      "logLoss": 1.03274,
+      "brier": 0.39001
+    },
+    "v16.1-ml-logit": {
+      "issued": 28,
+      "completed": 6,
+      "correct": 4,
+      "incorrect": 2,
+      "accuracy": 0.66667,
+      "logLoss": 0.67961,
+      "brier": 0.24288
+    },
+    "v1.0-calibrated-logit": {
+      "issued": 30,
+      "completed": 8,
+      "correct": 3,
+      "incorrect": 5,
+      "accuracy": 0.375,
+      "logLoss": 0.71301,
+      "brier": 0.25931
+    },
+    "v1.0-backtest-pre-match": {
+      "issued": 80,
+      "completed": 80,
+      "correct": 47,
+      "incorrect": 33,
+      "accuracy": 0.5875,
+      "logLoss": 0.63156,
+      "brier": 0.22016
+    }
+  },
+  "byFormat": {
+    "TEST": {
+      "issued": 29,
+      "completed": 5,
+      "correct": 2,
+      "incorrect": 3,
+      "accuracy": 0.4
+    },
+    "T20": {
+      "issued": 234,
+      "completed": 67,
+      "correct": 40,
+      "incorrect": 27,
+      "accuracy": 0.59701
+    },
+    "OTHER": {
+      "issued": 60,
+      "completed": 0,
+      "correct": 0,
+      "incorrect": 0,
+      "accuracy": null
+    },
+    "ODI": {
+      "issued": 41,
+      "completed": 30,
+      "correct": 15,
+      "incorrect": 15,
+      "accuracy": 0.5
+    }
+  },
+  "calibrationBuckets": [
+    {
+      "bucket": "0-30%",
+      "n": 3,
+      "avgPredicted": 0.2103,
+      "actualWinRate": 1.0
+    },
+    {
+      "bucket": "30-50%",
+      "n": 48,
+      "avgPredicted": 0.4274,
+      "actualWinRate": 0.3958
+    },
+    {
+      "bucket": "50-70%",
+      "n": 49,
+      "avgPredicted": 0.5707,
+      "actualWinRate": 0.551
+    },
+    {
+      "bucket": "70-100%",
+      "n": 2,
+      "avgPredicted": 0.7195,
+      "actualWinRate": 0.5
+    }
+  ],
+  "recentPredictions": [
+    {
+      "predictionId": 364,
+      "matchId": 23643,
+      "matchDate": "2026-12-17",
+      "format": "Test",
+      "teams": "Australia vs New Zealand",
+      "modelVersion": "v18.0-elo-player-ml",
+      "teamAWinProb": 70.2,
+      "confidenceLevel": "Moderate",
+      "status": "INCORRECT",
+      "isPreMatch": false,
+      "generatedAt": "2026-12-19T19:57:27.225000"
+    },
+    {
+      "predictionId": 363,
+      "matchId": 23740,
+      "matchDate": "2027-02-14",
+      "format": "T20",
+      "teams": "MI Cape Town vs Pretoria Capitals",
+      "modelVersion": "v18.0-elo-player-ml",
+      "teamAWinProb": 47.1,
+      "confidenceLevel": "Moderate",
+      "status": "PENDING",
+      "isPreMatch": true,
+      "generatedAt": "2026-12-19T19:48:48.308000"
+    },
+    {
+      "predictionId": 362,
+      "matchId": 23739,
+      "matchDate": "2027-02-13",
+      "format": "T20",
+      "teams": "Sunrisers Eastern Cape vs Paarl Royals",
+      "modelVersion": "v18.0-elo-player-ml",
+      "teamAWinProb": 64.6,
+      "confidenceLevel": "Moderate",
+      "status": "PENDING",
+      "isPreMatch": true,
+      "generatedAt": "2026-12-19T19:48:45.493000"
+    },
+    {
+      "predictionId": 361,
+      "matchId": 23738,
+      "matchDate": "2027-02-13",
+      "format": "T20",
+      "teams": "Durban's Super Giants vs Joburg Super Kings",
+      "modelVersion": "v18.0-elo-player-ml",
+      "teamAWinProb": 46.8,
+      "confidenceLevel": "Moderate",
+      "status": "PENDING",
+      "isPreMatch": true,
+      "generatedAt": "2026-12-19T19:48:42.509000"
+    },
+    {
+      "predictionId": 360,
+      "matchId": 23733,
+      "matchDate": "2027-02-12",
+      "format": "T20",
+      "teams": "Pretoria Capitals vs MI Cape Town",
+      "modelVersion": "v18.0-elo-player-ml",
+      "teamAWinProb": 39.2,
+      "confidenceLevel": "Moderate",
+      "status": "PENDING",
+      "isPreMatch": true,
+      "generatedAt": "2026-12-19T19:48:39.802000"
+    },
+    {
+      "predictionId": 359,
+      "matchId": 23731,
+      "matchDate": "2027-02-11",
+      "format": "Test",
+      "teams": "New Zealand vs Sri Lanka",
+      "modelVersion": "v18.0-elo-player-ml",
+      "teamAWinProb": 81.9,
+      "confidenceLevel": "Moderate",
+      "status": "PENDING",
+      "isPreMatch": true,
+      "generatedAt": "2026-12-19T19:48:36.529000"
+    },
+    {
+      "predictionId": 358,
+      "matchId": 23732,
+      "matchDate": "2027-02-11",
+      "format": "T20",
+      "teams": "Paarl Royals vs Durban's Super Giants",
+      "modelVersion": "v18.0-elo-player-ml",
+      "teamAWinProb": 55.4,
+      "confidenceLevel": "Moderate",
+      "status": "PENDING",
+      "isPreMatch": true,
+      "generatedAt": "2026-12-19T19:48:33.736000"
+    },
+    {
+      "predictionId": 357,
+      "matchId": 23730,
+      "matchDate": "2027-02-11",
+      "format": "Test",
+      "teams": "India vs Australia",
+      "modelVersion": "v18.0-elo-player-ml",
+      "teamAWinProb": 38.1,
+      "confidenceLevel": "Moderate",
+      "status": "PENDING",
+      "isPreMatch": true,
+      "generatedAt": "2026-12-19T19:48:30.795000"
+    },
+    {
+      "predictionId": 356,
+      "matchId": 23729,
+      "matchDate": "2027-02-10",
+      "format": "T20",
+      "teams": "Joburg Super Kings vs MI Cape Town",
+      "modelVersion": "v18.0-elo-player-ml",
+      "teamAWinProb": 38.7,
+      "confidenceLevel": "Moderate",
+      "status": "PENDING",
+      "isPreMatch": true,
+      "generatedAt": "2026-12-19T19:48:26.929000"
+    },
+    {
+      "predictionId": 355,
+      "matchId": 23728,
+      "matchDate": "2027-02-09",
+      "format": "T20",
+      "teams": "Sunrisers Eastern Cape vs Durban's Super Giants",
+      "modelVersion": "v18.0-elo-player-ml",
+      "teamAWinProb": 72.5,
+      "confidenceLevel": "Moderate",
+      "status": "PENDING",
+      "isPreMatch": true,
+      "generatedAt": "2026-12-19T19:48:23.550000"
+    },
+    {
+      "predictionId": 354,
+      "matchId": 23678,
+      "matchDate": "2027-02-07",
+      "format": "T20",
+      "teams": "Joburg Super Kings vs Pretoria Capitals",
+      "modelVersion": "v18.0-elo-player-ml",
+      "teamAWinProb": 44.4,
+      "confidenceLevel": "Moderate",
+      "status": "PENDING",
+      "isPreMatch": true,
+      "generatedAt": "2026-12-19T19:48:19.271000"
+    },
+    {
+      "predictionId": 353,
+      "matchId": 23677,
+      "matchDate": "2027-02-06",
+      "format": "T20",
+      "teams": "Paarl Royals vs Sunrisers Eastern Cape",
+      "modelVersion": "v18.0-elo-player-ml",
+      "teamAWinProb": 35.4,
+      "confidenceLevel": "Moderate",
+      "status": "PENDING",
+      "isPreMatch": true,
+      "generatedAt": "2026-12-19T19:48:13.728000"
+    }
+  ],
+  "note": "Honest tracking of real issued match_predictions against completed matches. Pre-match eligibility checks generated_at::date <= match_date and excludes backtest tags."
+}

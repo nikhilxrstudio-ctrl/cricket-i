@@ -1,0 +1,141 @@
+{
+  "generatedAt": "2026-12-20T19:25:21.669055+00:00",
+  "artifactKeys": [
+    "bestModelName",
+    "features",
+    "hist_gradient_boosting",
+    "lightgbm",
+    "logistic_regression",
+    "modelVersion",
+    "random_forest",
+    "scaler",
+    "xgboost"
+  ],
+  "featureCountMatch": true,
+  "trainSamples": 15310,
+  "testSamples": 6587,
+  "cutoff": "2024-04-25",
+  "task10Reported": {
+    "accuracy": 0.6744,
+    "precision": 0.6618,
+    "recall": 0.6511,
+    "f1Score": 0.6564,
+    "logLoss": 0.59,
+    "brierScore": 0.2037,
+    "ece": 0.0145,
+    "confusionMatrix": [
+      [
+        2393,
+        1047
+      ],
+      [
+        1098,
+        2049
+      ]
+    ],
+    "samples": 6587
+  },
+  "task13Reported": {
+    "accuracy": 0.6706,
+    "precision": 0.6568,
+    "recall": 0.6501,
+    "f1Score": 0.6535,
+    "logLoss": 0.5891,
+    "brierScore": 0.2035,
+    "ece": 0.0141,
+    "confusionMatrix": [
+      [
+        2371,
+        1069
+      ],
+      [
+        1101,
+        2046
+      ]
+    ],
+    "samples": 6587
+  },
+  "reproducedSavedV18Artifact": {
+    "accuracy": 0.6759,
+    "precision": 0.6616,
+    "recall": 0.6584,
+    "f1Score": 0.66,
+    "logLoss": 0.589,
+    "brierScore": 0.2033,
+    "ece": 0.0192,
+    "confusionMatrix": [
+      [
+        2380,
+        1060
+      ],
+      [
+        1075,
+        2072
+      ]
+    ],
+    "samples": 6587
+  },
+  "reproducedTask13Refit": {
+    "accuracy": 0.6706,
+    "precision": 0.6568,
+    "recall": 0.6501,
+    "f1Score": 0.6535,
+    "logLoss": 0.5891,
+    "brierScore": 0.2035,
+    "ece": 0.0141,
+    "confusionMatrix": [
+      [
+        2371,
+        1069
+      ],
+      [
+        1101,
+        2046
+      ]
+    ],
+    "samples": 6587
+  },
+  "savedArtifactHyperparams": {
+    "n_estimators": 250,
+    "max_depth": 4,
+    "learning_rate": 0.035,
+    "subsample": 0.85,
+    "colsample_bytree": 0.85,
+    "reg_lambda": 5.0,
+    "reg_alpha": null,
+    "min_child_weight": null,
+    "random_state": 42
+  },
+  "task13RefitHyperparams": {
+    "n_estimators": 260,
+    "max_depth": 4,
+    "learning_rate": 0.04,
+    "subsample": 0.85,
+    "colsample_bytree": 0.85,
+    "reg_lambda": 5.0,
+    "eval_metric": "logloss",
+    "random_state": 42
+  },
+  "hyperparameterDifferences": {
+    "n_estimators": {
+      "saved_v18_artifact": 250,
+      "task13_refit": 260
+    },
+    "learning_rate": {
+      "saved_v18_artifact": 0.035,
+      "task13_refit": 0.04
+    }
+  },
+  "matchByMatchComparison_savedVsTask13": {
+    "totalMatches": 6587,
+    "predictionAgreementPct": 96.1287,
+    "changedPredictionCount": 255,
+    "changedProbabilityCount": 6587,
+    "meanAbsProbDiff": 0.017613,
+    "maxAbsProbDiff": 0.115611
+  },
+  "homeFeatureVarianceCheck": {
+    "t1_is_home_std": 0.0,
+    "t2_is_home_std": 0.0
+  }
+}

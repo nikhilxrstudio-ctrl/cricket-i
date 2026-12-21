@@ -1,0 +1,87 @@
+{
+  "generatedAt": "2026-12-21T14:51:39Z",
+  "baselineCounts": {
+    "matches_total": 23768,
+    "matches_decided": 21901,
+    "matches_upcoming": 93,
+    "players": 14138,
+    "players_batting_style": 126,
+    "players_bowling_style": 128,
+    "players_role": 125,
+    "players_dob": 416,
+    "players_country": 261,
+    "batting_scorecards": 448269,
+    "bowling_scorecards": 309262,
+    "match_deliveries_exact": 11894730,
+    "ci_player_profile_facts": 2493,
+    "ci_player_profile_facts_distinct_players": 725,
+    "ci_batter_bowler_matchups": 159545,
+    "provider_entity_maps": 21288,
+    "ci_sources": 10,
+    "teams_total": 547,
+    "teams_country": 107,
+    "venues_total": 725,
+    "venues_country": 391,
+    "match_predictions": 364,
+    "prediction_evaluations": 83
+  },
+  "predictionLedgerReconciliation": {
+    "totalPredictions": 364,
+    "hasWinnerAndEvalRow": 83,
+    "hasWinnerMissingEvalRow": 19,
+    "noWinnerHasEvalRow": 0,
+    "duplicateEvalRowsChecked": 0,
+    "missingEvalByModel": {
+      "v1.0-calibrated-logit": 5,
+      "v16.1-ml-logit": 6,
+      "v17.0-elo-squad-ml": 4,
+      "v18.0-elo-player-ml": 4
+    },
+    "prospective": {
+      "issued": 281,
+      "resolved": 19,
+      "pending": 262,
+      "correct": 9,
+      "incorrect": 10,
+      "accuracy": 0.47368,
+      "logLoss": 0.79541,
+      "brier": 0.29141
+    },
+    "backtestOrPostMatch": {
+      "issued": 83,
+      "resolved": 83,
+      "pending": 0,
+      "correct": 48,
+      "incorrect": 35,
+      "accuracy": 0.57831,
+      "logLoss": 0.64194,
+      "brier": 0.22511
+    }
+  },
+  "predictionReadinessByFormat": {
+    "T20": {
+      "decidedMatches": 14634,
+      "venueCountryPct": 73.83,
+      "bothTeamCountriesPct": 39.06,
+      "battingScorecardsPct": 99.93,
+      "bowlingScorecardsPct": 99.93,
+      "weatherPct": 12.69
+    },
+    "ODI": {
+      "decidedMatches": 5121,
+      "venueCountryPct": 79.5,
+      "bothTeamCountriesPct": 62.53,
+      "battingScorecardsPct": 99.96,
+      "bowlingScorecardsPct": 99.96,
+      "weatherPct": 8.38
+    },
+    "TEST": {
+      "decidedMatches": 2146,
+      "venueCountryPct": 88.58,
+      "bothTeamCountriesPct": 35.23,
+      "battingScorecardsPct": 99.91,
+      "bowlingScorecardsPct": 99.91,
+      "weatherPct": 7.74
+    }
+  }
+}

@@ -1,0 +1,424 @@
+{
+  "generatedAt": "2026-12-20T19:57:46.669140+00:00",
+  "cutoff": "2024-04-25",
+  "liveT20": {
+    "uniqueTrainMatches": 9212,
+    "uniqueTestMatches": 4537,
+    "trainStates": 70108,
+    "testStates": 33066,
+    "matchIdOverlap": 0,
+    "championV1": {
+      "accuracy": 0.8498,
+      "precision": 0.8254,
+      "recall": 0.8394,
+      "f1Score": 0.8323,
+      "logLoss": 0.3251,
+      "brierScore": 0.1039,
+      "ece": 0.0089,
+      "confusionMatrix": [
+        [
+          15768,
+          2609
+        ],
+        [
+          2359,
+          12330
+        ]
+      ],
+      "samples": 33066
+    },
+    "candidateV2Ensemble": {
+      "artifactPath": "data\\models\\candidates\\cand_task17_live_t20_v2_ensemble.pkl",
+      "artifactSha256": "0544a408dac2eb1ddd581b06493f56267b6550c2ffbb1f8f57a19a2275086f4c",
+      "metrics": {
+        "accuracy": 0.8487,
+        "precision": 0.8263,
+        "recall": 0.8348,
+        "f1Score": 0.8305,
+        "logLoss": 0.3248,
+        "brierScore": 0.104,
+        "ece": 0.0106,
+        "confusionMatrix": [
+          [
+            15800,
+            2577
+          ],
+          [
+            2427,
+            12262
+          ]
+        ],
+        "samples": 33066
+      },
+      "deltaVsChampion": {
+        "accuracy": -0.0011,
+        "logLoss": -0.0003,
+        "brierScore": 0.0001,
+        "ece": 0.0017
+      }
+    },
+    "byPhaseAndWickets": {
+      "powerplay_end_ov6": {
+        "states": 4537,
+        "champ_v1": {
+          "accuracy": 0.7886,
+          "precision": 0.774,
+          "recall": 0.8023,
+          "f1Score": 0.7879,
+          "logLoss": 0.4359,
+          "brierScore": 0.1425,
+          "ece": 0.0168,
+          "confusionMatrix": [
+            [
+              1797,
+              520
+            ],
+            [
+              439,
+              1781
+            ]
+          ],
+          "samples": 4537
+        },
+        "cand_v2_ens": {
+          "accuracy": 0.7875,
+          "precision": 0.7767,
+          "recall": 0.7941,
+          "f1Score": 0.7853,
+          "logLoss": 0.4359,
+          "brierScore": 0.1425,
+          "ece": 0.015,
+          "confusionMatrix": [
+            [
+              1810,
+              507
+            ],
+            [
+              457,
+              1763
+            ]
+          ],
+          "samples": 4537
+        }
+      },
+      "middle_ov8_to_ov15": {
+        "states": 20897,
+        "champ_v1": {
+          "accuracy": 0.8426,
+          "precision": 0.8255,
+          "recall": 0.8415,
+          "f1Score": 0.8334,
+          "logLoss": 0.3442,
+          "brierScore": 0.1097,
+          "ece": 0.0111,
+          "confusionMatrix": [
+            [
+              9380,
+              1739
+            ],
+            [
+              1550,
+              8228
+            ]
+          ],
+          "samples": 20897
+        },
+        "cand_v2_ens": {
+          "accuracy": 0.8409,
+          "precision": 0.826,
+          "recall": 0.8361,
+          "f1Score": 0.831,
+          "logLoss": 0.3446,
+          "brierScore": 0.11,
+          "ece": 0.013,
+          "confusionMatrix": [
+            [
+              9397,
+              1722
+            ],
+            [
+              1603,
+              8175
+            ]
+          ],
+          "samples": 20897
+        }
+      },
+      "death_ov17_to_ov19": {
+        "states": 7632,
+        "champ_v1": {
+          "accuracy": 0.9057,
+          "precision": 0.869,
+          "recall": 0.8625,
+          "f1Score": 0.8657,
+          "logLoss": 0.2068,
+          "brierScore": 0.0649,
+          "ece": 0.0092,
+          "confusionMatrix": [
+            [
+              4591,
+              350
+            ],
+            [
+              370,
+              2321
+            ]
+          ],
+          "samples": 7632
+        },
+        "cand_v2_ens": {
+          "accuracy": 0.9063,
+          "precision": 0.8698,
+          "recall": 0.8636,
+          "f1Score": 0.8667,
+          "logLoss": 0.2045,
+          "brierScore": 0.0646,
+          "ece": 0.0092,
+          "confusionMatrix": [
+            [
+              4593,
+              348
+            ],
+            [
+              367,
+              2324
+            ]
+          ],
+          "samples": 7632
+        }
+      },
+      "wkts_rem_8_to_10": {
+        "states": 10845,
+        "champ_v1": {
+          "accuracy": 0.8149,
+          "precision": 0.8342,
+          "recall": 0.9028,
+          "f1Score": 0.8671,
+          "logLoss": 0.389,
+          "brierScore": 0.1258,
+          "ece": 0.0136,
+          "confusionMatrix": [
+            [
+              2288,
+              1302
+            ],
+            [
+              705,
+              6550
+            ]
+          ],
+          "samples": 10845
+        },
+        "cand_v2_ens": {
+          "accuracy": 0.8152,
+          "precision": 0.8338,
+          "recall": 0.9039,
+          "f1Score": 0.8675,
+          "logLoss": 0.388,
+          "brierScore": 0.1256,
+          "ece": 0.0165,
+          "confusionMatrix": [
+            [
+              2283,
+              1307
+            ],
+            [
+              697,
+              6558
+            ]
+          ],
+          "samples": 10845
+        }
+      },
+      "wkts_rem_5_to_7": {
+        "states": 14527,
+        "champ_v1": {
+          "accuracy": 0.834,
+          "precision": 0.8183,
+          "recall": 0.7959,
+          "f1Score": 0.8069,
+          "logLoss": 0.3614,
+          "brierScore": 0.1156,
+          "ece": 0.0151,
+          "confusionMatrix": [
+            [
+              7078,
+              1119
+            ],
+            [
+              1292,
+              5038
+            ]
+          ],
+          "samples": 14527
+        },
+        "cand_v2_ens": {
+          "accuracy": 0.8325,
+          "precision": 0.8214,
+          "recall": 0.7867,
+          "f1Score": 0.8037,
+          "logLoss": 0.3625,
+          "brierScore": 0.1161,
+          "ece": 0.0137,
+          "confusionMatrix": [
+            [
+              7114,
+              1083
+            ],
+            [
+              1350,
+              4980
+            ]
+          ],
+          "samples": 14527
+        }
+      },
+      "wkts_rem_1_to_4": {
+        "states": 7694,
+        "champ_v1": {
+          "accuracy": 0.9285,
+          "precision": 0.7978,
+          "recall": 0.6721,
+          "f1Score": 0.7296,
+          "logLoss": 0.1666,
+          "brierScore": 0.0509,
+          "ece": 0.0083,
+          "confusionMatrix": [
+            [
+              6402,
+              188
+            ],
+            [
+              362,
+              742
+            ]
+          ],
+          "samples": 7694
+        },
+        "cand_v2_ens": {
+          "accuracy": 0.9263,
+          "precision": 0.7947,
+          "recall": 0.6558,
+          "f1Score": 0.7186,
+          "logLoss": 0.1646,
+          "brierScore": 0.0507,
+          "ece": 0.0085,
+          "confusionMatrix": [
+            [
+              6403,
+              187
+            ],
+            [
+              380,
+              724
+            ]
+          ],
+          "samples": 7694
+        }
+      }
+    },
+    "target80PctReached": true
+  },
+  "liveOdi": {
+    "status": "TRAINED_CANDIDATE",
+    "artifactPath": "data\\models\\candidates\\cand_task17_live_odi_chase_v1.pkl",
+    "artifactSha256": "f2986bceb0d03e0a4026dfaec7b0e20f276b4f954d9f74bbadc7d400d3ee6e18",
+    "uniqueTrainMatches": 3698,
+    "uniqueTestMatches": 1146,
+    "trainStates": 25714,
+    "testStates": 7613,
+    "matchIdOverlap": 0,
+    "overallOutOfSample": {
+      "accuracy": 0.8095,
+      "precision": 0.8265,
+      "recall": 0.7934,
+      "f1Score": 0.8096,
+      "logLoss": 0.4039,
+      "brierScore": 0.1314,
+      "ece": 0.0303,
+      "confusionMatrix": [
+        [
+          3080,
+          647
+        ],
+        [
+          803,
+          3083
+        ]
+      ],
+      "samples": 7613
+    },
+    "byPhase": {
+      "early_ov10_to_ov20": {
+        "states": 3402,
+        "metrics": {
+          "accuracy": 0.7675,
+          "precision": 0.7839,
+          "recall": 0.7584,
+          "f1Score": 0.7709,
+          "logLoss": 0.4759,
+          "brierScore": 0.1578,
+          "ece": 0.0394,
+          "confusionMatrix": [
+            [
+              1280,
+              367
+            ],
+            [
+              424,
+              1331
+            ]
+          ],
+          "samples": 3402
+        }
+      },
+      "middle_ov25_to_ov40": {
+        "states": 3512,
+        "metrics": {
+          "accuracy": 0.836,
+          "precision": 0.8548,
+          "recall": 0.8123,
+          "f1Score": 0.833,
+          "logLoss": 0.362,
+          "brierScore": 0.1155,
+          "ece": 0.0254,
+          "confusionMatrix": [
+            [
+              1499,
+              244
+            ],
+            [
+              332,
+              1437
+            ]
+          ],
+          "samples": 3512
+        }
+      },
+      "death_ov45_to_ov48": {
+        "states": 699,
+        "metrics": {
+          "accuracy": 0.8813,
+          "precision": 0.8974,
+          "recall": 0.8702,
+          "f1Score": 0.8836,
+          "logLoss": 0.2643,
+          "brierScore": 0.0836,
+          "ece": 0.0347,
+          "confusionMatrix": [
+            [
+              301,
+              36
+            ],
+            [
+              47,
+              315
+            ]
+          ],
+          "samples": 699
+        }
+      }
+    },
+    "target80PctReached": true
+  }
+}

@@ -1,0 +1,321 @@
+{
+  "generatedAt": "2026-12-20T18:41:14.226244+00:00",
+  "task": "TASK 11 Baseline Audit Snapshot",
+  "artifacts": {
+    "match_winner_model.pkl": {
+      "sizeBytes": 11469802,
+      "sha256": "d09cdd7967e752b89ee3f168edbf86c32f327cf938e454d29713ec051dd3610a"
+    },
+    "match_winner_weights.json": {
+      "sizeBytes": 5947,
+      "sha256": "bbf583204b2a59376789f87392c34c9efda4bf6a4eabef191dad6bb3c1a5ca09"
+    },
+    "team_elos.json": {
+      "sizeBytes": 15516,
+      "sha256": "65d555bad6217fdb268c1b10cbf920c12c10c3e6aa3d96b4a9c308d9817c387f"
+    },
+    "live_t20_chase_model.pkl": {
+      "sizeBytes": 429183,
+      "sha256": "6b0044275c907f7d22638abba696c1f4f0de29e07545ba43994ae90062dda488"
+    }
+  },
+  "v18FeatureCount": 47,
+  "v18Features": [
+    "t1_elo",
+    "t2_elo",
+    "elo_diff",
+    "elo_win_prob",
+    "t1_win_rate_3",
+    "t1_win_rate_5",
+    "t1_win_rate_10",
+    "t2_win_rate_3",
+    "t2_win_rate_5",
+    "t2_win_rate_10",
+    "win_rate_diff_10",
+    "t1_avg_runs_10",
+    "t2_avg_runs_10",
+    "avg_runs_diff_10",
+    "t1_avg_conceded_10",
+    "t2_avg_conceded_10",
+    "t1_net_runs_10",
+    "t2_net_runs_10",
+    "t1_bat_first_wr",
+    "t1_chase_wr",
+    "t2_bat_first_wr",
+    "t2_chase_wr",
+    "h2h_t1_rate_shrunk",
+    "h2h_samples",
+    "venue_bat_first_win_rate",
+    "venue_avg_first_inn",
+    "venue_samples",
+    "t1_is_home",
+    "t2_is_home",
+    "t1_squad_bat_strength",
+    "t2_squad_bat_strength",
+    "t1_squad_bowl_strength",
+    "t2_squad_bowl_strength",
+    "squad_strength_diff",
+    "t1_top3_bat",
+    "t2_top3_bat",
+    "t1_top3_econ",
+    "t2_top3_econ",
+    "t1_squad_exp",
+    "t2_squad_exp",
+    "t1_recent_matches",
+    "t2_recent_matches",
+    "t1_rest_days",
+    "t2_rest_days",
+    "is_t20",
+    "is_odi",
+    "is_test"
+  ],
+  "modelRegistry": [
+    {
+      "id": 6,
+      "model_name": "xgboost",
+      "version": "v18.0-elo-player-ml",
+      "feature_count": 47,
+      "train_samples": 15314,
+      "test_samples": 6564,
+      "accuracy": 0.6763,
+      "log_loss": 0.5888,
+      "brier_score": 0.2032,
+      "ece": 0.0195,
+      "is_active": true,
+      "artifact_path": "data/models/match_winner_model.pkl",
+      "trained_at": "2026-12-20 01:07:28.856000"
+    },
+    {
+      "id": 4,
+      "model_name": "xgboost",
+      "version": "v17.0-elo-squad-ml",
+      "feature_count": 41,
+      "train_samples": 15314,
+      "test_samples": 6564,
+      "accuracy": 0.6658,
+      "log_loss": 0.6,
+      "brier_score": 0.2081,
+      "ece": 0.0214,
+      "is_active": false,
+      "artifact_path": "data/models/match_winner_model.pkl",
+      "trained_at": "2026-12-20 00:30:16.215000"
+    },
+    {
+      "id": 3,
+      "model_name": "learned_ensemble",
+      "version": "v16.1",
+      "feature_count": 20,
+      "train_samples": 15304,
+      "test_samples": 6559,
+      "accuracy": 0.6394,
+      "log_loss": 0.6334,
+      "brier_score": 0.2217,
+      "ece": 0.024,
+      "is_active": false,
+      "artifact_path": "data/models/match_winner_model.pkl",
+      "trained_at": "2026-12-18 23:44:58.094000"
+    },
+    {
+      "id": 2,
+      "model_name": "gradient_boosting",
+      "version": "v16.1",
+      "feature_count": 20,
+      "train_samples": 15304,
+      "test_samples": 6559,
+      "accuracy": 0.6371,
+      "log_loss": 0.6483,
+      "brier_score": 0.2281,
+      "ece": 0.0549,
+      "is_active": false,
+      "artifact_path": "data/models/match_winner_model.pkl",
+      "trained_at": "2026-12-18 23:44:58.094000"
+    },
+    {
+      "id": 1,
+      "model_name": "logistic_regression",
+      "version": "v16.1",
+      "feature_count": 20,
+      "train_samples": 15304,
+      "test_samples": 6559,
+      "accuracy": 0.6394,
+      "log_loss": 0.6334,
+      "brier_score": 0.2217,
+      "ece": 0.024,
+      "is_active": false,
+      "artifact_path": "data/models/match_winner_model.pkl",
+      "trained_at": "2026-12-18 23:44:58.094000"
+    }
+  ],
+  "databaseCounts": {
+    "distinctMatches": 23765,
+    "byMatchStatus": [
+      {
+        "match_status": null,
+        "cnt": 23646
+      },
+      {
+        "match_status": "SCHEDULED",
+        "cnt": 94
+      },
+      {
+        "match_status": "Finished",
+        "cnt": 20
+      },
+      {
+        "match_status": "Melbourne Stars won (verified via 2 reports)",
+        "cnt": 2
+      },
+      {
+        "match_status": "India won (verified via 3 reports)",
+        "cnt": 1
+      },
+      {
+        "match_status": "Gulf Giants won (Dubai Capitals 114 vs Gulf Giants 164)",
+        "cnt": 1
+      },
+      {
+        "match_status": "England won by 218 runs",
+        "cnt": 1
+      }
+    ],
+    "byLifecycleStatus": [
+      {
+        "lifecycle_status": "FINALIZED",
+        "cnt": 23651
+      },
+      {
+        "lifecycle_status": "SCHEDULED",
+        "cnt": 94
+      },
+      {
+        "lifecycle_status": "COMPLETED_PENDING_DETAILS",
+        "cnt": 17
+      },
+      {
+        "lifecycle_status": "FINAL_SCORECARD_PENDING",
+        "cnt": 3
+      }
+    ],
+    "matchPredictions": 364,
+    "matchPredictionsByVersion": [
+      {
+        "model_version": "v18.0-elo-player-ml",
+        "cnt": 132
+      },
+      {
+        "model_version": "v17.0-elo-squad-ml",
+        "cnt": 94
+      },
+      {
+        "model_version": "v1.0-backtest-pre-match",
+        "cnt": 80
+      },
+      {
+        "model_version": "v1.0-calibrated-logit",
+        "cnt": 30
+      },
+      {
+        "model_version": "v16.1-ml-logit",
+        "cnt": 28
+      }
+    ],
+    "predictionEvaluations": 83,
+    "evaluationColumns": [
+      "id",
+      "prediction_id",
+      "match_id",
+      "format",
+      "prediction_stage",
+      "actual_winner_id",
+      "actual_result",
+      "correct_outcome",
+      "baseline_correct",
+      "log_loss",
+      "baseline_log_loss",
+      "brier_score",
+      "baseline_brier",
+      "evaluation_status",
+      "evaluated_at"
+    ]
+  },
+  "task10FairComparison": {
+    "cutoff": ">= 2024-04-25",
+    "trainSamples": 15310,
+    "testSamples": 6587,
+    "v16_1_lr_20": {
+      "accuracy": 0.6385,
+      "precision": 0.6197,
+      "recall": 0.6301,
+      "f1Score": 0.6249,
+      "logLoss": 0.6339,
+      "brierScore": 0.222,
+      "ece": 0.0222,
+      "confusionMatrix": [
+        [
+          2223,
+          1217
+        ],
+        [
+          1164,
+          1983
+        ]
+      ],
+      "samples": 6587
+    },
+    "v18_0_xgb_47": {
+      "accuracy": 0.6744,
+      "precision": 0.6618,
+      "recall": 0.6511,
+      "f1Score": 0.6564,
+      "logLoss": 0.59,
+      "brierScore": 0.2037,
+      "ece": 0.0145,
+      "confusionMatrix": [
+        [
+          2393,
+          1047
+        ],
+        [
+          1098,
+          2049
+        ]
+      ],
+      "samples": 6587
+    }
+  },
+  "liveT20Baseline": {
+    "modelVersion": "live-t20-chase-v1",
+    "uniqueMatches": 13749,
+    "totalStates": 103174,
+    "testStates": 33066,
+    "overallOutOfSample": {
+      "accuracy": 0.8498,
+      "precision": 0.8254,
+      "recall": 0.8394,
+      "f1Score": 0.8323,
+      "logLoss": 0.3251,
+      "brierScore": 0.1039,
+      "ece": 0.0089,
+      "confusionMatrix": [
+        [
+          15768,
+          2609
+        ],
+        [
+          2359,
+          12330
+        ]
+      ],
+      "samples": 33066
+    }
+  },
+  "envConfigPresence": {
+    "AI_PROVIDER": true,
+    "GEMINI_API_KEY": true,
+    "GEMINI_MODEL": true,
+    "OLLAMA_BASE_URL": true,
+    "OLLAMA_MODEL": true,
+    "OPENAI_API_KEY_present": false,
+    "OPENAI_FEATURE_ENABLED_present": false
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "generatedAt": "2026-12-20T18:22:46.086429+00:00",
+  "totalStateRows": 61274,
+  "trainRows": 41552,
+  "testRows": 19722,
+  "trainCutoff": "< 2024-04-25",
+  "overallOutOfSample": {
+    "accuracy": 0.8455,
+    "precision": 0.8254,
+    "recall": 0.8395,
+    "f1Score": 0.8324,
+    "logLoss": 0.3375,
+    "brierScore": 0.1079,
+    "ece": 0.0103,
+    "confusionMatrix": [
+      [
+        9109,
+        1600
+      ],
+      [
+        1447,
+        7566
+      ]
+    ],
+    "samples": 19722
+  },
+  "byStageOutOfSample": {
+    "6.0_ov_powerplay": {
+      "accuracy": 0.7886,
+      "precision": 0.7726,
+      "recall": 0.805,
+      "f1Score": 0.7884,
+      "logLoss": 0.4358,
+      "brierScore": 0.1425,
+      "ece": 0.0184,
+      "confusionMatrix": [
+        [
+          1791,
+          526
+        ],
+        [
+          433,
+          1787
+        ]
+      ],
+      "samples": 4537
+    },
+    "10.0_ov_mid": {
+      "accuracy": 0.8299,
+      "precision": 0.8189,
+      "recall": 0.8309,
+      "f1Score": 0.8249,
+      "logLoss": 0.3709,
+      "brierScore": 0.1192,
+      "ece": 0.0172,
+      "confusionMatrix": [
+        [
+          1890,
+          390
+        ],
+        [
+          359,
+          1764
+        ]
+      ],
+      "samples": 4403
+    },
+    "13.3_ov_adkr_state": {
+      "accuracy": 0.8617,
+      "precision": 0.8496,
+      "recall": 0.8487,
+      "f1Score": 0.8492,
+      "logLoss": 0.3106,
+      "brierScore": 0.0979,
+      "ece": 0.0152,
+      "confusionMatrix": [
+        [
+          1907,
+          278
+        ],
+        [
+          280,
+          1571
+        ]
+      ],
+      "samples": 4036
+    },
+    "15.0_ov_pre_death": {
+      "accuracy": 0.8767,
+      "precision": 0.8501,
+      "recall": 0.8691,
+      "f1Score": 0.8595,
+      "logLoss": 0.2908,
+      "brierScore": 0.0906,
+      "ece": 0.0178,
+      "confusionMatrix": [
+        [
+          1857,
+          247
+        ],
+        [
+          211,
+          1401
+        ]
+      ],
+      "samples": 3716
+    },
+    "17.0_ov_death": {
+      "accuracy": 0.8934,
+      "precision": 0.8677,
+      "recall": 0.8641,
+      "f1Score": 0.8659,
+      "logLoss": 0.2348,
+      "brierScore": 0.0742,
+      "ece": 0.0134,
+      "confusionMatrix": [
+        [
+          1664,
+          159
+        ],
+        [
+          164,
+          1043
+        ]
+      ],
+      "samples": 3030
+    }
+  },
+  "adkrVsGgScreenshotReplay": {
+    "target": 145,
+    "score": "111/0 (13.3 ov / 81 legal balls)",
+    "runsRequired": 34,
+    "ballsRemaining": 39,
+    "wicketsRemaining": 10,
+    "crr": 8.22,
+    "rrr": 5.23,
+    "liveModelAdkrWinProbPct": 97.7,
+    "liveModelGgWinProbPct": 2.3,
+    "comparableHistoricalChases": {
+      "filter": "balls_rem 36..42, runs_req <= 40, wkts_rem >= 8",
+      "wins": 1363,
+      "total": 1394,
+      "winRatePct": 97.78
+    }
+  }
+}

@@ -1,0 +1,367 @@
+{
+  "generatedAt": "2026-12-20T16:45:51.733920+00:00",
+  "activeArtifactSha256": "d09cdd7967e752b89ee3f168edbf86c32f327cf938e454d29713ec051dd3610a",
+  "splits": {
+    "train": {
+      "samples": 13127,
+      "dateRange": [
+        "2002-06-27",
+        "2023-02-23"
+      ]
+    },
+    "validation": {
+      "samples": 4376,
+      "dateRange": [
+        "2023-02-23",
+        "2025-04-17"
+      ]
+    },
+    "untouchedHoldoutTest": {
+      "samples": 4376,
+      "dateRange": [
+        "2025-04-17",
+        "2026-12-19"
+      ]
+    }
+  },
+  "models": {
+    "logistic_regression": {
+      "accuracy": 0.6648,
+      "precision": 0.6504,
+      "recall": 0.6569,
+      "f1Score": 0.6536,
+      "logLoss": 0.5963,
+      "brierScore": 0.2061,
+      "ece": 0.03,
+      "confusionMatrix": [
+        [
+          1525,
+          744
+        ],
+        [
+          723,
+          1384
+        ]
+      ],
+      "samples": 4376
+    },
+    "hist_gradient_boosting": {
+      "accuracy": 0.6769,
+      "precision": 0.6676,
+      "recall": 0.655,
+      "f1Score": 0.6612,
+      "logLoss": 0.5876,
+      "brierScore": 0.2024,
+      "ece": 0.0271,
+      "confusionMatrix": [
+        [
+          1582,
+          687
+        ],
+        [
+          727,
+          1380
+        ]
+      ],
+      "samples": 4376
+    },
+    "lightgbm": {
+      "accuracy": 0.6782,
+      "precision": 0.6709,
+      "recall": 0.6512,
+      "f1Score": 0.6609,
+      "logLoss": 0.5845,
+      "brierScore": 0.2013,
+      "ece": 0.0236,
+      "confusionMatrix": [
+        [
+          1596,
+          673
+        ],
+        [
+          735,
+          1372
+        ]
+      ],
+      "samples": 4376
+    },
+    "xgboost_v18_uncalibrated": {
+      "accuracy": 0.6805,
+      "precision": 0.6718,
+      "recall": 0.6578,
+      "f1Score": 0.6647,
+      "logLoss": 0.5836,
+      "brierScore": 0.2008,
+      "ece": 0.0275,
+      "confusionMatrix": [
+        [
+          1592,
+          677
+        ],
+        [
+          721,
+          1386
+        ]
+      ],
+      "samples": 4376
+    },
+    "xgboost_v18_platt_calibrated": {
+      "accuracy": 0.6805,
+      "precision": 0.6855,
+      "recall": 0.6217,
+      "f1Score": 0.6521,
+      "logLoss": 0.5838,
+      "brierScore": 0.2009,
+      "ece": 0.0213,
+      "confusionMatrix": [
+        [
+          1668,
+          601
+        ],
+        [
+          797,
+          1310
+        ]
+      ],
+      "samples": 4376
+    },
+    "xgboost_v18_isotonic_calibrated": {
+      "accuracy": 0.681,
+      "precision": 0.7097,
+      "recall": 0.571,
+      "f1Score": 0.6328,
+      "logLoss": 0.5841,
+      "brierScore": 0.2017,
+      "ece": 0.0204,
+      "confusionMatrix": [
+        [
+          1777,
+          492
+        ],
+        [
+          904,
+          1203
+        ]
+      ],
+      "samples": 4376
+    },
+    "ensemble_xgb_lgb_lr": {
+      "accuracy": 0.6824,
+      "precision": 0.675,
+      "recall": 0.6564,
+      "f1Score": 0.6655,
+      "logLoss": 0.5831,
+      "brierScore": 0.2005,
+      "ece": 0.0302,
+      "confusionMatrix": [
+        [
+          1603,
+          666
+        ],
+        [
+          724,
+          1383
+        ]
+      ],
+      "samples": 4376
+    }
+  },
+  "byFormatHoldout": {
+    "T20": {
+      "accuracy": 0.6951,
+      "precision": 0.6984,
+      "recall": 0.6465,
+      "f1Score": 0.6714,
+      "logLoss": 0.5662,
+      "brierScore": 0.1934,
+      "ece": 0.0281,
+      "confusionMatrix": [
+        [
+          1274,
+          447
+        ],
+        [
+          566,
+          1035
+        ]
+      ],
+      "samples": 3322
+    },
+    "ODI": {
+      "accuracy": 0.6491,
+      "precision": 0.6059,
+      "recall": 0.7268,
+      "f1Score": 0.6609,
+      "logLoss": 0.6265,
+      "brierScore": 0.2187,
+      "ece": 0.0523,
+      "confusionMatrix": [
+        [
+          239,
+          173
+        ],
+        [
+          100,
+          266
+        ]
+      ],
+      "samples": 778
+    },
+    "TEST": {
+      "accuracy": 0.5942,
+      "precision": 0.5986,
+      "recall": 0.6071,
+      "f1Score": 0.6028,
+      "logLoss": 0.6725,
+      "brierScore": 0.2395,
+      "ece": 0.0655,
+      "confusionMatrix": [
+        [
+          79,
+          57
+        ],
+        [
+          55,
+          85
+        ]
+      ],
+      "samples": 276
+    }
+  },
+  "byYearHoldout": {
+    "2025": {
+      "accuracy": 0.7061,
+      "precision": 0.7033,
+      "recall": 0.6915,
+      "f1Score": 0.6974,
+      "logLoss": 0.5603,
+      "brierScore": 0.1903,
+      "ece": 0.0512,
+      "confusionMatrix": [
+        [
+          674,
+          262
+        ],
+        [
+          277,
+          621
+        ]
+      ],
+      "samples": 1834
+    },
+    "2026": {
+      "accuracy": 0.6621,
+      "precision": 0.6483,
+      "recall": 0.6328,
+      "f1Score": 0.6404,
+      "logLoss": 0.6004,
+      "brierScore": 0.2085,
+      "ece": 0.0175,
+      "confusionMatrix": [
+        [
+          918,
+          415
+        ],
+        [
+          444,
+          765
+        ]
+      ],
+      "samples": 2542
+    }
+  },
+  "byCompletenessHoldout": {
+    "complete_both_5plus_matches": {
+      "accuracy": 0.6801,
+      "precision": 0.6711,
+      "recall": 0.6647,
+      "f1Score": 0.6678,
+      "logLoss": 0.5839,
+      "brierScore": 0.2009,
+      "ece": 0.0275,
+      "confusionMatrix": [
+        [
+          1478,
+          650
+        ],
+        [
+          669,
+          1326
+        ]
+      ],
+      "samples": 4123
+    },
+    "incomplete_under_5_matches": {
+      "accuracy": 0.6877,
+      "precision": 0.6897,
+      "recall": 0.5357,
+      "f1Score": 0.603,
+      "logLoss": 0.5789,
+      "brierScore": 0.1992,
+      "ece": 0.0556,
+      "confusionMatrix": [
+        [
+          114,
+          27
+        ],
+        [
+          52,
+          60
+        ]
+      ],
+      "samples": 253
+    }
+  },
+  "reliabilityDiagramUncalibrated": [
+    {
+      "band": "50-60%",
+      "samples": 1647,
+      "meanPredictedProb": 0.5475,
+      "actualWinRate": 0.5422
+    },
+    {
+      "band": "60-70%",
+      "samples": 1254,
+      "meanPredictedProb": 0.6459,
+      "actualWinRate": 0.6954
+    },
+    {
+      "band": "70-80%",
+      "samples": 749,
+      "meanPredictedProb": 0.7461,
+      "actualWinRate": 0.7437
+    },
+    {
+      "band": "80%+",
+      "samples": 726,
+      "meanPredictedProb": 0.8715,
+      "actualWinRate": 0.9036
+    }
+  ],
+  "reliabilityDiagramPlatt": [
+    {
+      "band": "50-60%",
+      "samples": 1638,
+      "meanPredictedProb": 0.5477,
+      "actualWinRate": 0.5433
+    },
+    {
+      "band": "60-70%",
+      "samples": 1246,
+      "meanPredictedProb": 0.6452,
+      "actualWinRate": 0.6926
+    },
+    {
+      "band": "70-80%",
+      "samples": 764,
+      "meanPredictedProb": 0.7455,
+      "actualWinRate": 0.7448
+    },
+    {
+      "band": "80%+",
+      "samples": 728,
+      "meanPredictedProb": 0.8712,
+      "actualWinRate": 0.9011
+    }
+  ]
+}

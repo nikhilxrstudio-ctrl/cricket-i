@@ -19,6 +19,7 @@ import { ProvidersModule } from './modules/providers/providers.module';
 import { TeamsModule } from './modules/teams/teams.module';
 import { VenuesModule } from './modules/venues/venues.module';
 import { WeatherModule } from './modules/weather/weather.module';
+import { CricketIntelligenceModule } from './modules/cricket-intelligence/cricket-intelligence.module';
 import { PrismaModule } from './prisma/prisma.module';
 
 @Module({
@@ -40,6 +41,7 @@ import { PrismaModule } from './prisma/prisma.module';
     LiveMatchesModule,
     ProvidersModule,
     AiIntelligenceModule,
+    CricketIntelligenceModule,
     T20Module,
     ScoringModule,
     DataExtractionModule,

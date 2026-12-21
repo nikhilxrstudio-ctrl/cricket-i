@@ -1,0 +1,205 @@
+{
+  "experimentId": "task27_v18_multisource_retrain",
+  "executedAt": "2026-12-21T14:15:59Z",
+  "dataset": {
+    "totalDecidedMatches": 21901,
+    "trainSamples": 15330,
+    "trainRange": "2002-06-27 to 2024-04-27",
+    "testSamples": 6571,
+    "testRange": "2024-04-27 to 2026-12-20"
+  },
+  "featureManifest": {
+    "count": 47,
+    "columns": [
+      "t1_elo",
+      "t2_elo",
+      "elo_diff",
+      "elo_win_prob",
+      "t1_win_rate_3",
+      "t1_win_rate_5",
+      "t1_win_rate_10",
+      "t2_win_rate_3",
+      "t2_win_rate_5",
+      "t2_win_rate_10",
+      "win_rate_diff_10",
+      "t1_avg_runs_10",
+      "t2_avg_runs_10",
+      "avg_runs_diff_10",
+      "t1_avg_conceded_10",
+      "t2_avg_conceded_10",
+      "t1_net_runs_10",
+      "t2_net_runs_10",
+      "t1_bat_first_wr",
+      "t1_chase_wr",
+      "t2_bat_first_wr",
+      "t2_chase_wr",
+      "h2h_t1_rate_shrunk",
+      "h2h_samples",
+      "venue_bat_first_win_rate",
+      "venue_avg_first_inn",
+      "venue_samples",
+      "t1_is_home",
+      "t2_is_home",
+      "t1_squad_bat_strength",
+      "t2_squad_bat_strength",
+      "t1_squad_bowl_strength",
+      "t2_squad_bowl_strength",
+      "squad_strength_diff",
+      "t1_top3_bat",
+      "t2_top3_bat",
+      "t1_top3_econ",
+      "t2_top3_econ",
+      "t1_squad_exp",
+      "t2_squad_exp",
+      "t1_recent_matches",
+      "t2_recent_matches",
+      "t1_rest_days",
+      "t2_rest_days",
+      "is_t20",
+      "is_odi",
+      "is_test"
+    ]
+  },
+  "sourceManifest": [
+    {
+      "code": "bbc_sport_cricket_rss",
+      "license_name": "Publisher Copyright (metadata/links only)",
+      "commercial_permission": "PERMISSION_REQUIRED",
+      "enabled": true
+    },
+    {
+      "code": "cricsheet",
+      "license_name": "ODC-By v1.0",
+      "commercial_permission": "PERMITTED",
+      "enabled": true
+    },
+    {
+      "code": "cricsheet_people_registry",
+      "license_name": "ODC-By v1.0",
+      "commercial_permission": "PERMITTED",
+      "enabled": true
+    },
+    {
+      "code": "espncricinfo_restricted",
+      "license_name": "Proprietary / Anti-bot WAF",
+      "commercial_permission": "RESTRICTED",
+      "enabled": false
+    },
+    {
+      "code": "open_meteo_free",
+      "license_name": "CC BY 4.0 Non-Commercial API",
+      "commercial_permission": "NON_COMMERCIAL",
+      "enabled": true
+    },
+    {
+      "code": "sportmonks_cricket",
+      "license_name": "Commercial Subscription",
+      "commercial_permission": "PAID",
+      "enabled": false
+    },
+    {
+      "code": "thesportsdb_free",
+      "license_name": "Free Tier Non-Commercial",
+      "commercial_permission": "NON_COMMERCIAL",
+      "enabled": false
+    },
+    {
+      "code": "wikidata_entity_api",
+      "license_name": "CC0 1.0 Public Domain",
+      "commercial_permission": "PERMITTED",
+      "enabled": true
+    },
+    {
+      "code": "wikidata_sparql",
+      "license_name": "CC0 1.0 Public Domain",
+      "commercial_permission": "PERMITTED",
+      "enabled": true
+    },
+    {
+      "code": "wikipedia_cricket_api",
+      "license_name": "CC BY-SA 4.0",
+      "commercial_permission": "PERMITTED",
+      "enabled": true
+    }
+  ],
+  "models": {
+    "protectedChampion_v18_readonly": {
+      "n": 6571,
+      "accuracy": 0.67554,
+      "logLoss": 0.58925,
+      "brier": 0.20341,
+      "ece": 0.01915
+    },
+    "retrainedBaselineV18_47feat": {
+      "n": 6571,
+      "accuracy": 0.67402,
+      "logLoss": 0.58816,
+      "brier": 0.20305,
+      "ece": 0.01873
+    },
+    "task27RegularizedCandidate_47feat": {
+      "n": 6571,
+      "accuracy": 0.67326,
+      "logLoss": 0.58837,
+      "brier": 0.20316,
+      "ece": 0.01612
+    }
+  },
+  "byFormat": {
+    "T20": {
+      "retrainedBaselineV18": {
+        "n": 4903,
+        "accuracy": 0.69039,
+        "logLoss": 0.57047,
+        "brier": 0.1956,
+        "ece": 0.02329
+      },
+      "task27RegularizedCandidate": {
+        "n": 4903,
+        "accuracy": 0.68876,
+        "logLoss": 0.57055,
+        "brier": 0.19566,
+        "ece": 0.02308
+      }
+    },
+    "ODI": {
+      "retrainedBaselineV18": {
+        "n": 1206,
+        "accuracy": 0.63599,
+        "logLoss": 0.63038,
+        "brier": 0.22062,
+        "ece": 0.02629
+      },
+      "task27RegularizedCandidate": {
+        "n": 1206,
+        "accuracy": 0.63847,
+        "logLoss": 0.6307,
+        "brier": 0.2207,
+        "ece": 0.03383
+      }
+    },
+    "Test": {
+      "retrainedBaselineV18": {
+        "n": 462,
+        "accuracy": 0.59957,
+        "logLoss": 0.6657,
+        "brier": 0.23633,
+        "ece": 0.05415
+      },
+      "task27RegularizedCandidate": {
+        "n": 462,
+        "accuracy": 0.59957,
+        "logLoss": 0.66697,
+        "brier": 0.23704,
+        "ece": 0.05441
+      }
+    }
+  },
+  "artifacts": {
+    "championPath": "data/models/match_winner_model.pkl",
+    "championSha256Unchanged": "d09cdd7967e752b89ee3f168edbf86c32f327cf938e454d29713ec051dd3610a",
+    "candidatePath": "data/models/candidates/v18_task27_multisource_candidate.pkl",
+    "candidateSha256": "65f64d98472b307c4ca5a21fc7892acddb70c7d9f2aca93b860c4fd1961dd5a7"
+  },
+  "recommendation": "RETAIN_V18_CHAMPION (candidate saved separately; no statistically significant improvement justifying promotion)"
+}

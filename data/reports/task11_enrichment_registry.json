@@ -1,0 +1,55 @@
+{
+  "generatedAt": "2026-12-20T18:42:27.165304+00:00",
+  "schemaVersion": "1.0",
+  "gptStatus": {
+    "mode": "disabled_by_flag",
+    "model": "gpt-6.2-sol",
+    "featureEnabled": false,
+    "apiKeyConfigured": false
+  },
+  "verifiedFacts": {
+    "playerCoverage": {
+      "total_players": 14138,
+      "with_cricsheet_id": 14138,
+      "with_full_name": 14138,
+      "with_country": 138,
+      "with_dob": 300,
+      "with_batting_style": 0,
+      "with_bowling_style": 9,
+      "with_role": 2
+    },
+    "matchCoverage": {
+      "total_matches": 23765,
+      "with_venue": 23749,
+      "with_toss": 23647,
+      "matchesWithWeather": 2622
+    },
+    "providerEntityMaps": [
+      {
+        "source_code": "cricinfo",
+        "entity_type": "player",
+        "cnt": 14117
+      }
+    ]
+  },
+  "missingFields": {
+    "playersMissingDob": 13838,
+    "playersMissingBattingStyle": 14138,
+    "playersMissingBowlingStyle": 14129,
+    "playersMissingRole": 14136,
+    "playersMissingCountry": 14000
+  },
+  "enrichmentBuckets": {
+    "verifiedFromAuthoritativeSources": 14138,
+    "gptExtractedCandidatesPendingVerification": 0,
+    "conflictingRecordsFlagged": 0
+  },
+  "provenancePolicy": {
+    "rawEvidenceStoredSeparately": true,
+    "neverOverwriteWithoutHumanOrDualSourceVerification": true,
+    "allowedSources": [
+      "Cricsheet (ODC-By v1.0)",
+      "Wikidata SPARQL (CC0 1.0)"
+    ]
+  }
+}

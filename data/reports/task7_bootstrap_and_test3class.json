@@ -1,0 +1,95 @@
+{
+  "generatedAt": "2026-12-20T17:26:54.543780+00:00",
+  "new2026H2Holdout": {
+    "trainCutoff": "< 2026-07-01",
+    "trainSamples": 20515,
+    "holdoutSamples": 1364,
+    "holdoutDateRange": [
+      "2026-07-01",
+      "2026-12-19"
+    ],
+    "v18_47": {
+      "accuracy": 0.6723,
+      "precision": 0.6496,
+      "recall": 0.6258,
+      "f1Score": 0.6375,
+      "logLoss": 0.5971,
+      "brierScore": 0.2067,
+      "ece": 0.0299,
+      "confusionMatrix": [
+        [
+          524,
+          212
+        ],
+        [
+          235,
+          393
+        ]
+      ],
+      "samples": 1364
+    },
+    "candidate_51": {
+      "accuracy": 0.6613,
+      "precision": 0.6374,
+      "recall": 0.6131,
+      "f1Score": 0.625,
+      "logLoss": 0.5988,
+      "brierScore": 0.2075,
+      "ece": 0.0286,
+      "confusionMatrix": [
+        [
+          517,
+          219
+        ],
+        [
+          243,
+          385
+        ]
+      ],
+      "samples": 1364
+    },
+    "pairedBootstrap_51_vs_47": {
+      "n": 1364,
+      "accDiffMean": -0.0108,
+      "accDiffCI95": [
+        -0.0242,
+        0.0015
+      ],
+      "logLossDiffMean": 0.0018,
+      "logLossDiffCI95": [
+        -0.0015,
+        0.0049
+      ],
+      "pAccBBeatsA": 0.046,
+      "pLogLossBBetterThanA": 0.144
+    }
+  },
+  "testThreeOutcomeExperiment": {
+    "totalTestMatches": 3195,
+    "trainSamples": 2189,
+    "testSamples": 1006,
+    "drawRateInTest": 0.3738,
+    "threeClassAccuracy": 0.3917,
+    "threeClassLogLoss": 1.0835,
+    "conditionalOnDecided": {
+      "accuracy": 0.5746,
+      "precision": 0.5611,
+      "recall": 0.5831,
+      "f1Score": 0.5719,
+      "logLoss": 0.6832,
+      "brierScore": 0.2443,
+      "ece": 0.0551,
+      "confusionMatrix": [
+        [
+          183,
+          140
+        ],
+        [
+          128,
+          179
+        ]
+      ],
+      "samples": 630
+    }
+  }
+}

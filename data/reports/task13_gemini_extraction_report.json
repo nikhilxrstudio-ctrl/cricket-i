@@ -1,0 +1,30 @@
+{
+  "generatedAt": "2026-12-20T19:13:12.714539+00:00",
+  "geminiReady": true,
+  "geminiModel": "gemini-3-flash-preview",
+  "rawEvidenceInserted": 51,
+  "rawEvidenceDuplicates": 0,
+  "geminiCallsAttempted": 5,
+  "geminiCallsSucceeded": 4,
+  "geminiErrors": [
+    {
+      "evidenceId": 2,
+      "error": "JSONDecodeError"
+    }
+  ],
+  "tokens": {
+    "prompt": 794,
+    "candidates": 623,
+    "total": 3730
+  },
+  "factsCreated": 29,
+  "factsDuplicatesSkipped": 0,
+  "factsConflicted": 0,
+  "factsPointInTimeVerified": 24,
+  "factsPointInTimeUnverified": 5,
+  "totalRawEvidenceInDb": 51,
+  "factsByStatus": {
+    "VERIFIED": 20,
+    "PENDING_REVIEW": 9
+  }
+}

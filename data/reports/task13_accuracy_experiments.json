@@ -1,0 +1,350 @@
+{
+  "generatedAt": "2026-12-20T19:16:30.267955+00:00",
+  "baselineCutoff": "2024-04-25",
+  "trainSamples": 15310,
+  "testSamples": 6587,
+  "geminiHistoricalCoverage": {
+    "totalFactsInDb": 29,
+    "pointInTimeVerifiedBeforeCutoff": 0,
+    "status": "INSUFFICIENT_HISTORICAL_COVERAGE",
+    "reason": "Fewer than 100 point-in-time verified pre-2024-04-25 facts exist in ai_verified_facts; cannot honestly train/evaluate historical Gemini-derived features without fabrication."
+  },
+  "ablationExperiments": {
+    "Candidate_A_v18_full_47": {
+      "featureCount": 47,
+      "metrics": {
+        "accuracy": 0.6706,
+        "precision": 0.6568,
+        "recall": 0.6501,
+        "f1Score": 0.6535,
+        "logLoss": 0.5891,
+        "brierScore": 0.2035,
+        "ece": 0.0141,
+        "confusionMatrix": [
+          [
+            2371,
+            1069
+          ],
+          [
+            1101,
+            2046
+          ]
+        ],
+        "samples": 6587
+      }
+    },
+    "Candidate_B_ablate_no_player_squad_36": {
+      "featureCount": 36,
+      "metrics": {
+        "accuracy": 0.64,
+        "precision": 0.6212,
+        "recall": 0.632,
+        "f1Score": 0.6266,
+        "logLoss": 0.6202,
+        "brierScore": 0.2168,
+        "ece": 0.021,
+        "confusionMatrix": [
+          [
+            2227,
+            1213
+          ],
+          [
+            1158,
+            1989
+          ]
+        ],
+        "samples": 6587
+      }
+    },
+    "Candidate_C_ablate_no_venue_home_42": {
+      "featureCount": 42,
+      "metrics": {
+        "accuracy": 0.671,
+        "precision": 0.6563,
+        "recall": 0.6536,
+        "f1Score": 0.655,
+        "logLoss": 0.5882,
+        "brierScore": 0.2033,
+        "ece": 0.0129,
+        "confusionMatrix": [
+          [
+            2363,
+            1077
+          ],
+          [
+            1090,
+            2057
+          ]
+        ],
+        "samples": 6587
+      }
+    },
+    "Candidate_D_ablate_no_form_h2h_27": {
+      "featureCount": 27,
+      "metrics": {
+        "accuracy": 0.6692,
+        "precision": 0.6572,
+        "recall": 0.6428,
+        "f1Score": 0.65,
+        "logLoss": 0.5965,
+        "brierScore": 0.2066,
+        "ece": 0.006,
+        "confusionMatrix": [
+          [
+            2385,
+            1055
+          ],
+          [
+            1124,
+            2023
+          ]
+        ],
+        "samples": 6587
+      }
+    },
+    "Candidate_E_elo_format_only_7": {
+      "featureCount": 7,
+      "metrics": {
+        "accuracy": 0.6229,
+        "precision": 0.6124,
+        "recall": 0.5739,
+        "f1Score": 0.5925,
+        "logLoss": 0.6504,
+        "brierScore": 0.2295,
+        "ece": 0.0224,
+        "confusionMatrix": [
+          [
+            2297,
+            1143
+          ],
+          [
+            1341,
+            1806
+          ]
+        ],
+        "samples": 6587
+      }
+    }
+  },
+  "rollingOriginValidation": [
+    {
+      "window": "window_2023",
+      "trainSamples": 12852,
+      "testSamples": 1869,
+      "testDateRange": [
+        "2023-01-01",
+        "2023-12-31"
+      ],
+      "v18_full_47": {
+        "accuracy": 0.6592,
+        "precision": 0.633,
+        "recall": 0.6553,
+        "f1Score": 0.6439,
+        "logLoss": 0.6134,
+        "brierScore": 0.2134,
+        "ece": 0.0263,
+        "confusionMatrix": [
+          [
+            656,
+            334
+          ],
+          [
+            303,
+            576
+          ]
+        ],
+        "samples": 1869
+      },
+      "elo_format_only_7": {
+        "accuracy": 0.6078,
+        "precision": 0.58,
+        "recall": 0.6018,
+        "f1Score": 0.5907,
+        "logLoss": 0.661,
+        "brierScore": 0.2342,
+        "ece": 0.0399,
+        "confusionMatrix": [
+          [
+            607,
+            383
+          ],
+          [
+            350,
+            529
+          ]
+        ],
+        "samples": 1869
+      }
+    },
+    {
+      "window": "window_2024",
+      "trainSamples": 14721,
+      "testSamples": 2285,
+      "testDateRange": [
+        "2024-01-01",
+        "2024-12-31"
+      ],
+      "v18_full_47": {
+        "accuracy": 0.6573,
+        "precision": 0.6377,
+        "recall": 0.643,
+        "f1Score": 0.6403,
+        "logLoss": 0.6,
+        "brierScore": 0.2082,
+        "ece": 0.0168,
+        "confusionMatrix": [
+          [
+            805,
+            396
+          ],
+          [
+            387,
+            697
+          ]
+        ],
+        "samples": 2285
+      },
+      "elo_format_only_7": {
+        "accuracy": 0.5991,
+        "precision": 0.5808,
+        "recall": 0.5572,
+        "f1Score": 0.5687,
+        "logLoss": 0.6668,
+        "brierScore": 0.2368,
+        "ece": 0.0305,
+        "confusionMatrix": [
+          [
+            765,
+            436
+          ],
+          [
+            480,
+            604
+          ]
+        ],
+        "samples": 2285
+      }
+    },
+    {
+      "window": "window_2025_plus",
+      "trainSamples": 17006,
+      "testSamples": 4891,
+      "testDateRange": [
+        "2025-01-01",
+        "2026-12-19"
+      ],
+      "v18_full_47": {
+        "accuracy": 0.6708,
+        "precision": 0.6576,
+        "recall": 0.6559,
+        "f1Score": 0.6567,
+        "logLoss": 0.586,
+        "brierScore": 0.2022,
+        "ece": 0.0187,
+        "confusionMatrix": [
+          [
+            1741,
+            802
+          ],
+          [
+            808,
+            1540
+          ]
+        ],
+        "samples": 4891
+      },
+      "elo_format_only_7": {
+        "accuracy": 0.6285,
+        "precision": 0.6199,
+        "recall": 0.5848,
+        "f1Score": 0.6018,
+        "logLoss": 0.6445,
+        "brierScore": 0.2269,
+        "ece": 0.0196,
+        "confusionMatrix": [
+          [
+            1701,
+            842
+          ],
+          [
+            975,
+            1373
+          ]
+        ],
+        "samples": 4891
+      }
+    }
+  ],
+  "byFormatBaseTest": {
+    "T20": {
+      "samples": 4919,
+      "v18_full_47": {
+        "accuracy": 0.6892,
+        "precision": 0.6825,
+        "recall": 0.659,
+        "f1Score": 0.6705,
+        "logLoss": 0.5698,
+        "brierScore": 0.1954,
+        "ece": 0.0208,
+        "confusionMatrix": [
+          [
+            1834,
+            724
+          ],
+          [
+            805,
+            1556
+          ]
+        ],
+        "samples": 4919
+      }
+    },
+    "ODI": {
+      "samples": 1206,
+      "v18_full_47": {
+        "accuracy": 0.6202,
+        "precision": 0.5794,
+        "recall": 0.6541,
+        "f1Score": 0.6145,
+        "logLoss": 0.6396,
+        "brierScore": 0.2246,
+        "ece": 0.0447,
+        "confusionMatrix": [
+          [
+            383,
+            265
+          ],
+          [
+            193,
+            365
+          ]
+        ],
+        "samples": 1206
+      }
+    },
+    "Test": {
+      "samples": 462,
+      "v18_full_47": {
+        "accuracy": 0.6039,
+        "precision": 0.6098,
+        "recall": 0.5482,
+        "f1Score": 0.5774,
+        "logLoss": 0.6631,
+        "brierScore": 0.235,
+        "ece": 0.0508,
+        "confusionMatrix": [
+          [
+            154,
+            80
+          ],
+          [
+            103,
+            125
+          ]
+        ],
+        "samples": 462
+      }
+    }
+  },
+  "championDecision": "RETAIN v18.0-elo-player-ml unchanged; no artifact overwritten."
+}

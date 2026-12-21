@@ -890,3 +890,169 @@ model AiIntelligenceAuditLog {
   @@index([action, createdAt])
   @@map("ai_intelligence_audit_logs")
 }
+
+// =============================================================================
+// ISOLATED AI/ML CRICKET DATA INTELLIGENCE MODULE (Development-first, additive)
+// Does NOT modify existing matches, players, predictions, or champion models.
+// =============================================================================
+
+model CiSource {
+  id                   Int       @id @default(autoincrement())
+  code                 String    @unique
+  name                 String
+  category             String    // OFFICIAL | STATS | NEWS_RSS | WEATHER | VENUE | DISCOVERY
+  baseUrl              String    @map("base_url")
+  accessMethod         String    @map("access_method") // API | DATASET | RSS | MANUAL
+  licenseName          String    @map("license_name")
+  commercialPermission String    @map("commercial_permission") // PERMITTED | NON_COMMERCIAL | PAID | PERMISSION_REQUIRED | RESTRICTED
+  attributionRequired  Boolean   @default(true) @map("attribution_required")
+  rateLimitNote        String?   @map("rate_limit_note")
+  reliabilityStatus    String    @default("UNVERIFIED") @map("reliability_status") // VERIFIED | SINGLE_SOURCE | UNVERIFIED | DEGRADED
+  enabled              Boolean   @default(false)
+  lastSuccessAt        DateTime? @map("last_success_at")
+  lastErrorAt          DateTime? @map("last_error_at")
+  lastErrorMessage     String?   @map("last_error_message")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+
+  jobs    CiResearchJob[]
+  records CiExtractedRecord[]
+
+  @@index([category, enabled])
+  @@map("ci_sources")
+}
+
+model CiResearchJob {
+  id                 Int       @id @default(autoincrement())
+  sourceId           Int?      @map("source_id")
+  jobType            String    @map("job_type") // SOURCE_CHECK | RSS_DISCOVER | MATCH_RESEARCH | VALIDATION | PROMOTION_EXPORT
+  targetQuery        String?   @map("target_query")
+  status             String    @default("QUEUED") // QUEUED | RUNNING | COMPLETED | FAILED | PAUSED
+  recordsCollected   Int       @default(0) @map("records_collected")
+  recordsValidated   Int       @default(0) @map("records_validated")
+  duplicatesPrevented Int      @default(0) @map("duplicates_prevented")
+  conflictsDetected  Int       @default(0) @map("conflicts_detected")
+  retryCount         Int       @default(0) @map("retry_count")
+  durationMs         Int?      @map("duration_ms")
+  errorMessage       String?   @map("error_message")
+  startedAt          DateTime? @map("started_at")
+  finishedAt         DateTime? @map("finished_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+
+  source CiSource? @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@map("ci_research_jobs")
+}
+
+model CiExtractedRecord {
+  id                  Int       @id @default(autoincrement())
+  sourceId            Int       @map("source_id")
+  contentHash         String    @unique @map("content_hash")
+  canonicalKey        String    @map("canonical_key")
+  entityType          String    @map("entity_type") // MATCH | PLAYER | TEAM | VENUE | PITCH | WEATHER | NEWS
+  externalId          String?   @map("external_id")
+  sourceUrl           String?   @map("source_url")
+  eventDate           DateTime? @map("event_date") @db.Date
+  publishedAt         DateTime? @map("published_at")
+  collectedAt         DateTime  @default(now()) @map("collected_at")
+  payloadJson         Json      @map("payload_json")
+  validationStatus    String    @default("PENDING_VALIDATION") @map("validation_status")
+    // DISCOVERED | PENDING_VALIDATION | VALIDATED | VERIFIED | CONFLICTED | REJECTED | EXPIRED
+  confidenceScore     Float?    @map("confidence_score")
+  aiAssisted          Boolean   @default(false) @map("ai_assisted")
+  aiProviderUsed      String?   @map("ai_provider_used")
+  promotedBatchId     Int?      @map("promoted_batch_id")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+
+  source    CiSource          @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  conflicts CiConflictRecord[]
+
+  @@index([canonicalKey])
+  @@index([entityType, validationStatus])
+  @@index([collectedAt])
+  @@map("ci_extracted_records")
+}
+
+model CiConflictRecord {
+  id                 Int       @id @default(autoincrement())
+  recordId           Int       @map("record_id")
+  canonicalKey       String    @map("canonical_key")
+  existingValueJson  Json      @map("existing_value_json")
+  incomingValueJson  Json      @map("incoming_value_json")
+  conflictReason     String    @map("conflict_reason")
+  resolutionStatus   String    @default("OPEN") @map("resolution_status") // OPEN | RESOLVED_KEEP_EXISTING | RESOLVED_USE_INCOMING
+  createdAt          DateTime  @default(now()) @map("created_at")
+
+  record CiExtractedRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+
+  @@index([resolutionStatus, createdAt])
+  @@map("ci_conflict_records")
+}
+
+model CiPromotionBatch {
+  id                  Int      @id @default(autoincrement())
+  batchKey            String   @unique @map("batch_key")
+  schemaVersion       String   @default("1.0") @map("schema_version")
+  mode                String   @default("DRY_RUN") // DRY_RUN | EXPORTED | APPROVED
+  totalInspected      Int      @default(0) @map("total_inspected")
+  eligibleToInsert    Int      @default(0) @map("eligible_to_insert")
+  duplicatesPrevented Int      @default(0) @map("duplicates_prevented")
+  conflictsFound      Int      @default(0) @map("conflicts_found")
+  rejectedCount       Int      @default(0) @map("rejected_count")
+  payloadChecksum     String   @map("payload_checksum")
+  summaryJson         Json     @map("summary_json")
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("ci_promotion_batches")
+}
+
+model CiPlayerProfileFact {
+  id                 Int       @id @default(autoincrement())
+  playerId           Int       @map("player_id")
+  factKey            String    @map("fact_key") // e.g. batting_approach, bowling_phase_specialty, primary_role_derived
+  factValue          String    @map("fact_value")
+  factOrigin         String    @map("fact_origin") // OFFICIAL_VERIFIED | STATISTICALLY_DERIVED | AI_SUGGESTED
+  sourceCode         String    @map("source_code")
+  sourceRef          String?   @map("source_ref")
+  evidenceJson       Json?     @map("evidence_json")
+  sampleSize         Int       @default(0) @map("sample_size")
+  verificationStatus String    @default("PARTIAL") @map("verification_status") // VERIFIED | PARTIAL | PENDING | CONFLICT | REJECTED
+  confidenceScore    Float?    @map("confidence_score")
+  collectedAt        DateTime  @default(now()) @map("collected_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  @@unique([playerId, factKey, sourceCode])
+  @@index([playerId, factOrigin])
+  @@index([factKey, verificationStatus])
+  @@map("ci_player_profile_facts")
+}
+
+model CiBatterBowlerMatchup {
+  id          Int      @id @default(autoincrement())
+  batterId    Int      @map("batter_id")
+  bowlerId    Int      @map("bowler_id")
+  format      String   // T20 | ODI | Test | ALL
+  phase       String   // POWERPLAY | MIDDLE | DEATH | INNINGS | ALL
+  matches     Int      @default(0)
+  balls       Int      @default(0)
+  runs        Int      @default(0)
+  dismissals  Int      @default(0)
+  dots        Int      @default(0)
+  fours       Int      @default(0)
+  sixes       Int      @default(0)
+  strikeRate  Float?   @map("strike_rate")
+  average     Float?
+  dotBallPct  Float?   @map("dot_ball_pct")
+  boundaryPct Float?   @map("boundary_pct")
+  reliability String   @default("LOW_SAMPLE") // NO_DATA | LOW_SAMPLE | MODERATE_SAMPLE | STRONG_SAMPLE
+  sourceCode  String   @default("cricsheet_stats_engine") @map("source_code")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@unique([batterId, bowlerId, format, phase])
+  @@index([batterId, format])
+  @@index([bowlerId, format])
+  @@index([format, phase, balls])
+  @@map("ci_batter_bowler_matchups")
+}

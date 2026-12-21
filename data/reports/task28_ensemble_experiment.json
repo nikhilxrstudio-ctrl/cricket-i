@@ -1,0 +1,292 @@
+{
+  "experimentId": "task28_model_family_ensemble",
+  "executedAt": "2026-12-21T14:37:49Z",
+  "hasLightGBM": true,
+  "weights": "0.50 XGB + 0.35 LGBM + 0.15 LogReg",
+  "windows": [
+    {
+      "window": "W1_2022",
+      "trainSamples": 10974,
+      "testSamples": 1878,
+      "testRange": "2022-01-01 to 2022-12-31",
+      "models": {
+        "xgb": {
+          "n": 1878,
+          "accuracy": 0.6688,
+          "logLoss": 0.60257,
+          "brier": 0.20837,
+          "ece": 0.03345
+        },
+        "lgbm": {
+          "n": 1878,
+          "accuracy": 0.6656,
+          "logLoss": 0.60553,
+          "brier": 0.20972,
+          "ece": 0.03554
+        },
+        "logreg": {
+          "n": 1878,
+          "accuracy": 0.66028,
+          "logLoss": 0.61482,
+          "brier": 0.21311,
+          "ece": 0.01968
+        },
+        "ensemble": {
+          "n": 1878,
+          "accuracy": 0.66613,
+          "logLoss": 0.60253,
+          "brier": 0.20828,
+          "ece": 0.03595
+        }
+      }
+    },
+    {
+      "window": "W2_2023",
+      "trainSamples": 12852,
+      "testSamples": 1869,
+      "testRange": "2023-01-01 to 2023-12-31",
+      "models": {
+        "xgb": {
+          "n": 1869,
+          "accuracy": 0.67148,
+          "logLoss": 0.6074,
+          "brier": 0.21048,
+          "ece": 0.03711
+        },
+        "lgbm": {
+          "n": 1869,
+          "accuracy": 0.6672,
+          "logLoss": 0.60598,
+          "brier": 0.21015,
+          "ece": 0.02235
+        },
+        "logreg": {
+          "n": 1869,
+          "accuracy": 0.66667,
+          "logLoss": 0.60791,
+          "brier": 0.21007,
+          "ece": 0.03193
+        },
+        "ensemble": {
+          "n": 1869,
+          "accuracy": 0.66881,
+          "logLoss": 0.60415,
+          "brier": 0.2091,
+          "ece": 0.03383
+        }
+      }
+    },
+    {
+      "window": "W3_2024",
+      "trainSamples": 14721,
+      "testSamples": 2285,
+      "testRange": "2024-01-01 to 2024-12-31",
+      "models": {
+        "xgb": {
+          "n": 2285,
+          "accuracy": 0.66433,
+          "logLoss": 0.59825,
+          "brier": 0.20726,
+          "ece": 0.00858
+        },
+        "lgbm": {
+          "n": 2285,
+          "accuracy": 0.65952,
+          "logLoss": 0.59867,
+          "brier": 0.20757,
+          "ece": 0.01648
+        },
+        "logreg": {
+          "n": 2285,
+          "accuracy": 0.65733,
+          "logLoss": 0.60773,
+          "brier": 0.21062,
+          "ece": 0.01405
+        },
+        "ensemble": {
+          "n": 2285,
+          "accuracy": 0.66915,
+          "logLoss": 0.59725,
+          "brier": 0.2067,
+          "ece": 0.0157
+        }
+      }
+    },
+    {
+      "window": "W4_2025_2026",
+      "trainSamples": 17006,
+      "testSamples": 4895,
+      "testRange": "2025-01-01 to 2026-12-31",
+      "models": {
+        "xgb": {
+          "n": 4895,
+          "accuracy": 0.67477,
+          "logLoss": 0.5841,
+          "brier": 0.20134,
+          "ece": 0.01992
+        },
+        "lgbm": {
+          "n": 4895,
+          "accuracy": 0.67579,
+          "logLoss": 0.58437,
+          "brier": 0.20138,
+          "ece": 0.01969
+        },
+        "logreg": {
+          "n": 4895,
+          "accuracy": 0.66353,
+          "logLoss": 0.59843,
+          "brier": 0.20707,
+          "ece": 0.01539
+        },
+        "ensemble": {
+          "n": 4895,
+          "accuracy": 0.67824,
+          "logLoss": 0.58385,
+          "brier": 0.20107,
+          "ece": 0.02295
+        }
+      }
+    }
+  ],
+  "pooledMetrics": {
+    "xgb": {
+      "n": 10927,
+      "accuracy": 0.671,
+      "logLoss": 0.59422,
+      "brier": 0.20535,
+      "ece": 0.01233
+    },
+    "lgbm": {
+      "n": 10927,
+      "accuracy": 0.66917,
+      "logLoss": 0.59469,
+      "brier": 0.20561,
+      "ece": 0.01045
+    },
+    "logreg": {
+      "n": 10927,
+      "accuracy": 0.66221,
+      "logLoss": 0.60481,
+      "brier": 0.20937,
+      "ece": 0.01296
+    },
+    "ensemble": {
+      "n": 10927,
+      "accuracy": 0.67265,
+      "logLoss": 0.59334,
+      "brier": 0.20486,
+      "ece": 0.01716
+    }
+  },
+  "ensembleVsXgb": {
+    "accDelta": 0.00165,
+    "accDelta95CI": [
+      -0.00156,
+      0.00476
+    ],
+    "accPValue": 0.328,
+    "logLossDelta": -0.00088,
+    "logLossDelta95CI": [
+      -0.00158,
+      -0.00019
+    ]
+  },
+  "byFormat": {
+    "T20": {
+      "xgb": {
+        "n": 8105,
+        "accuracy": 0.68106,
+        "logLoss": 0.58191,
+        "brier": 0.20041,
+        "ece": 0.01801
+      },
+      "lgbm": {
+        "n": 8105,
+        "accuracy": 0.67748,
+        "logLoss": 0.58277,
+        "brier": 0.20072,
+        "ece": 0.0167
+      },
+      "logreg": {
+        "n": 8105,
+        "accuracy": 0.66909,
+        "logLoss": 0.59297,
+        "brier": 0.20469,
+        "ece": 0.02228
+      },
+      "ensemble": {
+        "n": 8105,
+        "accuracy": 0.68044,
+        "logLoss": 0.58143,
+        "brier": 0.20001,
+        "ece": 0.02145
+      }
+    },
+    "ODI": {
+      "xgb": {
+        "n": 2034,
+        "accuracy": 0.64848,
+        "logLoss": 0.62174,
+        "brier": 0.21618,
+        "ece": 0.02795
+      },
+      "lgbm": {
+        "n": 2034,
+        "accuracy": 0.6529,
+        "logLoss": 0.62281,
+        "brier": 0.21695,
+        "ece": 0.02418
+      },
+      "logreg": {
+        "n": 2034,
+        "accuracy": 0.65438,
+        "logLoss": 0.6223,
+        "brier": 0.21662,
+        "ece": 0.02648
+      },
+      "ensemble": {
+        "n": 2034,
+        "accuracy": 0.65683,
+        "logLoss": 0.62002,
+        "brier": 0.21555,
+        "ece": 0.03191
+      }
+    },
+    "Test": {
+      "xgb": {
+        "n": 788,
+        "accuracy": 0.62563,
+        "logLoss": 0.64979,
+        "brier": 0.2282,
+        "ece": 0.03693
+      },
+      "lgbm": {
+        "n": 788,
+        "accuracy": 0.62563,
+        "logLoss": 0.6447,
+        "brier": 0.22659,
+        "ece": 0.03587
+      },
+      "logreg": {
+        "n": 788,
+        "accuracy": 0.61168,
+        "logLoss": 0.68151,
+        "brier": 0.23871,
+        "ece": 0.08655
+      },
+      "ensemble": {
+        "n": 788,
+        "accuracy": 0.63325,
+        "logLoss": 0.64697,
+        "brier": 0.2272,
+        "ece": 0.04125
+      }
+    }
+  },
+  "candidateArtifact": {
+    "path": "data/models/candidates/cand_task28_ensemble_v18.pkl",
+    "sha256": "43fa953b03e6e8149f1e114673dfbd515b5f84b1b07806746872a631e87ba21d"
+  },
+  "recommendation": "RETAIN_V18_CHAMPION (ensemble gain not statistically significant; better log-loss noted if negative)"
+}

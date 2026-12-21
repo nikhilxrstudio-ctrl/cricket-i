@@ -1,0 +1,212 @@
+{
+  "generatedAt": "2026-12-20T18:45:46.296013+00:00",
+  "activeChampion": "v18.0-elo-player-ml",
+  "championModified": false,
+  "fairCutoffEvaluation": {
+    "cutoff": ">= 2024-04-25",
+    "trainSamples": 15310,
+    "testSamples": 6587,
+    "v16_1_lr_20": {
+      "accuracy": 0.6385,
+      "precision": 0.6197,
+      "recall": 0.6301,
+      "f1Score": 0.6249,
+      "logLoss": 0.6339,
+      "brierScore": 0.222,
+      "ece": 0.0222,
+      "confusionMatrix": [
+        [
+          2223,
+          1217
+        ],
+        [
+          1164,
+          1983
+        ]
+      ],
+      "samples": 6587
+    },
+    "v18_0_xgb_47": {
+      "accuracy": 0.6744,
+      "precision": 0.6618,
+      "recall": 0.6511,
+      "f1Score": 0.6564,
+      "logLoss": 0.59,
+      "brierScore": 0.2037,
+      "ece": 0.0145,
+      "confusionMatrix": [
+        [
+          2393,
+          1047
+        ],
+        [
+          1098,
+          2049
+        ]
+      ],
+      "samples": 6587
+    },
+    "pairedBootstrap_v18_vs_v16": {
+      "n": 6587,
+      "accDiffMean": 0.0359,
+      "accDiffCI95": [
+        0.0234,
+        0.048
+      ],
+      "logLossDiffMean": -0.0438,
+      "logLossDiffCI95": [
+        -0.0503,
+        -0.0373
+      ],
+      "pAccBBeatsA": 1.0,
+      "pLogLossBBetterThanA": 1.0
+    },
+    "byFormat": {
+      "T20": {
+        "v16_1": {
+          "accuracy": 0.656,
+          "precision": 0.6445,
+          "recall": 0.6319,
+          "f1Score": 0.6382,
+          "logLoss": 0.6216,
+          "brierScore": 0.2163,
+          "ece": 0.0361,
+          "confusionMatrix": [
+            [
+              1735,
+              823
+            ],
+            [
+              869,
+              1492
+            ]
+          ],
+          "samples": 4919
+        },
+        "v18_0": {
+          "accuracy": 0.6916,
+          "precision": 0.6859,
+          "recall": 0.6595,
+          "f1Score": 0.6724,
+          "logLoss": 0.5707,
+          "brierScore": 0.1956,
+          "ece": 0.0243,
+          "confusionMatrix": [
+            [
+              1845,
+              713
+            ],
+            [
+              804,
+              1557
+            ]
+          ],
+          "samples": 4919
+        }
+      },
+      "ODI": {
+        "v16_1": {
+          "accuracy": 0.6061,
+          "precision": 0.5651,
+          "recall": 0.6452,
+          "f1Score": 0.6025,
+          "logLoss": 0.6635,
+          "brierScore": 0.2354,
+          "ece": 0.0475,
+          "confusionMatrix": [
+            [
+              371,
+              277
+            ],
+            [
+              198,
+              360
+            ]
+          ],
+          "samples": 1206
+        },
+        "v18_0": {
+          "accuracy": 0.626,
+          "precision": 0.5859,
+          "recall": 0.6541,
+          "f1Score": 0.6181,
+          "logLoss": 0.6407,
+          "brierScore": 0.2249,
+          "ece": 0.0422,
+          "confusionMatrix": [
+            [
+              390,
+              258
+            ],
+            [
+              193,
+              365
+            ]
+          ],
+          "samples": 1206
+        }
+      },
+      "TEST": {
+        "v16_1": {
+          "accuracy": 0.5368,
+          "precision": 0.5282,
+          "recall": 0.5746,
+          "f1Score": 0.5504,
+          "logLoss": 0.6872,
+          "brierScore": 0.2468,
+          "ece": 0.0829,
+          "confusionMatrix": [
+            [
+              117,
+              117
+            ],
+            [
+              97,
+              131
+            ]
+          ],
+          "samples": 462
+        },
+        "v18_0": {
+          "accuracy": 0.6169,
+          "precision": 0.6256,
+          "recall": 0.557,
+          "f1Score": 0.5893,
+          "logLoss": 0.6624,
+          "brierScore": 0.2349,
+          "ece": 0.0506,
+          "confusionMatrix": [
+            [
+              158,
+              76
+            ],
+            [
+              101,
+              127
+            ]
+          ],
+          "samples": 462
+        }
+      }
+    }
+  },
+  "candidateExperimentsReviewed": {
+    "task8PlayerExperimentsKeys": [
+      "generatedAt",
+      "holdout",
+      "experiments"
+    ],
+    "task6ExperimentsKeys": [
+      "generatedAt",
+      "splitsStrictDateBoundary",
+      "models",
+      "byFormat"
+    ],
+    "gptDerivedFeatureExperiments": {
+      "status": "blocked_no_openai_key",
+      "reason": "OPENAI_API_KEY is not configured and OPENAI_FEATURE_ENABLED=false. No GPT-derived features were fabricated or injected into training.",
+      "recommendation": "Keep v18.0-elo-player-ml unchanged until real GPT-extracted, verified, pre-match point-in-time features pass paired bootstrap significance."
+    }
+  },
+  "decision": "KEEP v18.0-elo-player-ml active; do NOT promote unvalidated candidates."
+}

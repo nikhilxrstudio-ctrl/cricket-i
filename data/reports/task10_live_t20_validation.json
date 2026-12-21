@@ -1,0 +1,224 @@
+{
+  "generatedAt": "2026-12-20T18:31:28.437063+00:00",
+  "modelVersion": "live-t20-chase-v1",
+  "artifactPath": "data/models/live_t20_chase_model.pkl",
+  "artifactSha256": "6b0044275c907f7d22638abba696c1f4f0de29e07545ba43994ae90062dda488",
+  "features": [
+    "runs_required",
+    "balls_remaining",
+    "wickets_remaining",
+    "crr",
+    "rrr",
+    "target_f"
+  ],
+  "uniqueMatches": 13749,
+  "totalStates": 103174,
+  "trainStates": 70108,
+  "testStates": 33066,
+  "overallOutOfSample": {
+    "accuracy": 0.8498,
+    "precision": 0.8254,
+    "recall": 0.8394,
+    "f1Score": 0.8323,
+    "logLoss": 0.3251,
+    "brierScore": 0.1039,
+    "ece": 0.0089,
+    "confusionMatrix": [
+      [
+        15768,
+        2609
+      ],
+      [
+        2359,
+        12330
+      ]
+    ],
+    "samples": 33066
+  },
+  "byStageOutOfSample": {
+    "36_balls": {
+      "accuracy": 0.7886,
+      "precision": 0.774,
+      "recall": 0.8023,
+      "f1Score": 0.7879,
+      "logLoss": 0.4359,
+      "brierScore": 0.1425,
+      "ece": 0.0168,
+      "confusionMatrix": [
+        [
+          1797,
+          520
+        ],
+        [
+          439,
+          1781
+        ]
+      ],
+      "samples": 4537
+    },
+    "48_balls": {
+      "accuracy": 0.8048,
+      "precision": 0.7901,
+      "recall": 0.817,
+      "f1Score": 0.8033,
+      "logLoss": 0.4029,
+      "brierScore": 0.1304,
+      "ece": 0.0192,
+      "confusionMatrix": [
+        [
+          1829,
+          477
+        ],
+        [
+          402,
+          1795
+        ]
+      ],
+      "samples": 4503
+    },
+    "60_balls": {
+      "accuracy": 0.8294,
+      "precision": 0.8173,
+      "recall": 0.8323,
+      "f1Score": 0.8247,
+      "logLoss": 0.3699,
+      "brierScore": 0.1188,
+      "ece": 0.0139,
+      "confusionMatrix": [
+        [
+          1885,
+          395
+        ],
+        [
+          356,
+          1767
+        ]
+      ],
+      "samples": 4403
+    },
+    "72_balls": {
+      "accuracy": 0.8483,
+      "precision": 0.8353,
+      "recall": 0.8441,
+      "f1Score": 0.8397,
+      "logLoss": 0.3345,
+      "brierScore": 0.1065,
+      "ece": 0.0154,
+      "confusionMatrix": [
+        [
+          1912,
+          332
+        ],
+        [
+          311,
+          1684
+        ]
+      ],
+      "samples": 4239
+    },
+    "81_balls": {
+      "accuracy": 0.8622,
+      "precision": 0.8472,
+      "recall": 0.8536,
+      "f1Score": 0.8504,
+      "logLoss": 0.3109,
+      "brierScore": 0.098,
+      "ece": 0.0161,
+      "confusionMatrix": [
+        [
+          1900,
+          285
+        ],
+        [
+          271,
+          1580
+        ]
+      ],
+      "samples": 4036
+    },
+    "90_balls": {
+      "accuracy": 0.8762,
+      "precision": 0.8487,
+      "recall": 0.8697,
+      "f1Score": 0.8591,
+      "logLoss": 0.2902,
+      "brierScore": 0.0903,
+      "ece": 0.0166,
+      "confusionMatrix": [
+        [
+          1854,
+          250
+        ],
+        [
+          210,
+          1402
+        ]
+      ],
+      "samples": 3716
+    },
+    "102_balls": {
+      "accuracy": 0.8944,
+      "precision": 0.8662,
+      "recall": 0.8691,
+      "f1Score": 0.8677,
+      "logLoss": 0.2331,
+      "brierScore": 0.0736,
+      "ece": 0.0119,
+      "confusionMatrix": [
+        [
+          1661,
+          162
+        ],
+        [
+          158,
+          1049
+        ]
+      ],
+      "samples": 3030
+    },
+    "108_balls": {
+      "accuracy": 0.9066,
+      "precision": 0.8716,
+      "recall": 0.8716,
+      "f1Score": 0.8716,
+      "logLoss": 0.2043,
+      "brierScore": 0.0637,
+      "ece": 0.0099,
+      "confusionMatrix": [
+        [
+          1541,
+          122
+        ],
+        [
+          122,
+          828
+        ]
+      ],
+      "samples": 2613
+    },
+    "114_balls": {
+      "accuracy": 0.9216,
+      "precision": 0.8706,
+      "recall": 0.8315,
+      "f1Score": 0.8506,
+      "logLoss": 0.1702,
+      "brierScore": 0.053,
+      "ece": 0.0102,
+      "confusionMatrix": [
+        [
+          1389,
+          66
+        ],
+        [
+          90,
+          444
+        ]
+      ],
+      "samples": 1989
+    }
+  },
+  "adkrScreenshotReplayPct": {
+    "adkr": 98.1,
+    "gulfGiants": 1.9
+  }
+}

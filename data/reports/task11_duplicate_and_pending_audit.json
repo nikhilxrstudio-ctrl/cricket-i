@@ -1,0 +1,634 @@
+{
+  "generatedAt": "2026-12-20T18:45:17.036010+00:00",
+  "mode": "read_only_no_deletes_no_merges",
+  "duplicatePairsAudited": 9,
+  "duplicatePairs": [
+    {
+      "pairIds": [
+        2778,
+        23748
+      ],
+      "records": [
+        {
+          "id": 23748,
+          "source_id": 1,
+          "source_code": "cricsheet",
+          "match_date": "2026-12-19",
+          "format": "ODI",
+          "lifecycle_status": "FINALIZED",
+          "match_status": null,
+          "team1": "Sri Lanka",
+          "team2": "India",
+          "deliveries": 591,
+          "innings": 2,
+          "predictions": 0
+        },
+        {
+          "id": 2778,
+          "source_id": 3,
+          "source_code": "thesportsdb",
+          "match_date": "2026-12-19",
+          "format": "ODI",
+          "lifecycle_status": "FINAL_SCORECARD_PENDING",
+          "match_status": "India won (verified via 3 reports)",
+          "team1": "India",
+          "team2": "Sri Lanka",
+          "deliveries": 0,
+          "innings": 2,
+          "predictions": 3
+        }
+      ]
+    },
+    {
+      "pairIds": [
+        2777,
+        23752
+      ],
+      "records": [
+        {
+          "id": 23752,
+          "source_id": 1,
+          "source_code": "cricsheet",
+          "match_date": "2026-12-19",
+          "format": "T20",
+          "lifecycle_status": "FINALIZED",
+          "match_status": null,
+          "team1": "Sydney Thunder",
+          "team2": "Sydney Sixers",
+          "deliveries": 210,
+          "innings": 2,
+          "predictions": 0
+        },
+        {
+          "id": 2777,
+          "source_id": 3,
+          "source_code": "thesportsdb",
+          "match_date": "2026-12-19",
+          "format": "T20",
+          "lifecycle_status": "SCHEDULED",
+          "match_status": "SCHEDULED",
+          "team1": "Sydney Thunder",
+          "team2": "Sydney Sixers",
+          "deliveries": 0,
+          "innings": 0,
+          "predictions": 5
+        }
+      ]
+    },
+    {
+      "pairIds": [
+        2776,
+        23751
+      ],
+      "records": [
+        {
+          "id": 23751,
+          "source_id": 1,
+          "source_code": "cricsheet",
+          "match_date": "2026-12-18",
+          "format": "T20",
+          "lifecycle_status": "FINALIZED",
+          "match_status": null,
+          "team1": "Adelaide Strikers",
+          "team2": "Melbourne Stars",
+          "deliveries": 245,
+          "innings": 2,
+          "predictions": 0
+        },
+        {
+          "id": 2776,
+          "source_id": 3,
+          "source_code": "thesportsdb",
+          "match_date": "2026-12-18",
+          "format": "T20",
+          "lifecycle_status": "FINAL_SCORECARD_PENDING",
+          "match_status": "Melbourne Stars won (verified via 2 reports)",
+          "team1": "Melbourne Stars",
+          "team2": "Adelaide Strikers",
+          "deliveries": 0,
+          "innings": 0,
+          "predictions": 1
+        }
+      ]
+    },
+    {
+      "pairIds": [
+        23645,
+        23754
+      ],
+      "records": [
+        {
+          "id": 23754,
+          "source_id": 1,
+          "source_code": "cricsheet",
+          "match_date": "2026-12-18",
+          "format": "T20",
+          "lifecycle_status": "FINALIZED",
+          "match_status": null,
+          "team1": "Gulf Giants",
+          "team2": "Dubai Capitals",
+          "deliveries": 232,
+          "innings": 2,
+          "predictions": 0
+        },
+        {
+          "id": 23645,
+          "source_id": 3,
+          "source_code": "thesportsdb",
+          "match_date": "2026-12-18",
+          "format": "T20",
+          "lifecycle_status": "COMPLETED_PENDING_DETAILS",
+          "match_status": "Gulf Giants won (Dubai Capitals 114 vs Gulf Giants 164)",
+          "team1": "Dubai Capitals",
+          "team2": "Gulf Giants",
+          "deliveries": 0,
+          "innings": 0,
+          "predictions": 4
+        }
+      ]
+    },
+    {
+      "pairIds": [
+        23642,
+        23646
+      ],
+      "records": [
+        {
+          "id": 23646,
+          "source_id": 1,
+          "source_code": "cricsheet",
+          "match_date": "2026-12-17",
+          "format": "T20",
+          "lifecycle_status": "FINALIZED",
+          "match_status": null,
+          "team1": "Hobart Hurricanes",
+          "team2": "Brisbane Heat",
+          "deliveries": 245,
+          "innings": 2,
+          "predictions": 0
+        },
+        {
+          "id": 23642,
+          "source_id": 3,
+          "source_code": "thesportsdb",
+          "match_date": "2026-12-17",
+          "format": "T20",
+          "lifecycle_status": "FINALIZED",
+          "match_status": "Finished",
+          "team1": "Hobart Hurricanes",
+          "team2": "Brisbane Heat",
+          "deliveries": 0,
+          "innings": 0,
+          "predictions": 0
+        }
+      ]
+    },
+    {
+      "pairIds": [
+        1333,
+        23640
+      ],
+      "records": [
+        {
+          "id": 1333,
+          "source_id": 1,
+          "source_code": "cricsheet",
+          "match_date": "2026-12-16",
+          "format": "ODI",
+          "lifecycle_status": "FINALIZED",
+          "match_status": null,
+          "team1": "India",
+          "team2": "Sri Lanka",
+          "deliveries": 550,
+          "innings": 2,
+          "predictions": 1
+        },
+        {
+          "id": 23640,
+          "source_id": 3,
+          "source_code": "thesportsdb",
+          "match_date": "2026-12-16",
+          "format": "ODI",
+          "lifecycle_status": "FINALIZED",
+          "match_status": "Finished",
+          "team1": "India",
+          "team2": "Sri Lanka",
+          "deliveries": 0,
+          "innings": 0,
+          "predictions": 0
+        }
+      ]
+    },
+    {
+      "pairIds": [
+        2065,
+        23639
+      ],
+      "records": [
+        {
+          "id": 2065,
+          "source_id": 1,
+          "source_code": "cricsheet",
+          "match_date": "2026-12-16",
+          "format": "T20",
+          "lifecycle_status": "FINALIZED",
+          "match_status": null,
+          "team1": "Adelaide Strikers",
+          "team2": "Sydney Thunder",
+          "deliveries": 254,
+          "innings": 2,
+          "predictions": 1
+        },
+        {
+          "id": 23639,
+          "source_id": 3,
+          "source_code": "thesportsdb",
+          "match_date": "2026-12-16",
+          "format": "T20",
+          "lifecycle_status": "FINALIZED",
+          "match_status": "Finished",
+          "team1": "Sydney Thunder",
+          "team2": "Adelaide Strikers",
+          "deliveries": 0,
+          "innings": 0,
+          "predictions": 0
+        }
+      ]
+    },
+    {
+      "pairIds": [
+        2589,
+        23641
+      ],
+      "records": [
+        {
+          "id": 2589,
+          "source_id": 1,
+          "source_code": "cricsheet",
+          "match_date": "2026-12-16",
+          "format": "T20",
+          "lifecycle_status": "FINALIZED",
+          "match_status": null,
+          "team1": "Abu Dhabi Knight Riders",
+          "team2": "Gulf Giants",
+          "deliveries": 248,
+          "innings": 2,
+          "predictions": 1
+        },
+        {
+          "id": 23641,
+          "source_id": 3,
+          "source_code": "thesportsdb",
+          "match_date": "2026-12-16",
+          "format": "T20",
+          "lifecycle_status": "FINALIZED",
+          "match_status": "Finished",
+          "team1": "Abu Dhabi Knight Riders",
+          "team2": "Gulf Giants",
+          "deliveries": 0,
+          "innings": 0,
+          "predictions": 0
+        }
+      ]
+    },
+    {
+      "pairIds": [
+        2064,
+        23638
+      ],
+      "records": [
+        {
+          "id": 2064,
+          "source_id": 1,
+          "source_code": "cricsheet",
+          "match_date": "2026-12-15",
+          "format": "T20",
+          "lifecycle_status": "FINALIZED",
+          "match_status": null,
+          "team1": "Sydney Sixers",
+          "team2": "Brisbane Heat",
+          "deliveries": 246,
+          "innings": 2,
+          "predictions": 1
+        },
+        {
+          "id": 23638,
+          "source_id": 3,
+          "source_code": "thesportsdb",
+          "match_date": "2026-12-15",
+          "format": "T20",
+          "lifecycle_status": "FINALIZED",
+          "match_status": "Finished",
+          "team1": "Brisbane Heat",
+          "team2": "Sydney Sixers",
+          "deliveries": 0,
+          "innings": 0,
+          "predictions": 0
+        }
+      ]
+    }
+  ],
+  "pendingFinalizationCount": 20,
+  "pendingFinalizationMatches": [
+    {
+      "id": 2778,
+      "source_id": 3,
+      "source_code": "thesportsdb",
+      "match_date": "2026-12-19",
+      "format": "ODI",
+      "lifecycle_status": "FINAL_SCORECARD_PENDING",
+      "finalization_status": "RETRY_PENDING",
+      "finalization_retries": 0,
+      "match_status": "India won (verified via 3 reports)",
+      "team1": "India",
+      "team2": "Sri Lanka",
+      "innings": 2,
+      "deliveries": 0
+    },
+    {
+      "id": 23645,
+      "source_id": 3,
+      "source_code": "thesportsdb",
+      "match_date": "2026-12-18",
+      "format": "T20",
+      "lifecycle_status": "COMPLETED_PENDING_DETAILS",
+      "finalization_status": "PENDING",
+      "finalization_retries": 0,
+      "match_status": "Gulf Giants won (Dubai Capitals 114 vs Gulf Giants 164)",
+      "team1": "Dubai Capitals",
+      "team2": "Gulf Giants",
+      "innings": 0,
+      "deliveries": 0
+    },
+    {
+      "id": 2790,
+      "source_id": 3,
+      "source_code": "thesportsdb",
+      "match_date": "2026-12-18",
+      "format": "T20",
+      "lifecycle_status": "FINAL_SCORECARD_PENDING",
+      "finalization_status": "RETRY_PENDING",
+      "finalization_retries": 0,
+      "match_status": "Melbourne Stars won (verified via 2 reports)",
+      "team1": "Melbourne Stars",
+      "team2": "Adelaide Strikers",
+      "innings": 0,
+      "deliveries": 0
+    },
+    {
+      "id": 2776,
+      "source_id": 3,
+      "source_code": "thesportsdb",
+      "match_date": "2026-12-18",
+      "format": "T20",
+      "lifecycle_status": "FINAL_SCORECARD_PENDING",
+      "finalization_status": "RETRY_PENDING",
+      "finalization_retries": 0,
+      "match_status": "Melbourne Stars won (verified via 2 reports)",
+      "team1": "Melbourne Stars",
+      "team2": "Adelaide Strikers",
+      "innings": 0,
+      "deliveries": 0
+    },
+    {
+      "id": 23644,
+      "source_id": 3,
+      "source_code": "thesportsdb",
+      "match_date": "2026-12-17",
+      "format": "Test",
+      "lifecycle_status": "COMPLETED_PENDING_DETAILS",
+      "finalization_status": "PENDING",
+      "finalization_retries": 0,
+      "match_status": "England won by 218 runs",
+      "team1": "South Africa",
+      "team2": "England",
+      "innings": 0,
+      "deliveries": 0
+    },
+    {
+      "id": 23666,
+      "source_id": 3,
+      "source_code": "thesportsdb",
+      "match_date": "2026-11-08",
+      "format": "T20",
+      "lifecycle_status": "COMPLETED_PENDING_DETAILS",
+      "finalization_status": "RETRY_PENDING",
+      "finalization_retries": 0,
+      "match_status": "Finished",
+      "team1": "Sydney Sixers Women",
+      "team2": "Sydney Thunder Women",
+      "innings": 0,
+      "deliveries": 0
+    },
+    {
+      "id": 23665,
+      "source_id": 3,
+      "source_code": "thesportsdb",
+      "match_date": "2026-11-07",
+      "format": "T20",
+      "lifecycle_status": "COMPLETED_PENDING_DETAILS",
+      "finalization_status": "RETRY_PENDING",
+      "finalization_retries": 0,
+      "match_status": "Finished",
+      "team1": "Hobart Hurricanes Women",
+      "team2": "Brisbane Heat Women",
+      "innings": 0,
+      "deliveries": 0
+    },
+    {
+      "id": 23664,
+      "source_id": 3,
+      "source_code": "thesportsdb",
+      "match_date": "2026-11-07",
+      "format": "T20",
+      "lifecycle_status": "COMPLETED_PENDING_DETAILS",
+      "finalization_status": "RETRY_PENDING",
+      "finalization_retries": 0,
+      "match_status": "Finished",
+      "team1": "Melbourne Renegades Women",
+      "team2": "Adelaide Strikers Women",
+      "innings": 0,
+      "deliveries": 0
+    },
+    {
+      "id": 23663,
+      "source_id": 3,
+      "source_code": "thesportsdb",
+      "match_date": "2026-11-06",
+      "format": "T20",
+      "lifecycle_status": "COMPLETED_PENDING_DETAILS",
+      "finalization_status": "RETRY_PENDING",
+      "finalization_retries": 0,
+      "match_status": "Finished",
+      "team1": "Sydney Sixers Women",
+      "team2": "Melbourne Stars Women",
+      "innings": 0,
+      "deliveries": 0
+    },
+    {
+      "id": 23662,
+      "source_id": 3,
+      "source_code": "thesportsdb",
+      "match_date": "2026-11-05",
+      "format": "T20",
+      "lifecycle_status": "COMPLETED_PENDING_DETAILS",
+      "finalization_status": "RETRY_PENDING",
+      "finalization_retries": 0,
+      "match_status": "Finished",
+      "team1": "Perth Scorchers Women",
+      "team2": "Sydney Thunder Women",
+      "innings": 0,
+      "deliveries": 0
+    },
+    {
+      "id": 23661,
+      "source_id": 3,
+      "source_code": "thesportsdb",
+      "match_date": "2026-11-05",
+      "format": "T20",
+      "lifecycle_status": "COMPLETED_PENDING_DETAILS",
+      "finalization_status": "RETRY_PENDING",
+      "finalization_retries": 0,
+      "match_status": "Finished",
+      "team1": "Brisbane Heat Women",
+      "team2": "Adelaide Strikers Women",
+      "innings": 0,
+      "deliveries": 0
+    },
+    {
+      "id": 23660,
+      "source_id": 3,
+      "source_code": "thesportsdb",
+      "match_date": "2026-11-04",
+      "format": "T20",
+      "lifecycle_status": "COMPLETED_PENDING_DETAILS",
+      "finalization_status": "RETRY_PENDING",
+      "finalization_retries": 0,
+      "match_status": "Finished",
+      "team1": "Hobart Hurricanes Women",
+      "team2": "Melbourne Renegades Women",
+      "innings": 0,
+      "deliveries": 0
+    },
+    {
+      "id": 23659,
+      "source_id": 3,
+      "source_code": "thesportsdb",
+      "match_date": "2026-11-02",
+      "format": "T20",
+      "lifecycle_status": "COMPLETED_PENDING_DETAILS",
+      "finalization_status": "RETRY_PENDING",
+      "finalization_retries": 0,
+      "match_status": "Finished",
+      "team1": "Perth Scorchers Women",
+      "team2": "Melbourne Stars Women",
+      "innings": 0,
+      "deliveries": 0
+    },
+    {
+      "id": 23658,
+      "source_id": 3,
+      "source_code": "thesportsdb",
+      "match_date": "2026-11-01",
+      "format": "T20",
+      "lifecycle_status": "COMPLETED_PENDING_DETAILS",
+      "finalization_status": "RETRY_PENDING",
+      "finalization_retries": 0,
+      "match_status": "Finished",
+      "team1": "Sydney Sixers Women",
+      "team2": "Hobart Hurricanes Women",
+      "innings": 0,
+      "deliveries": 0
+    },
+    {
+      "id": 23657,
+      "source_id": 3,
+      "source_code": "thesportsdb",
+      "match_date": "2026-11-01",
+      "format": "T20",
+      "lifecycle_status": "COMPLETED_PENDING_DETAILS",
+      "finalization_status": "RETRY_PENDING",
+      "finalization_retries": 0,
+      "match_status": "Finished",
+      "team1": "Brisbane Heat Women",
+      "team2": "Sydney Thunder Women",
+      "innings": 0,
+      "deliveries": 0
+    },
+    {
+      "id": 23656,
+      "source_id": 3,
+      "source_code": "thesportsdb",
+      "match_date": "2026-10-31",
+      "format": "T20",
+      "lifecycle_status": "COMPLETED_PENDING_DETAILS",
+      "finalization_status": "RETRY_PENDING",
+      "finalization_retries": 0,
+      "match_status": "Finished",
+      "team1": "Perth Scorchers Women",
+      "team2": "Melbourne Renegades Women",
+      "innings": 0,
+      "deliveries": 0
+    },
+    {
+      "id": 23655,
+      "source_id": 3,
+      "source_code": "thesportsdb",
+      "match_date": "2026-10-31",
+      "format": "T20",
+      "lifecycle_status": "COMPLETED_PENDING_DETAILS",
+      "finalization_status": "RETRY_PENDING",
+      "finalization_retries": 0,
+      "match_status": "Finished",
+      "team1": "Adelaide Strikers Women",
+      "team2": "Melbourne Stars Women",
+      "innings": 0,
+      "deliveries": 0
+    },
+    {
+      "id": 23654,
+      "source_id": 3,
+      "source_code": "thesportsdb",
+      "match_date": "2026-10-30",
+      "format": "T20",
+      "lifecycle_status": "COMPLETED_PENDING_DETAILS",
+      "finalization_status": "RETRY_PENDING",
+      "finalization_retries": 0,
+      "match_status": "Finished",
+      "team1": "Brisbane Heat Women",
+      "team2": "Sydney Sixers Women",
+      "innings": 0,
+      "deliveries": 0
+    },
+    {
+      "id": 23653,
+      "source_id": 3,
+      "source_code": "thesportsdb",
+      "match_date": "2026-10-29",
+      "format": "T20",
+      "lifecycle_status": "COMPLETED_PENDING_DETAILS",
+      "finalization_status": "RETRY_PENDING",
+      "finalization_retries": 0,
+      "match_status": "Finished",
+      "team1": "Melbourne Stars Women",
+      "team2": "Hobart Hurricanes Women",
+      "innings": 0,
+      "deliveries": 0
+    },
+    {
+      "id": 23652,
+      "source_id": 3,
+      "source_code": "thesportsdb",
+      "match_date": "2026-10-29",
+      "format": "T20",
+      "lifecycle_status": "COMPLETED_PENDING_DETAILS",
+      "finalization_status": "RETRY_PENDING",
+      "finalization_retries": 0,
+      "match_status": "Finished",
+      "team1": "Melbourne Renegades Women",
+      "team2": "Sydney Thunder Women",
+      "innings": 0,
+      "deliveries": 0
+    }
+  ]
+}

@@ -1,0 +1,596 @@
+{
+  "generatedAt": "2026-12-20T19:25:57.347172+00:00",
+  "idempotent": true,
+  "geminiConfig": {
+    "provider": "gemini",
+    "configured": true,
+    "model": "gemini-3-flash-preview"
+  },
+  "databaseIntelligenceTotals": {
+    "totalRawEvidence": 51,
+    "failedExtractions": 1,
+    "factBreakdownByStatusAndLevel": [
+      {
+        "verification_status": "VERIFIED",
+        "verification_level": "SINGLE_SOURCE",
+        "cnt": 20
+      },
+      {
+        "verification_status": "PENDING_REVIEW",
+        "verification_level": "SINGLE_SOURCE",
+        "cnt": 9
+      }
+    ]
+  },
+  "upcomingCoverageSummary": {
+    "matchesAudited": 30,
+    "withWeatherForecast": 10,
+    "withPlayingXi": 0,
+    "withPreMatchNews": 0,
+    "withAiFacts": 10,
+    "withV18Prediction": 30
+  },
+  "upcomingMatches": [
+    {
+      "matchId": 2780,
+      "matchDate": "2026-12-21",
+      "format": "T20",
+      "teams": "Melbourne Stars vs Brisbane Heat",
+      "venue": "Junction Oval",
+      "forecastWeatherCount": 1,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 1,
+      "v18PredictionCount": 1,
+      "missingCategories": [
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 2781,
+      "matchDate": "2026-12-22",
+      "format": "T20",
+      "teams": "Sydney Sixers vs Melbourne Renegades",
+      "venue": "Sydney Cricket Ground",
+      "forecastWeatherCount": 1,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 1,
+      "v18PredictionCount": 1,
+      "missingCategories": [
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 2782,
+      "matchDate": "2026-12-22",
+      "format": "Other",
+      "teams": "India vs Sri Lanka",
+      "venue": "Niranjan Shah Stadium, Rajkot",
+      "forecastWeatherCount": 1,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 1,
+      "v18PredictionCount": 1,
+      "missingCategories": [
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 2783,
+      "matchDate": "2026-12-23",
+      "format": "T20",
+      "teams": "Adelaide Strikers vs Sydney Thunder",
+      "venue": "Adelaide Oval",
+      "forecastWeatherCount": 1,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 1,
+      "v18PredictionCount": 1,
+      "missingCategories": [
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 2784,
+      "matchDate": "2026-12-24",
+      "format": "T20",
+      "teams": "Melbourne Renegades vs Hobart Hurricanes",
+      "venue": "Junction Oval",
+      "forecastWeatherCount": 1,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 1,
+      "v18PredictionCount": 1,
+      "missingCategories": [
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 2785,
+      "matchDate": "2026-12-24",
+      "format": "Other",
+      "teams": "India vs Sri Lanka",
+      "venue": "Barabati Stadium, Cuttack",
+      "forecastWeatherCount": 1,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 1,
+      "v18PredictionCount": 1,
+      "missingCategories": [
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 2786,
+      "matchDate": "2026-12-25",
+      "format": "Test",
+      "teams": "Australia vs New Zealand",
+      "venue": "Melbourne Cricket Ground",
+      "forecastWeatherCount": 1,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 1,
+      "v18PredictionCount": 1,
+      "missingCategories": [
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 2787,
+      "matchDate": "2026-12-26",
+      "format": "T20",
+      "teams": "Sydney Sixers vs Brisbane Heat",
+      "venue": "Sydney Cricket Ground",
+      "forecastWeatherCount": 1,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 1,
+      "v18PredictionCount": 1,
+      "missingCategories": [
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 2788,
+      "matchDate": "2026-12-26",
+      "format": "T20",
+      "teams": "Perth Scorchers vs Melbourne Stars",
+      "venue": "Optus Stadium",
+      "forecastWeatherCount": 1,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 1,
+      "v18PredictionCount": 1,
+      "missingCategories": [
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 2789,
+      "matchDate": "2026-12-26",
+      "format": "Test",
+      "teams": "South Africa vs England",
+      "venue": "Super Sport Park",
+      "forecastWeatherCount": 1,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 1,
+      "v18PredictionCount": 1,
+      "missingCategories": [
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 23696,
+      "matchDate": "2026-12-27",
+      "format": "T20",
+      "teams": "Sydney Thunder vs Melbourne Renegades",
+      "venue": "ENGIE Stadium",
+      "forecastWeatherCount": 0,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 0,
+      "v18PredictionCount": 1,
+      "missingCategories": [
+        "weather_forecast",
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 23697,
+      "matchDate": "2026-12-27",
+      "format": "Other",
+      "teams": "Central Stags vs Wellington Firebirds",
+      "venue": "Fitzherbert Park",
+      "forecastWeatherCount": 0,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 0,
+      "v18PredictionCount": 1,
+      "missingCategories": [
+        "weather_forecast",
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 23698,
+      "matchDate": "2026-12-27",
+      "format": "Other",
+      "teams": "Auckland Aces vs Northern Brave",
+      "venue": "Kennards Hire Community Oval",
+      "forecastWeatherCount": 0,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 0,
+      "v18PredictionCount": 1,
+      "missingCategories": [
+        "weather_forecast",
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 23746,
+      "matchDate": "2026-12-28",
+      "format": "T20",
+      "teams": "Brisbane Heat vs Adelaide Strikers",
+      "venue": "The Gabba",
+      "forecastWeatherCount": 0,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 0,
+      "v18PredictionCount": 1,
+      "missingCategories": [
+        "weather_forecast",
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 23747,
+      "matchDate": "2026-12-29",
+      "format": "T20",
+      "teams": "Hobart Hurricanes vs Melbourne Stars",
+      "venue": "Ninja Stadium",
+      "forecastWeatherCount": 0,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 0,
+      "v18PredictionCount": 1,
+      "missingCategories": [
+        "weather_forecast",
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 23699,
+      "matchDate": "2026-12-30",
+      "format": "T20",
+      "teams": "Perth Scorchers vs Sydney Thunder",
+      "venue": "Optus Stadium",
+      "forecastWeatherCount": 0,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 0,
+      "v18PredictionCount": 2,
+      "missingCategories": [
+        "weather_forecast",
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 23700,
+      "matchDate": "2026-12-30",
+      "format": "Other",
+      "teams": "Canterbury Kings vs Auckland Aces",
+      "venue": "Hagley Oval",
+      "forecastWeatherCount": 0,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 0,
+      "v18PredictionCount": 2,
+      "missingCategories": [
+        "weather_forecast",
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 23701,
+      "matchDate": "2026-12-30",
+      "format": "Other",
+      "teams": "Otago Volts vs Wellington Firebirds",
+      "venue": "Molyneux Park",
+      "forecastWeatherCount": 0,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 0,
+      "v18PredictionCount": 2,
+      "missingCategories": [
+        "weather_forecast",
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 23702,
+      "matchDate": "2026-12-31",
+      "format": "T20",
+      "teams": "Adelaide Strikers vs Melbourne Stars",
+      "venue": "Adelaide Oval",
+      "forecastWeatherCount": 0,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 0,
+      "v18PredictionCount": 2,
+      "missingCategories": [
+        "weather_forecast",
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 23703,
+      "matchDate": "2027-01-01",
+      "format": "T20",
+      "teams": "Melbourne Renegades vs Sydney Sixers",
+      "venue": "Melbourne Cricket Ground",
+      "forecastWeatherCount": 0,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 0,
+      "v18PredictionCount": 2,
+      "missingCategories": [
+        "weather_forecast",
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 23704,
+      "matchDate": "2027-01-01",
+      "format": "T20",
+      "teams": "Brisbane Heat vs Hobart Hurricanes",
+      "venue": "The Gabba",
+      "forecastWeatherCount": 0,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 0,
+      "v18PredictionCount": 2,
+      "missingCategories": [
+        "weather_forecast",
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 23705,
+      "matchDate": "2027-01-02",
+      "format": "T20",
+      "teams": "Sydney Thunder vs Perth Scorchers",
+      "venue": "ENGIE Stadium",
+      "forecastWeatherCount": 0,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 0,
+      "v18PredictionCount": 2,
+      "missingCategories": [
+        "weather_forecast",
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 23706,
+      "matchDate": "2027-01-02",
+      "format": "Other",
+      "teams": "Central Stags vs Canterbury Kings",
+      "venue": "Pukekura Park",
+      "forecastWeatherCount": 0,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 0,
+      "v18PredictionCount": 2,
+      "missingCategories": [
+        "weather_forecast",
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 23707,
+      "matchDate": "2027-01-02",
+      "format": "Other",
+      "teams": "Northern Brave vs Auckland Aces",
+      "venue": "Seddon Park",
+      "forecastWeatherCount": 0,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 0,
+      "v18PredictionCount": 2,
+      "missingCategories": [
+        "weather_forecast",
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 23708,
+      "matchDate": "2027-01-03",
+      "format": "T20",
+      "teams": "Sydney Sixers vs Adelaide Strikers",
+      "venue": "Corroboree Group Oval",
+      "forecastWeatherCount": 0,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 0,
+      "v18PredictionCount": 2,
+      "missingCategories": [
+        "weather_forecast",
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 23709,
+      "matchDate": "2027-01-03",
+      "format": "Test",
+      "teams": "South Africa vs England",
+      "venue": "Newlands Cricket Ground",
+      "forecastWeatherCount": 0,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 0,
+      "v18PredictionCount": 2,
+      "missingCategories": [
+        "weather_forecast",
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 23710,
+      "matchDate": "2027-01-03",
+      "format": "Test",
+      "teams": "Australia vs New Zealand",
+      "venue": "Sydney Cricket Ground",
+      "forecastWeatherCount": 0,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 0,
+      "v18PredictionCount": 2,
+      "missingCategories": [
+        "weather_forecast",
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 23734,
+      "matchDate": "2027-01-04",
+      "format": "T20",
+      "teams": "Melbourne Stars vs Melbourne Renegades",
+      "venue": "Melbourne Cricket Ground",
+      "forecastWeatherCount": 0,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 0,
+      "v18PredictionCount": 2,
+      "missingCategories": [
+        "weather_forecast",
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 23735,
+      "matchDate": "2027-01-04",
+      "format": "T20",
+      "teams": "Perth Scorchers vs Brisbane Heat",
+      "venue": "Optus Stadium",
+      "forecastWeatherCount": 0,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 0,
+      "v18PredictionCount": 2,
+      "missingCategories": [
+        "weather_forecast",
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    },
+    {
+      "matchId": 23736,
+      "matchDate": "2027-01-04",
+      "format": "Other",
+      "teams": "Wellington Firebirds vs Northern Brave",
+      "venue": "Cello Basin Reserve",
+      "forecastWeatherCount": 0,
+      "lineupCount": 0,
+      "verifiedPitchCount": 0,
+      "newsLinkCount": 0,
+      "aiFactsCount": 0,
+      "v18PredictionCount": 2,
+      "missingCategories": [
+        "weather_forecast",
+        "playing_xi",
+        "verified_pitch_report",
+        "pre_match_news"
+      ]
+    }
+  ],
+  "schedulerDesignNote": "Designed as an idempotent standalone Python job ready for server cron/Render Worker (no laptop dependency). Not deployed in Task 14."
+}

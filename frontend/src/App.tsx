@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { apiGet, apiPost, AuthSession, clearAuthSession, getAuthSession } from './api/client';
 import { AiAssistantPage } from './pages/AiAssistantPage';
+import { CricketIntelligencePage } from './pages/CricketIntelligencePage';
 import { BattingPage } from './pages/BattingPage';
 import { LoginPage } from './pages/LoginPage';
 import { T20Page } from './pages/T20Page';
@@ -34,6 +35,7 @@ type TabKey =
   | 'predictions'
   | 'sources'
   | 'ai'
+  | 'intelligence'
   | 't20'
   | 'scorer';
 
@@ -54,6 +56,7 @@ const NAV_ITEMS: { key: TabKey; label: string }[] = [
   { key: 'predictions', label: 'Prediction Accuracy' },
   { key: 'sources', label: 'Data Sources & Import' },
   { key: 'ai', label: 'AI Assistant' },
+  { key: 'intelligence', label: 'Data Intelligence' },
 ];
 
 const VALID_TABS = new Set<TabKey>(NAV_ITEMS.map((i) => i.key));
@@ -361,6 +364,7 @@ export default function App() {
             {tab === 'predictions' && <PredictionAccuracyPage />}
             {tab === 'sources' && <DataSourcesPage />}
             {tab === 'ai' && <AiAssistantPage />}
+            {tab === 'intelligence' && <CricketIntelligencePage />}
             {tab === 't20' && <T20Page />}
             {tab === 'scorer' && <ScorerPage />}
           </>

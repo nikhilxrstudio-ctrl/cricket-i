@@ -1,0 +1,27 @@
+{
+  "generatedAt": "2026-12-20T19:36:52.629432+00:00",
+  "rootCause": "teams.country is largely NULL in PostgreSQL, causing feature_engineering.py lines 264-267 to output 0 for every match (std=0.0).",
+  "dbCoverage": {
+    "teams": {
+      "total": 547,
+      "with_country": 0
+    },
+    "venues": {
+      "total": 725,
+      "with_country": 23
+    }
+  },
+  "originalFeatureStd": {
+    "t1_is_home_std": 0.0,
+    "t2_is_home_std": 0.0
+  },
+  "correctedNationalMappingCoverage": {
+    "totalDecidedMatches": 21897,
+    "matchesWithVerifiedVenueAndTeamCountry": 1,
+    "coveragePct": 0.0,
+    "t1HomeTrueCount": 1,
+    "t2HomeTrueCount": 0,
+    "neutralCount": 0,
+    "unknownCount": 21896
+  }
+}

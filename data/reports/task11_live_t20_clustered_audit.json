@@ -1,0 +1,138 @@
+{
+  "generatedAt": "2026-12-20T18:45:16.767211+00:00",
+  "modelVersion": "live-t20-chase-v1",
+  "leakageCheck": {
+    "uniqueMatchesTotal": 13749,
+    "uniqueTrainMatches": 9212,
+    "uniqueTestMatches": 4537,
+    "matchIdOverlapCount": 0,
+    "cutoffDate": "2024-04-25",
+    "trainStates": 70108,
+    "testStates": 33066
+  },
+  "modelOutOfSample": {
+    "accuracy": 0.8498,
+    "precision": 0.8254,
+    "recall": 0.8394,
+    "f1Score": 0.8323,
+    "logLoss": 0.3251,
+    "brierScore": 0.1039,
+    "ece": 0.0089,
+    "confusionMatrix": [
+      [
+        15768,
+        2609
+      ],
+      [
+        2359,
+        12330
+      ]
+    ],
+    "samples": 33066
+  },
+  "empiricalTrainPriorBaseline": {
+    "chasingWinPrior": 0.4633,
+    "metrics": {
+      "accuracy": 0.5558,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1Score": 0.0,
+      "logLoss": 0.6877,
+      "brierScore": 0.2473,
+      "ece": 0.0191,
+      "confusionMatrix": [
+        [
+          18377,
+          0
+        ],
+        [
+          14689,
+          0
+        ]
+      ],
+      "samples": 33066
+    }
+  },
+  "simpleCrrVsRrrRuleBaseline": {
+    "rule": "predict chase wins iff CRR >= RRR",
+    "accuracy": 0.8181
+  },
+  "matchLevelClusteredBootstrap": {
+    "iterations": 500,
+    "clustersResampled": 4537,
+    "accuracyCI95": [
+      0.8413,
+      0.8568
+    ],
+    "logLossCI95": [
+      0.3133,
+      0.3394
+    ],
+    "brierCI95": [
+      0.0997,
+      0.1092
+    ]
+  },
+  "calibrationBuckets": [
+    {
+      "range": "0.0-0.1",
+      "count": 10205,
+      "meanPred": 0.0257,
+      "actualWinRate": 0.0183
+    },
+    {
+      "range": "0.1-0.2",
+      "count": 2699,
+      "meanPred": 0.1466,
+      "actualWinRate": 0.1423
+    },
+    {
+      "range": "0.2-0.3",
+      "count": 1993,
+      "meanPred": 0.2486,
+      "actualWinRate": 0.2383
+    },
+    {
+      "range": "0.3-0.4",
+      "count": 1634,
+      "meanPred": 0.3499,
+      "actualWinRate": 0.3574
+    },
+    {
+      "range": "0.4-0.5",
+      "count": 1596,
+      "meanPred": 0.4495,
+      "actualWinRate": 0.4568
+    },
+    {
+      "range": "0.5-0.6",
+      "count": 1644,
+      "meanPred": 0.5499,
+      "actualWinRate": 0.542
+    },
+    {
+      "range": "0.6-0.7",
+      "count": 1660,
+      "meanPred": 0.6502,
+      "actualWinRate": 0.638
+    },
+    {
+      "range": "0.7-0.8",
+      "count": 1955,
+      "meanPred": 0.753,
+      "actualWinRate": 0.732
+    },
+    {
+      "range": "0.8-0.9",
+      "count": 2634,
+      "meanPred": 0.8531,
+      "actualWinRate": 0.8269
+    },
+    {
+      "range": "0.9-1.0",
+      "count": 7046,
+      "meanPred": 0.9638,
+      "actualWinRate": 0.961
+    }
+  ]
+}

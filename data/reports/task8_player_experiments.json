@@ -1,0 +1,186 @@
+{
+  "generatedAt": "2026-12-20T18:03:24.959873+00:00",
+  "holdout": {
+    "cutoff": ">= 2026-07-01",
+    "trainSamples": 20515,
+    "testSamples": 1382
+  },
+  "experiments": {
+    "Exp_A_v18_baseline_47": {
+      "featureCount": 47,
+      "metrics": {
+        "accuracy": 0.6715,
+        "precision": 0.6498,
+        "recall": 0.6254,
+        "f1Score": 0.6374,
+        "logLoss": 0.5972,
+        "brierScore": 0.2067,
+        "ece": 0.0318,
+        "confusionMatrix": [
+          [
+            529,
+            215
+          ],
+          [
+            239,
+            399
+          ]
+        ],
+        "samples": 1382
+      },
+      "bootstrapVsV18": null
+    },
+    "Exp_C_v18_plus_player_form_53": {
+      "featureCount": 53,
+      "metrics": {
+        "accuracy": 0.6628,
+        "precision": 0.6374,
+        "recall": 0.6254,
+        "f1Score": 0.6313,
+        "logLoss": 0.5949,
+        "brierScore": 0.2058,
+        "ece": 0.0323,
+        "confusionMatrix": [
+          [
+            517,
+            227
+          ],
+          [
+            239,
+            399
+          ]
+        ],
+        "samples": 1382
+      },
+      "bootstrapVsV18": {
+        "n": 1382,
+        "accDiffMean": -0.0089,
+        "accDiffCI95": [
+          -0.021,
+          0.0036
+        ],
+        "logLossDiffMean": -0.0023,
+        "logLossDiffCI95": [
+          -0.0057,
+          0.0009
+        ],
+        "pAccBBeatsA": 0.072,
+        "pLogLossBBetterThanA": 0.894
+      }
+    },
+    "Exp_D_v18_plus_pvp_48": {
+      "featureCount": 48,
+      "metrics": {
+        "accuracy": 0.6577,
+        "precision": 0.6307,
+        "recall": 0.6238,
+        "f1Score": 0.6273,
+        "logLoss": 0.5973,
+        "brierScore": 0.207,
+        "ece": 0.0268,
+        "confusionMatrix": [
+          [
+            511,
+            233
+          ],
+          [
+            240,
+            398
+          ]
+        ],
+        "samples": 1382
+      },
+      "bootstrapVsV18": {
+        "n": 1382,
+        "accDiffMean": -0.0136,
+        "accDiffCI95": [
+          -0.026,
+          -0.0007
+        ],
+        "logLossDiffMean": 0.0001,
+        "logLossDiffCI95": [
+          -0.003,
+          0.0031
+        ],
+        "pAccBBeatsA": 0.016,
+        "pLogLossBBetterThanA": 0.471
+      }
+    },
+    "Exp_E_v18_plus_opp_venue_51": {
+      "featureCount": 51,
+      "metrics": {
+        "accuracy": 0.6657,
+        "precision": 0.6438,
+        "recall": 0.6176,
+        "f1Score": 0.6304,
+        "logLoss": 0.5992,
+        "brierScore": 0.2077,
+        "ece": 0.0294,
+        "confusionMatrix": [
+          [
+            526,
+            218
+          ],
+          [
+            244,
+            394
+          ]
+        ],
+        "samples": 1382
+      },
+      "bootstrapVsV18": {
+        "n": 1382,
+        "accDiffMean": -0.0057,
+        "accDiffCI95": [
+          -0.0166,
+          0.0051
+        ],
+        "logLossDiffMean": 0.002,
+        "logLossDiffCI95": [
+          -0.0004,
+          0.0044
+        ],
+        "pAccBBeatsA": 0.135,
+        "pLogLossBBetterThanA": 0.062
+      }
+    },
+    "Exp_F_combined_58": {
+      "featureCount": 58,
+      "metrics": {
+        "accuracy": 0.6693,
+        "precision": 0.6462,
+        "recall": 0.627,
+        "f1Score": 0.6364,
+        "logLoss": 0.5958,
+        "brierScore": 0.2064,
+        "ece": 0.0386,
+        "confusionMatrix": [
+          [
+            525,
+            219
+          ],
+          [
+            238,
+            400
+          ]
+        ],
+        "samples": 1382
+      },
+      "bootstrapVsV18": {
+        "n": 1382,
+        "accDiffMean": -0.0023,
+        "accDiffCI95": [
+          -0.0167,
+          0.0123
+        ],
+        "logLossDiffMean": -0.0014,
+        "logLossDiffCI95": [
+          -0.0059,
+          0.0032
+        ],
+        "pAccBBeatsA": 0.337,
+        "pLogLossBBetterThanA": 0.732
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "generatedAt": "2026-12-20T19:46:21.100997+00:00",
+  "dbHost": "localhost",
+  "venuesUpdatedNow": 368,
+  "teamsUpdatedNow": 107,
+  "venueCoverage": {
+    "total": 725,
+    "with_country": 391
+  },
+  "teamCoverage": {
+    "total": 547,
+    "with_country": 107
+  },
+  "decidedMatchHomeCoverage": {
+    "decided_matches": 21897,
+    "covered_matches": 9180,
+    "t1_home_matches": 5699,
+    "t2_home_matches": 3936,
+    "neutral_matches": 1562
+  },
+  "coveragePct": 41.92,
+  "mappingMethod": "Unambiguous curated cricket city->country & national/major-franchise team->country dictionaries (UNKNOWN left NULL)."
+}

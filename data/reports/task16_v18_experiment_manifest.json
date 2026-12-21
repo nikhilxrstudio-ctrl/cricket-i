@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "1.0",
+  "generatedAt": "2026-12-20T19:50:02.389930+00:00",
+  "championModel": "v18.0-elo-player-ml",
+  "championArtifactSha256": "d09cdd7967e752b89ee3f168edbf86c32f327cf938e454d29713ec051dd3610a",
+  "liveT20ArtifactSha256": "6b0044275c907f7d22638abba696c1f4f0de29e07545ba43994ae90062dda488",
+  "cutoff": "2024-04-25",
+  "trainSamples": 15310,
+  "testSamples": 6587,
+  "reproducibilityHashes": {
+    "trainMatchIdsSha256": "b4f186a5145aea0652fe98520a35f07151945c6f0ca13bab2cd080fbd4bc5595",
+    "testMatchIdsSha256": "5c184c3939452104e996b77e0a51f1647a23fa570b9f8451d48a57fe68ef021e",
+    "testLabelsSha256": "e5d3b920844df69541b632919c625eab8f72ab6f25b67637eddc81d4a0378dba",
+    "featureSchemaSha256": "9578966eac653a34a1275735bc5d6b47948e7aa83caf89c1e28966d8c7ab11a0",
+    "testFeatureMatrixSha256": "90d7093caa1903599be1169b92f01dd08272e1ecad2c25ed331af50349c4f99c"
+  },
+  "libraryVersions": {
+    "xgboost": "3.4.1",
+    "sklearn": "1.10.0",
+    "numpy": "2.5.5"
+  },
+  "homeFeatureStdAfterEnrichment": {
+    "t1_is_home_std": 0.4388,
+    "t2_is_home_std": 0.384
+  },
+  "savedV18WithCurrentFeatures": {
+    "accuracy": 0.6759,
+    "precision": 0.6616,
+    "recall": 0.6584,
+    "f1Score": 0.66,
+    "logLoss": 0.589,
+    "brierScore": 0.2033,
+    "ece": 0.0192,
+    "confusionMatrix": [
+      [
+        2380,
+        1060
+      ],
+      [
+        1075,
+        2072
+      ]
+    ],
+    "samples": 6587
+  },
+  "candidateRealHomeXgb": {
+    "artifactPath": "data\\models\\candidates\\cand_task16_xgb_real_home.pkl",
+    "artifactSha256": "82ee5c7a5f4a19eba440b9c50b3b60250b633293731736fbf7d3239530ecb506",
+    "hyperparams": {
+      "n_estimators": 250,
+      "max_depth": 4,
+      "learning_rate": 0.035,
+      "subsample": 0.85,
+      "colsample_bytree": 0.85,
+      "reg_lambda": 5.0,
+      "eval_metric": "logloss",
+      "random_state": 42
+    },
+    "metrics": {
+      "accuracy": 0.6772,
+      "precision": 0.6662,
+      "recall": 0.6501,
+      "f1Score": 0.6581,
+      "logLoss": 0.5883,
+      "brierScore": 0.203,
+      "ece": 0.0192,
+      "confusionMatrix": [
+        [
+          2415,
+          1025
+        ],
+        [
+          1101,
+          2046
+        ]
+      ],
+      "samples": 6587
+    },
+    "deltaVsSavedV18": {
+      "accuracy": 0.0013,
+      "logLoss": -0.0007,
+      "brierScore": -0.0003,
+      "ece": 0.0
+    }
+  },
+  "reproducibilityStatus": "REPRODUCIBLE_WITH_MANIFEST"
+}
