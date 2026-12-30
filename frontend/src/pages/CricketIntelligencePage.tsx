@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiGet, apiPost } from '../api/client';
+import { DataHealthPanel } from '../components/DataHealthPanel';
+import { PerformanceEngineCard } from '../components/PerformanceEngineCard';
 import { PlayerIntelligencePanel } from '../components/PlayerIntelligencePanel';
+import { PredictionPerformancePanel } from '../components/PredictionPerformancePanel';
+import { UpcomingMatchIntelligencePanel } from '../components/UpcomingMatchIntelligencePanel';
 
 interface OverviewData {
   sources: { total: number; active: number };
@@ -78,7 +82,7 @@ interface PromotionBatch {
 }
 
 export function CricketIntelligencePage() {
-  const [subtab, setSubtab] = useState<'overview' | 'players' | 'sources' | 'jobs' | 'records' | 'promotion'>('overview');
+  const [subtab, setSubtab] = useState<'overview' | 'health' | 'performance' | 'upcoming' | 'players' | 'sources' | 'jobs' | 'records' | 'promotion'>('overview');
   const [overview, setOverview] = useState<OverviewData | null>(null);
   const [sources, setSources] = useState<SourceRow[]>([]);
   const [jobs, setJobs] = useState<JobRow[]>([]);
@@ -168,6 +172,7 @@ export function CricketIntelligencePage() {
 
   return (
     <div className="space-y-5">
+      <PerformanceEngineCard />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold text-slate-900">AI/ML Cricket Data Intelligence Engine</h1>
@@ -206,19 +211,22 @@ export function CricketIntelligencePage() {
 
       {/* Sub-navigation */}
       <div className="flex flex-wrap gap-1 border-b border-slate-200">
-        {(['overview', 'players', 'sources', 'jobs', 'records', 'promotion'] as const).map((k) => (
+        {(['overview', 'health', 'performance', 'upcoming', 'players', 'sources', 'jobs', 'records', 'promotion'] as const).map((k) => (
           <button
             key={k}
             onClick={() => setSubtab(k)}
             className={`px-3 py-2 text-xs font-medium border-b-2 capitalize ${
-              subtab === k ? 'border-blue-700 text-blue-700' : 'border-transparent text-slate-600 hover:text-slate-900'
+              subtab === k ? 'border-teal-700 text-teal-700' : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
-            {k === 'promotion' ? 'Dev → Prod Promotion' : k === 'players' ? 'Player Intelligence' : k}
+            {k === 'promotion' ? 'Dev → Prod Promotion' : k === 'players' ? 'Player Intelligence' : k === 'upcoming' ? 'Upcoming Intelligence' : k === 'health' ? 'Data Health' : k === 'performance' ? 'Model Performance' : k}
           </button>
         ))}
       </div>
 
+      {subtab === 'health' && <DataHealthPanel />}
+      {subtab === 'performance' && <PredictionPerformancePanel />}
+      {subtab === 'upcoming' && <UpcomingMatchIntelligencePanel />}
       {subtab === 'players' && <PlayerIntelligencePanel />}
 
       {subtab === 'overview' && overview && (

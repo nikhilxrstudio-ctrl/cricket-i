@@ -355,7 +355,7 @@ export function MatchDetailsPage({ matchId, onBack, onSelectPlayer, onSelectVenu
                   <ul className="mt-1 space-y-1 text-xs">
                     {details.headToHead.map((h: any) => (
                       <li key={h.id}>
-                        {h.matchDate.slice(0, 10)} ({h.format}) — {h.winner?.name ? `${h.winner.name} won` : h.resultType ?? 'Completed'}
+                        {h.matchDate.slice(0, 10)} ({h.format}) — {h.winner?.name ? `${h.winner.name} won` : h.resultType ?? 'Result unavailable'}
                       </li>
                     ))}
                   </ul>

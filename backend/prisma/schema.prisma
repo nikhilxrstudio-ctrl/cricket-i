@@ -1056,3 +1056,21 @@ model CiBatterBowlerMatchup {
   @@index([format, phase, balls])
   @@map("ci_batter_bowler_matchups")
 }
+
+model PlayerAlias {
+  id               Int      @id @default(autoincrement())
+  playerId         Int      @map("player_id")
+  aliasName        String   @map("alias_name")
+  normalizedAlias  String   @map("normalized_alias")
+  sourceCode       String   @map("source_code")
+  sourceRef        String?  @map("source_ref")
+  sourceRecordId   String?  @map("source_record_id")
+  confidenceLevel  String   @default("HIGH") @map("confidence_level")
+  validationStatus String   @default("VERIFIED") @map("validation_status")
+  collectedAt      DateTime @default(now()) @map("collected_at")
+
+  @@unique([playerId, normalizedAlias])
+  @@index([normalizedAlias])
+  @@index([sourceCode])
+  @@map("player_aliases")
+}

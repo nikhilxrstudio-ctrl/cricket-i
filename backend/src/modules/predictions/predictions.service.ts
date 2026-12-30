@@ -580,6 +580,7 @@ export class PredictionsService {
         JOIN matches m ON m.id = pms.match_id
         WHERE pms.player_id IN (${Prisma.join(candidatePlayerIds)})
           AND m.match_date < ${asOfDate}
+          AND UPPER(m.format) = UPPER(${format})
       ),
       per_player AS (
         SELECT
@@ -633,6 +634,7 @@ export class PredictionsService {
     team1Id: number,
     team2Id: number,
     asOfDate: Date,
+    format: string,
   ) {
     if (t1PlayerIds.length === 0 || t2PlayerIds.length === 0) {
       return {
@@ -672,6 +674,7 @@ export class PredictionsService {
         JOIN players pb ON pb.id = d.batter_id
         JOIN players pw ON pw.id = d.bowler_id
         WHERE m.match_date < ${asOfDate}
+          AND UPPER(m.format) = UPPER(${format})
           AND (
             (d.batter_id IN (${Prisma.join(t1PlayerIds)}) AND d.bowler_id IN (${Prisma.join(t2PlayerIds)}))
             OR
@@ -698,6 +701,7 @@ export class PredictionsService {
         WHERE bc.player_id IN (${Prisma.join(t1PlayerIds)})
           AND (m.team1_id = ${team2Id} OR m.team2_id = ${team2Id})
           AND m.match_date < ${asOfDate}
+          AND UPPER(m.format) = UPPER(${format})
         GROUP BY p.id, p.name, p.full_name
         HAVING COUNT(*) >= 2
         ORDER BY runs DESC
@@ -719,6 +723,7 @@ export class PredictionsService {
         WHERE bc.player_id IN (${Prisma.join(t2PlayerIds)})
           AND (m.team1_id = ${team1Id} OR m.team2_id = ${team1Id})
           AND m.match_date < ${asOfDate}
+          AND UPPER(m.format) = UPPER(${format})
         GROUP BY p.id, p.name, p.full_name
         HAVING COUNT(*) >= 2
         ORDER BY runs DESC
@@ -1042,6 +1047,7 @@ export class PredictionsService {
       match.team1Id,
       match.team2Id,
       now,
+      match.format,
     );
 
     const stage = match.tossWinnerId

@@ -157,6 +157,7 @@ export function PlayerIntelligencePanel() {
   const [monitor, setMonitor] = useState<ResearchMonitorResponse | null>(null);
   const [experiment, setExperiment] = useState<{ status: string; report: Record<string, any> | null } | null>(null);
   const [last5Audit, setLast5Audit] = useState<{ status: string; report: Record<string, any> | null } | null>(null);
+  const [audit300, setAudit300] = useState<{ status: string; report: Record<string, any> | null } | null>(null);
 
   const loadOverviewAndList = async (q = '') => {
     const [ov, ls] = await Promise.all([
@@ -183,14 +184,16 @@ export function PlayerIntelligencePanel() {
 
   const loadMonitor = async () => {
     try {
-      const [m, exp, l5] = await Promise.all([
+      const [m, exp, l5, a300] = await Promise.all([
         apiGet<ResearchMonitorResponse>('/cricket-intelligence/players/research-monitor', undefined, { forceRefresh: true }),
         apiGet<{ status: string; report: Record<string, any> | null }>('/cricket-intelligence/players/experiment-status', undefined, { forceRefresh: true }),
         apiGet<{ status: string; report: Record<string, any> | null }>('/cricket-intelligence/players/v18-last5-audit', undefined, { forceRefresh: true }),
+        apiGet<{ status: string; report: Record<string, any> | null }>('/cricket-intelligence/players/v18-vs-ensemble-300', undefined, { forceRefresh: true }),
       ]);
       setMonitor(m);
       setExperiment(exp);
       setLast5Audit(l5);
+      setAudit300(a300);
     } catch {
       setMonitor(null);
     }
@@ -870,6 +873,56 @@ export function PlayerIntelligencePanel() {
                             <td className="py-1 text-[10px] text-slate-500">{m.evaluationClassification}</td>
                           </tr>
                         ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {audit300?.report && (
+                <div className="bg-white border rounded-lg p-4 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="font-semibold text-slate-800">Task 30 Large-Scale V18 vs Ensemble Audit (n={audit300.report.totalEvaluated} Out-of-Sample)</div>
+                    <span className="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 border">
+                      {audit300.report.recommendation}
+                    </span>
+                  </div>
+                  <div className="text-[10px] text-slate-500">
+                    Cutoff: {audit300.report.trainingCutoff} · Agreement: Both OK {audit300.report.agreementMatrix?.bothCorrect} · Both Wrong {audit300.report.agreementMatrix?.bothIncorrect} · Disagreements {audit300.report.agreementMatrix?.disagreements}
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse text-[11px]">
+                      <thead>
+                        <tr className="border-b text-slate-500">
+                          <th className="py-1 pr-2">Format</th>
+                          <th className="py-1 pr-2 text-right">n</th>
+                          <th className="py-1 pr-2 text-right">V18 Acc (95% CI)</th>
+                          <th className="py-1 pr-2 text-right">V18 LL</th>
+                          <th className="py-1 pr-2 text-right">Ensemble Acc</th>
+                          <th className="py-1 text-right">Ens LL</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y">
+                        {Object.entries(audit300.report.byFormat || {}).map(([fmt, d]: [string, any]) => (
+                          <tr key={fmt}>
+                            <td className="py-1 pr-2 font-medium text-slate-900">{fmt}</td>
+                            <td className="py-1 pr-2 text-right">{d.v18.n}</td>
+                            <td className="py-1 pr-2 text-right">{d.v18.accuracyPct}% [{d.v18.accuracy95CI?.[0]}–{d.v18.accuracy95CI?.[1]}%]</td>
+                            <td className="py-1 pr-2 text-right">{d.v18.logLoss}</td>
+                            <td className="py-1 pr-2 text-right">{d.ensemble.accuracyPct}%</td>
+                            <td className="py-1 text-right">{d.ensemble.logLoss}</td>
+                          </tr>
+                        ))}
+                        {audit300.report.pooled && (
+                          <tr className="font-semibold bg-slate-50">
+                            <td className="py-1 pr-2">POOLED</td>
+                            <td className="py-1 pr-2 text-right">{audit300.report.pooled.v18.n}</td>
+                            <td className="py-1 pr-2 text-right">{audit300.report.pooled.v18.accuracyPct}% [{audit300.report.pooled.v18.accuracy95CI?.[0]}–{audit300.report.pooled.v18.accuracy95CI?.[1]}%]</td>
+                            <td className="py-1 pr-2 text-right">{audit300.report.pooled.v18.logLoss}</td>
+                            <td className="py-1 pr-2 text-right">{audit300.report.pooled.ensemble.accuracyPct}%</td>
+                            <td className="py-1 text-right">{audit300.report.pooled.ensemble.logLoss}</td>
+                          </tr>
+                        )}
                       </tbody>
                     </table>
                   </div>

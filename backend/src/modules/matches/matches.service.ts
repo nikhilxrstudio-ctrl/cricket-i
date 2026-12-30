@@ -105,13 +105,26 @@ export class MatchesService {
 
   async getDetails(id: number) {
     const match = await this.findOne(id);
+    const completedFilter = {
+      id: { not: id },
+      matchDate: { lt: match.matchDate },
+      lifecycleStatus: { notIn: ['SCHEDULED', 'LIVE', 'INNINGS_BREAK'] },
+      OR: [
+        { winnerId: { not: null } },
+        { resultType: { in: ['tie', 'no result', 'abandoned', 'draw', 'no_result'] } },
+      ],
+    };
     const [headToHead, team1Recent, team2Recent] = await Promise.all([
       this.prisma.match.findMany({
         where: {
-          id: { not: id },
-          OR: [
-            { team1Id: match.team1Id, team2Id: match.team2Id },
-            { team1Id: match.team2Id, team2Id: match.team1Id },
+          ...completedFilter,
+          AND: [
+            {
+              OR: [
+                { team1Id: match.team1Id, team2Id: match.team2Id },
+                { team1Id: match.team2Id, team2Id: match.team1Id },
+              ],
+            },
           ],
         },
         take: 5,
@@ -129,8 +142,8 @@ export class MatchesService {
       }),
       this.prisma.match.findMany({
         where: {
-          id: { not: id },
-          OR: [{ team1Id: match.team1Id }, { team2Id: match.team1Id }],
+          ...completedFilter,
+          AND: [{ OR: [{ team1Id: match.team1Id }, { team2Id: match.team1Id }] }],
         },
         take: 5,
         orderBy: { matchDate: 'desc' },
@@ -138,8 +151,8 @@ export class MatchesService {
       }),
       this.prisma.match.findMany({
         where: {
-          id: { not: id },
-          OR: [{ team1Id: match.team2Id }, { team2Id: match.team2Id }],
+          ...completedFilter,
+          AND: [{ OR: [{ team1Id: match.team2Id }, { team2Id: match.team2Id }] }],
         },
         take: 5,
         orderBy: { matchDate: 'desc' },
@@ -147,12 +160,23 @@ export class MatchesService {
       }),
     ]);
 
+    const formLabel = (m: { winnerId: number | null; resultType: string | null }, teamId: number) => {
+      if (m.winnerId === teamId) return 'W';
+      if (m.winnerId !== null) return 'L';
+      const rt = (m.resultType || '').toLowerCase();
+      if (rt.includes('tie')) return 'T';
+      if (rt.includes('abandon')) return 'AB';
+      if (rt.includes('draw')) return 'D';
+      if (rt.includes('no result') || rt.includes('no_result')) return 'NR';
+      return '—';
+    };
+
     return {
       match,
       headToHead,
       recentForm: {
-        team1: team1Recent.map((m) => (m.winnerId === match.team1Id ? 'W' : m.winnerId ? 'L' : 'NR')),
-        team2: team2Recent.map((m) => (m.winnerId === match.team2Id ? 'W' : m.winnerId ? 'L' : 'NR')),
+        team1: team1Recent.map((m) => formLabel(m, match.team1Id)),
+        team2: team2Recent.map((m) => formLabel(m, match.team2Id)),
       },
     };
   }

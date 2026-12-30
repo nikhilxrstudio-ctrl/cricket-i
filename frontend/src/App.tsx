@@ -1,24 +1,26 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { apiGet, apiPost, AuthSession, clearAuthSession, getAuthSession } from './api/client';
-import { AiAssistantPage } from './pages/AiAssistantPage';
-import { CricketIntelligencePage } from './pages/CricketIntelligencePage';
-import { BattingPage } from './pages/BattingPage';
 import { LoginPage } from './pages/LoginPage';
-import { T20Page } from './pages/T20Page';
-import { ScorerPage } from './pages/ScorerPage';
-import { BowlingPage } from './pages/BowlingPage';
-import { DataSourcesPage } from './pages/DataSourcesPage';
-import { LiveMatchCentrePage } from './pages/LiveMatchCentrePage';
-import { MatchDetailsPage } from './pages/MatchDetailsPage';
-import { MatchesPage } from './pages/MatchesPage';
-import { OverAnalysisPage } from './pages/OverAnalysisPage';
-import { OverviewPage } from './pages/OverviewPage';
-import { PlayersPage } from './pages/PlayersPage';
-import { PlayerVsPlayerPage } from './pages/PlayerVsPlayerPage';
-import { PredictionAccuracyPage } from './pages/PredictionAccuracyPage';
-import { TeamsPage } from './pages/TeamsPage';
-import { VenuesPage } from './pages/VenuesPage';
-import { WeatherPage } from './pages/WeatherPage';
+
+// Lazy-load authenticated dashboard pages so the Login screen downloads a minimal bundle
+const AiAssistantPage = lazy(() => import('./pages/AiAssistantPage').then((m) => ({ default: m.AiAssistantPage })));
+const CricketIntelligencePage = lazy(() => import('./pages/CricketIntelligencePage').then((m) => ({ default: m.CricketIntelligencePage })));
+const BattingPage = lazy(() => import('./pages/BattingPage').then((m) => ({ default: m.BattingPage })));
+const T20Page = lazy(() => import('./pages/T20Page').then((m) => ({ default: m.T20Page })));
+const ScorerPage = lazy(() => import('./pages/ScorerPage').then((m) => ({ default: m.ScorerPage })));
+const BowlingPage = lazy(() => import('./pages/BowlingPage').then((m) => ({ default: m.BowlingPage })));
+const DataSourcesPage = lazy(() => import('./pages/DataSourcesPage').then((m) => ({ default: m.DataSourcesPage })));
+const LiveMatchCentrePage = lazy(() => import('./pages/LiveMatchCentrePage').then((m) => ({ default: m.LiveMatchCentrePage })));
+const MatchDetailsPage = lazy(() => import('./pages/MatchDetailsPage').then((m) => ({ default: m.MatchDetailsPage })));
+const MatchesPage = lazy(() => import('./pages/MatchesPage').then((m) => ({ default: m.MatchesPage })));
+const OverAnalysisPage = lazy(() => import('./pages/OverAnalysisPage').then((m) => ({ default: m.OverAnalysisPage })));
+const OverviewPage = lazy(() => import('./pages/OverviewPage').then((m) => ({ default: m.OverviewPage })));
+const PlayersPage = lazy(() => import('./pages/PlayersPage').then((m) => ({ default: m.PlayersPage })));
+const PlayerVsPlayerPage = lazy(() => import('./pages/PlayerVsPlayerPage').then((m) => ({ default: m.PlayerVsPlayerPage })));
+const PredictionAccuracyPage = lazy(() => import('./pages/PredictionAccuracyPage').then((m) => ({ default: m.PredictionAccuracyPage })));
+const TeamsPage = lazy(() => import('./pages/TeamsPage').then((m) => ({ default: m.TeamsPage })));
+const VenuesPage = lazy(() => import('./pages/VenuesPage').then((m) => ({ default: m.VenuesPage })));
+const WeatherPage = lazy(() => import('./pages/WeatherPage').then((m) => ({ default: m.WeatherPage })));
 
 type TabKey =
   | 'overview'
@@ -105,6 +107,7 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [session, setSession] = useState<AuthSession | null>(() => getAuthSession());
   const [expiredMsg, setExpiredMsg] = useState<string | null>(null);
+  const justLoggedInRef = useRef(false);
 
   useEffect(() => {
     const onExpired = () => {
@@ -118,11 +121,15 @@ export default function App() {
 
   useEffect(() => {
     if (!session) return;
-    apiGet<{ authenticated: boolean }>('/auth/me', undefined, { forceRefresh: true }).catch(() => {
-      clearAuthSession();
-      setSession(null);
-      setExpiredMsg('Your 1-hour session has expired. Please sign in again.');
-    });
+    if (justLoggedInRef.current) {
+      justLoggedInRef.current = false;
+    } else {
+      apiGet<{ authenticated: boolean }>('/auth/me', undefined, { forceRefresh: true }).catch(() => {
+        clearAuthSession();
+        setSession(null);
+        setExpiredMsg('Your 1-hour session has expired. Please sign in again.');
+      });
+    }
     const msLeft = new Date(session.expiresAt).getTime() - Date.now();
     if (msLeft <= 0) {
       clearAuthSession();
@@ -200,6 +207,7 @@ export default function App() {
       <LoginPage
         expiredMessage={expiredMsg}
         onSuccess={(s) => {
+          justLoggedInRef.current = true;
           setExpiredMsg(null);
           setSession(s);
         }}
@@ -335,6 +343,13 @@ export default function App() {
       </aside>
 
       <main className="flex-1 min-w-0 h-full overflow-y-auto p-3 sm:p-4 lg:p-6 pb-20 lg:pb-6">
+        <Suspense
+          fallback={
+            <div className="flex items-center justify-center h-48 text-sm text-gray-500">
+              Loading section...
+            </div>
+          }
+        >
         {selectedMatchId !== null ? (
           <MatchDetailsPage
             matchId={selectedMatchId}
@@ -369,6 +384,7 @@ export default function App() {
             {tab === 'scorer' && <ScorerPage />}
           </>
         )}
+        </Suspense>
       </main>
 
       {/* Mobile & Tablet Bottom Navigation Bar */}

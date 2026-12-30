@@ -876,6 +876,109 @@ export class PlayerIntelligenceService {
   }
 
   /**
+   * Task 30: Idempotent automatic prediction resolution & evaluation.
+   * Finds any completed match_predictions missing a row in `prediction_evaluations`
+   * and inserts exactly ONE evaluation record without ever modifying historical `match_predictions`.
+   */
+  async autoResolvePendingPredictions(): Promise<{
+    scannedMissing: number;
+    inserted: number;
+    stillMissing: number;
+    duplicates: number;
+    totalEvaluations: number;
+  }> {
+    const missing = await this.prisma.$queryRaw<
+      Array<{
+        id: number;
+        match_id: number;
+        prediction_stage: string | null;
+        predicted_team_id: number | null;
+        team_a_win_probability: number | null;
+        format: string | null;
+        team1_id: number;
+        team2_id: number;
+        winner_id: number;
+        result_type: string | null;
+      }>
+    >`
+      SELECT
+        mp.id,
+        mp.match_id,
+        mp.prediction_stage,
+        mp.predicted_team_id,
+        mp.team_a_win_probability,
+        m.format,
+        m.team1_id,
+        m.team2_id,
+        m.winner_id,
+        m.result_type
+      FROM match_predictions mp
+      JOIN matches m ON m.id = mp.match_id
+      LEFT JOIN prediction_evaluations pe ON pe.prediction_id = mp.id
+      WHERE pe.id IS NULL
+        AND m.winner_id IS NOT NULL
+        AND m.winner_id IN (m.team1_id, m.team2_id)
+      ORDER BY mp.id ASC
+      LIMIT 200
+    `;
+
+    let inserted = 0;
+    for (const row of missing) {
+      const rawPa = Number(row.team_a_win_probability ?? 0.5);
+      let probA = rawPa > 1.0 ? rawPa / 100.0 : rawPa;
+      probA = Math.max(1e-6, Math.min(1.0 - 1e-6, probA));
+      const predTid = row.predicted_team_id ?? (probA >= 0.5 ? row.team1_id : row.team2_id);
+      const y = row.winner_id === row.team1_id ? 1.0 : 0.0;
+      const correct = predTid === row.winner_id;
+      const logLoss = Number((-(y * Math.log(probA) + (1.0 - y) * Math.log(1.0 - probA))).toFixed(5));
+      const brierScore = Number(((probA - y) ** 2).toFixed(5));
+      const actualResult = `winner_id=${row.winner_id} (${row.result_type || 'completed'})`;
+
+      const affected = await this.prisma.$executeRaw`
+        INSERT INTO prediction_evaluations (
+          prediction_id, match_id, format, prediction_stage,
+          actual_winner_id, actual_result, correct_outcome, baseline_correct,
+          log_loss, baseline_log_loss, brier_score, baseline_brier,
+          evaluation_status, evaluated_at
+        ) VALUES (
+          ${row.id}, ${row.match_id}, ${row.format || 'Unknown'}, ${row.prediction_stage || 'early'},
+          ${row.winner_id}, ${actualResult}, ${correct}, false,
+          ${logLoss}, 0.693, ${brierScore}, 0.25,
+          'evaluated', NOW()
+        )
+        ON CONFLICT (prediction_id) DO NOTHING
+      `;
+      if (affected > 0) inserted += 1;
+    }
+
+    const [totRows, missRows, dupRows] = await Promise.all([
+      this.prisma.$queryRaw<Array<{ c: bigint }>>`SELECT COUNT(*)::bigint AS c FROM prediction_evaluations`,
+      this.prisma.$queryRaw<Array<{ c: bigint }>>`
+        SELECT COUNT(*)::bigint AS c
+        FROM match_predictions mp
+        JOIN matches m ON m.id = mp.match_id
+        LEFT JOIN prediction_evaluations pe ON pe.prediction_id = mp.id
+        WHERE pe.id IS NULL AND m.winner_id IS NOT NULL AND m.winner_id IN (m.team1_id, m.team2_id)
+      `,
+      this.prisma.$queryRaw<Array<{ c: bigint }>>`
+        SELECT (COUNT(*) - COUNT(DISTINCT prediction_id))::bigint AS c FROM prediction_evaluations
+      `,
+    ]);
+
+    const res = {
+      scannedMissing: missing.length,
+      inserted,
+      stillMissing: Number(missRows[0]?.c ?? 0),
+      duplicates: Number(dupRows[0]?.c ?? 0),
+      totalEvaluations: Number(totRows[0]?.c ?? 0),
+    };
+    this.logger.log(
+      `Auto prediction resolution OK: scanned=${res.scannedMissing}, inserted=${res.inserted}, stillMissing=${res.stillMissing}, duplicates=${res.duplicates}, total=${res.totalEvaluations}`,
+    );
+    return res;
+  }
+
+  /**
    * Checkpointed incremental enrichment: selects active players who do NOT yet have
    * derived profile facts in ci_player_profile_facts so every scheduler cycle expands
    * coverage beyond the initial top 25 players. Never invents official styles.
