@@ -32,7 +32,10 @@ export class IntelligenceSchedulerService implements OnModuleInit, OnModuleDestr
     5 * 60_000,
     Number(process.env.CI_PRIORITY_DISPATCH_INTERVAL_MS || 15 * 60 * 1000),
   );
-  private readonly enabled = (process.env.CI_AUTO_SCHEDULER_ENABLED || 'true').toLowerCase() !== 'false';
+  private readonly enabled =
+    process.env.CI_AUTO_SCHEDULER_ENABLED !== undefined
+      ? process.env.CI_AUTO_SCHEDULER_ENABLED.toLowerCase() !== 'false'
+      : process.env.NODE_ENV !== 'production';
 
   private startupTimer: NodeJS.Timeout | null = null;
   private rssTimer: NodeJS.Timeout | null = null;
